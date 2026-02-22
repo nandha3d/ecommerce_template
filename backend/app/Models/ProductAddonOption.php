@@ -22,11 +22,21 @@ class ProductAddonOption extends Model
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
+        'price' => 'integer',
         'is_default' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    public function getPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setPriceAttribute($value)
+    {
+        $this->attributes['price'] = (int) round($value * 100);
+    }
 
     public function group(): BelongsTo
     {

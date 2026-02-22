@@ -20,10 +20,19 @@ use App\Models\ProductAddon;
 use App\Models\ProductBundle;
 use App\Models\PriceOffer;
 use App\Models\ProductCustomization;
+use Database\Factories\ProductFactory;
 
 class Product extends Model
 {
     use HasFactory;
+
+    /**
+     * Create a new factory instance for the model.
+     */
+    protected static function newFactory()
+    {
+        return ProductFactory::new();
+    }
     
     protected $appends = ['profit_margin'];
 
@@ -297,13 +306,26 @@ class Product extends Model
     // ACCESSORS
     // ============================================
 
-    /**
-     * Get the current price (sale price if available).
-     */
-    /**
-     * Get the current price (sale price if available).
-     * @deprecated Use variant pricing.
-     */
+    public function getPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setPriceAttribute($value)
+    {
+        $this->attributes['price'] = (int) round($value * 100);
+    }
+
+    public function getSalePriceAttribute($value)
+    {
+        return $value ? ($value / 100) : null;
+    }
+
+    public function setSalePriceAttribute($value)
+    {
+        $this->attributes['sale_price'] = $value ? (int) round($value * 100) : null;
+    }
+
     /**
      * Get the current price (sale price if available).
      * @deprecated Use variant pricing.

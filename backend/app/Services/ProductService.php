@@ -30,7 +30,9 @@ class ProductService
         return DB::transaction(function () use ($data) {
             $productData = array_intersect_key($data, array_flip([
                 'name', 'slug', 'sku', 'description', 'short_description',
-                'price', 'sale_price', 'stock_quantity', 'brand_id',
+                'price', 'sale_price', 'cost_price', // Added cost_price
+                'stock_quantity', 'stock_threshold', // Added stock_threshold
+                'brand_id',
                 'is_active', 'is_featured', 'is_new', 'is_bestseller',
                 'seo_title', 'seo_description', 'ingredients',
                 'weight', 'length', 'breadth', 'height',
@@ -39,15 +41,25 @@ class ProductService
                 'image_layout', 'specifications',
                 'fssai_license', 'batch_no', 'manufacturing_date', 'expiry_date',
                 'origin_country', 'hs_code', 'is_returnable', 'return_policy_days',
-                'stock_threshold', 'nutrition_facts', 'benefits', 'tags',
+                'nutrition_facts', 'benefits', 'tags',
                 'video_link', 'og_title', 'og_description', 'og_image',
                 'twitter_title', 'twitter_description', 'twitter_image',
                 'include_in_sitemap', 'sitemap_priority', 'sitemap_change_frequency'
             ]));
 
-            if (!isset($productData['slug']) && isset($productData['name'])) {
+            if (empty($productData['slug']) && isset($productData['name'])) {
                 $productData['slug'] = Str::slug($productData['name']);
             }
+            
+            // Ensure unique slug
+            $baseSlug = $productData['slug'] ?? Str::slug($productData['name'] ?? '');
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Product::where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $counter;
+                $counter++;
+            }
+            $productData['slug'] = $slug;
 
             $product = Product::create($productData);
 
@@ -77,7 +89,9 @@ class ProductService
             // Update basic product details
             $productData = array_intersect_key($data, array_flip([
                 'name', 'slug', 'sku', 'description', 'short_description',
-                'price', 'sale_price', 'stock_quantity', 'brand_id',
+                'price', 'sale_price', 'cost_price', // Added cost_price
+                'stock_quantity', 'stock_threshold', // Added stock_threshold
+                'brand_id',
                 'is_active', 'is_featured', 'is_new', 'is_bestseller',
                 'seo_title', 'seo_description', 'ingredients',
                 'weight', 'length', 'breadth', 'height',
@@ -86,7 +100,7 @@ class ProductService
                 'image_layout', 'specifications',
                 'fssai_license', 'batch_no', 'manufacturing_date', 'expiry_date',
                 'origin_country', 'hs_code', 'is_returnable', 'return_policy_days',
-                'stock_threshold', 'nutrition_facts', 'benefits', 'tags',
+                'nutrition_facts', 'benefits', 'tags',
                 'video_link', 'og_title', 'og_description', 'og_image',
                 'twitter_title', 'twitter_description', 'twitter_image',
                 'include_in_sitemap', 'sitemap_priority', 'sitemap_change_frequency'
@@ -245,10 +259,12 @@ class ProductService
                     if ($variant && $variant->product_id === $product->id) {
                         $variant->update(array_intersect_key($variantData, array_flip([
                             'sku', 'name', 'price', 'sale_price', 'cost_price', 
-                            'stock_quantity', 'low_stock_threshold', 'attributes', 
                             'image', 'weight', 'length', 'breadth', 'height', 
                             'is_active', 'manufacturer_code', 'barcode'
-                        ])));
+                        ])) + [
+                            'stock_quantity' => $variantData['stock'] ?? $variantData['stock_quantity'] ?? 0,
+                            'low_stock_threshold' => $variantData['stock_threshold'] ?? $variantData['low_stock_threshold'] ?? 10,
+                        ]);
                         $existingIds[] = $variant->id;
                     }
                 } else {
@@ -259,8 +275,8 @@ class ProductService
                         'price' => $variantData['price'],
                         'sale_price' => $variantData['sale_price'] ?? null,
                         'cost_price' => $variantData['cost_price'] ?? null,
-                        'stock_quantity' => $variantData['stock_quantity'] ?? 0,
-                        'low_stock_threshold' => $variantData['low_stock_threshold'] ?? 10,
+                        'stock_quantity' => $variantData['stock'] ?? $variantData['stock_quantity'] ?? 0,
+                        'low_stock_threshold' => $variantData['stock_threshold'] ?? $variantData['low_stock_threshold'] ?? 10,
                         'attributes' => $variantData['attributes'] ?? [],
                         'image' => $variantData['image'] ?? null,
                         'weight' => $variantData['weight'] ?? null,

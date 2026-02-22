@@ -47,7 +47,13 @@ class UpdateProductRequest extends FormRequest
             'custom_tabs' => 'nullable|array',
             'image_layout' => 'nullable|in:horizontal,vertical',
             'addon_groups' => 'nullable|array',
+            'addon_groups.*.name' => 'required_with:addon_groups|string|max:100',
+            'addon_groups.*.options' => 'nullable|array', // Allow empty options on creation
             'specifications' => 'nullable|array',
+            'specifications.*.section' => 'required_with:specifications|string|max:255',
+            'specifications.*.properties' => 'nullable|array',
+            'specifications.*.properties.*.key' => 'required|string|max:100',
+            'specifications.*.properties.*.value' => 'required|string|max:255',
             'images' => 'nullable|array',
             'variants' => 'nullable|array',
             'fssai_license' => 'nullable|string|max:255',

@@ -26,13 +26,40 @@ class PriceOffer extends Model
     ];
 
     protected $casts = [
-        'discount_value' => 'decimal:2',
-        'min_order_amount' => 'decimal:2',
+        'discount_value' => 'integer',
+        'min_order_amount' => 'integer',
         'conditions' => 'array',
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'is_active' => 'boolean',
     ];
+
+    public function getDiscountValueAttribute($value)
+    {
+        if ($this->discount_type === 'fixed') {
+            return $value / 100;
+        }
+        return $value;
+    }
+
+    public function setDiscountValueAttribute($value)
+    {
+        if ($this->discount_type === 'fixed') {
+            $this->attributes['discount_value'] = (int) round($value * 100);
+        } else {
+            $this->attributes['discount_value'] = $value;
+        }
+    }
+
+    public function getMinOrderAmountAttribute($value)
+    {
+        return $value ? ($value / 100) : null;
+    }
+
+    public function setMinOrderAmountAttribute($value)
+    {
+        $this->attributes['min_order_amount'] = $value ? (int) round($value * 100) : null;
+    }
 
     const TYPE_FLASH_SALE = 'flash_sale';
     const TYPE_BULK_DISCOUNT = 'bulk_discount';

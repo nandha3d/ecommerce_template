@@ -21,6 +21,16 @@ class CouponUsage extends Model
         'discount_amount' => 'integer',
     ];
 
+    public function getDiscountAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setDiscountAmountAttribute($value)
+    {
+        $this->attributes['discount_amount'] = (int) round($value * 100);
+    }
+
     public function coupon()
     {
         return $this->belongsTo(Coupon::class);

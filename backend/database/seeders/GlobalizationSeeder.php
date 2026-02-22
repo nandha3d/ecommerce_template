@@ -23,12 +23,37 @@ class GlobalizationSeeder extends Seeder
      */
     public function run(): void
     {
-        // NO HARDCODED DATA
-        // Currencies and Timezones must be added via Admin Panel
-        // 
-        // To add currencies/timezones:
-        // 1. Login to Admin Panel
-        // 2. Go to Settings -> Currency & Timezone
-        // 3. Click "Add Currency" or "Add Timezone"
+        // SEEDING DEFAULT BASE CURRENCY
+        // This is required for the system to boot.
+        \DB::table('currencies')->updateOrInsert(
+            ['code' => 'INR'],
+            [
+                'name' => 'Indian Rupee',
+                'symbol' => '₹',
+                'symbol_position' => 'before',
+                'decimal_places' => 2,
+                'exchange_rate' => 1.0000000000,
+                'is_default' => true,
+                'is_base' => true,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
+
+        // SEEDING DEFAULT TIMEZONE
+        \DB::table('timezones')->updateOrInsert(
+            ['identifier' => 'Asia/Kolkata'],
+            [
+                'label' => '(GMT+05:30) Chennai, Kolkata, Mumbai, New Delhi',
+                'offset' => '+05:30',
+                'is_default' => true,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
+
+        $this->command->info('Default currency (INR) and timezone (Asia/Kolkata) seeded successfully.');
     }
 }

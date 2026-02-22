@@ -8,8 +8,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use App\Models\OrderItem;
 
+use App\Traits\StandardizesApiResponse;
+
 class AnalyticsController extends Controller
 {
+    use StandardizesApiResponse;
+
     private AnalyticsService $analyticsService;
 
     public function __construct(AnalyticsService $analyticsService)
@@ -25,14 +29,11 @@ class AnalyticsController extends Controller
         try {
             $stats = $this->analyticsService->getDashboardStats(
                 $request->query('period'),
-                $request->query('currency', 'USD')
+                $request->query('currency', config('app.currency', 'INR'))
             );
-            return response()->json([
-                'success' => true,
-                'data' => $stats
-            ]);
+            return $this->success($stats);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->error($e->getMessage(), 'ANALYTICS_ERROR', 500);
         }
     }
 
@@ -66,12 +67,9 @@ class AnalyticsController extends Controller
                 ];
             });
 
-            return response()->json([
-                'success' => true,
-                'data' => $topVariants
-            ]);
+            return $this->collectionSuccess($topVariants);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->error($e->getMessage(), 'ANALYTICS_ERROR', 500);
         }
     }
 
@@ -101,12 +99,9 @@ class AnalyticsController extends Controller
                 }
             }
 
-            return response()->json([
-                'success' => true,
-                'data' => $attributeCounts
-            ]);
+            return $this->success($attributeCounts);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->error($e->getMessage(), 'ANALYTICS_ERROR', 500);
         }
     }
 }

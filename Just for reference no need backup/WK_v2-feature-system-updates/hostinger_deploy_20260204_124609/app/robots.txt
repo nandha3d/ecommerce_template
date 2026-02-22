@@ -1,0 +1,16 @@
+# Wafer King Website Robots.txt
+# https://waferking.com
+
+User-agent: *
+Allow: /
+
+# Disallow admin and private sections
+Disallow: /admin
+Disallow: /admin/
+Disallow: /profile
+Disallow: /orders
+Disallow: /checkout
+Disallow: /cart
+
+# Sitemap location
+Sitemap: https://waferking.com/sitemap.xml

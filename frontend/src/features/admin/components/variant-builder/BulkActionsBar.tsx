@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, X, Trash2 } from 'lucide-react';
+import { Button } from '../../../../components/ui/Button';
 import type { BuilderConfig } from './types';
 
 interface BulkActionsBarProps {
@@ -32,21 +33,17 @@ const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
         <div className="bulk-actions-right">
             <div className="flex-center" style={{ gap: '8px', marginRight: '16px', borderRight: '1px solid var(--border)', paddingRight: '16px' }}>
                 <span className="font-bold text-sm text-primary">{selectedCount} selected</span>
-                <button
-                    onClick={onDeselectAll}
-                    className="text-xs hover:underline"
-                    style={{ color: 'var(--text-muted)', border: 'none', background: 'none', cursor: 'pointer' }}
-                >
+                <Button variant="ghost" size="sm" onClick={onDeselectAll}>
                     Deselect
-                </button>
+                </Button>
             </div>
 
-            <button className="btn-success btn-sm flex-center" onClick={onActivate} style={{ gap: '4px', height: '28px', fontSize: '11px' }}>
-                <Check size={12} /> Activate
-            </button>
-            <button className="btn-secondary btn-sm flex-center" onClick={onDeactivate} style={{ gap: '4px', height: '28px', fontSize: '11px' }}>
-                <X size={12} /> Deactivate
-            </button>
+            <Button variant="primary" size="sm" leftIcon={<Check size={12} />} onClick={onActivate}>
+                Activate
+            </Button>
+            <Button variant="secondary" size="sm" leftIcon={<X size={12} />} onClick={onDeactivate}>
+                Deactivate
+            </Button>
 
             {showPriceInput ? (
                 <div className="input-wrapper">
@@ -57,17 +54,17 @@ const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
                         placeholder="Price"
                         min={config.validationRules.priceMinimum}
                     />
-                    <button onClick={() => { onUpdatePrice(bulkPrice); setShowPriceInput(false); }}>
+                    <Button variant="ghost" size="sm" onClick={() => { onUpdatePrice(bulkPrice); setShowPriceInput(false); }}>
                         <Check size={12} className="text-success" />
-                    </button>
-                    <button onClick={() => setShowPriceInput(false)}>
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setShowPriceInput(false)}>
                         <X size={12} className="text-error" />
-                    </button>
+                    </Button>
                 </div>
             ) : (
-                <button className="btn-ghost btn-sm" onClick={() => setShowPriceInput(true)} style={{ height: '28px', fontSize: '11px' }}>
+                <Button variant="outline" size="sm" onClick={() => setShowPriceInput(true)}>
                     Set Price
-                </button>
+                </Button>
             )}
 
             {showStockInput ? (
@@ -79,22 +76,22 @@ const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
                         placeholder="Stock"
                         min={config.validationRules.stockMinimum}
                     />
-                    <button onClick={() => { onUpdateStock(parseInt(bulkStock)); setShowStockInput(false); }}>
+                    <Button variant="ghost" size="sm" onClick={() => { onUpdateStock(parseInt(bulkStock)); setShowStockInput(false); }}>
                         <Check size={12} className="text-success" />
-                    </button>
-                    <button onClick={() => setShowStockInput(false)}>
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setShowStockInput(false)}>
                         <X size={12} className="text-error" />
-                    </button>
+                    </Button>
                 </div>
             ) : (
-                <button className="btn-ghost btn-sm" onClick={() => setShowStockInput(true)} style={{ height: '28px', fontSize: '11px' }}>
+                <Button variant="outline" size="sm" onClick={() => setShowStockInput(true)}>
                     Set Stock
-                </button>
+                </Button>
             )}
 
-            <button className="btn-error btn-sm flex-center" onClick={onDelete} style={{ gap: '4px', height: '28px', fontSize: '11px' }}>
-                <Trash2 size={12} /> Delete
-            </button>
+            <Button variant="danger" size="sm" leftIcon={<Trash2 size={12} />} onClick={onDelete}>
+                Delete
+            </Button>
         </div>
     );
 };

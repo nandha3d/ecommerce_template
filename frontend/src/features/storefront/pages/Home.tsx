@@ -25,7 +25,7 @@ const Home: React.FC = () => {
             {/* Hero Section */}
             <section style={{
                 height: '90vh',
-                background: 'linear-gradient(135deg, var(--bg-sidebar) 0%, #1e293b 100%)',
+                background: 'linear-gradient(135deg, var(--bg-sidebar) 0%, var(--bg-footer) 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 padding: '0 var(--space-2xl)',
@@ -52,7 +52,7 @@ const Home: React.FC = () => {
                         UNLEASH YOUR <span style={{ color: 'var(--primary)' }}>ULTIMATE</span> POTENTIAL.
                     </h1>
                     <p style={{
-                        color: 'rgba(255,255,255,0.7)',
+                        color: 'var(--text-footer)',
                         fontSize: '1.25rem',
                         marginBottom: 'var(--space-2xl)',
                         maxWidth: '600px',
@@ -65,7 +65,7 @@ const Home: React.FC = () => {
                             Shop All Products
                             <ArrowRight size={20} />
                         </Link>
-                        <button className="btn btn-ghost" style={{ height: '60px', padding: '0 var(--space-2xl)', color: 'white', border: '1px solid rgba(255,255,255,0.2)' }}>
+                        <button className="btn btn-ghost" style={{ height: '60px', padding: '0 var(--space-2xl)', color: 'white', border: '1px solid var(--footer-border)' }}>
                             Explore Stacks
                         </button>
                     </div>

@@ -22,6 +22,14 @@ Route::get('/', function () {
         'service' => 'Supplement Ecommerce API'
     ]);
 })->name('home');
+ 
+ Route::get('/debug-routes', function () {
+     return response()->json([
+         'message' => 'Web routes are working',
+         'time' => now()
+     ]);
+ });
+
 
 // Products (API only, redirect UI requests to Frontend)
 Route::redirect('/products', env('FRONTEND_URL', 'http://localhost:5173') . '/shop');

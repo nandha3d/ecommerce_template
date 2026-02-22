@@ -7,8 +7,12 @@ use App\Models\Product; // Assuming Product model exists
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
+use App\Traits\StandardizesApiResponse;
+
 class ProductController extends Controller
 {
+    use StandardizesApiResponse;
+
     /**
      * Display a listing of products.
      */
@@ -34,10 +38,7 @@ class ProductController extends Controller
 
         $products = $query->latest()->paginate($request->per_page ?? 15);
 
-        return response()->json([
-            'success' => true,
-            'data' => $products
-        ]);
+        return $this->paginatedSuccess($products, 'Products retrieved successfully');
     }
 
     /**
@@ -48,13 +49,10 @@ class ProductController extends Controller
         $product = Product::with(['variants', 'images', 'attributes'])->find($id);
 
         if (!$product) {
-            return response()->json(['success' => false, 'message' => 'Product not found'], 404);
+            return $this->notFound('Product not found');
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => $product
-        ]);
+        return $this->resourceSuccess($product, 'Product retrieved successfully');
     }
 
     /**
@@ -65,7 +63,7 @@ class ProductController extends Controller
         $product = Product::find($id);
 
         if (!$product) {
-            return response()->json(['success' => false, 'message' => 'Product not found'], 404);
+            return $this->notFound('Product not found');
         }
 
         // Simplified update for stock/price/status
@@ -78,11 +76,7 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Product updated successfully',
-            'data' => $product
-        ]);
+        return $this->success($product, 'Product updated successfully');
     }
     
     // Additional methods (store, destroy) can be added as needed

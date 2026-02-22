@@ -33,6 +33,34 @@ class Coupon extends Model
         'is_active' => 'boolean',
     ];
 
+    public function getValueAttribute($value)
+    {
+        // Fixed discount coupons are in paise, percentage coupons are just values
+        if ($this->type === 'fixed') {
+            return $value / 100;
+        }
+        return $value;
+    }
+
+    public function setValueAttribute($value)
+    {
+        if ($this->type === 'fixed') {
+            $this->attributes['value'] = (int) round($value * 100);
+        } else {
+            $this->attributes['value'] = $value;
+        }
+    }
+
+    public function getMinOrderAmountAttribute($value)
+    {
+        return $value ? ($value / 100) : null;
+    }
+
+    public function setMinOrderAmountAttribute($value)
+    {
+        $this->attributes['min_order_amount'] = $value ? (int) round($value * 100) : null;
+    }
+
     /**
      * Check if the coupon is valid.
      */

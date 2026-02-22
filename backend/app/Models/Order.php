@@ -31,6 +31,7 @@ class Order extends Model
         'tracking_number',
         'shipped_at',
         'delivered_at',
+        'currency_code',
     ];
 
     protected $casts = [
@@ -43,6 +44,56 @@ class Order extends Model
         'shipped_at' => 'datetime',
         'delivered_at' => 'datetime',
     ];
+
+    public function getSubtotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setSubtotalAttribute($value)
+    {
+        $this->attributes['subtotal'] = (int) round($value * 100);
+    }
+
+    public function getDiscountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setDiscountAttribute($value)
+    {
+        $this->attributes['discount'] = (int) round($value * 100);
+    }
+
+    public function getShippingAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setShippingAttribute($value)
+    {
+        $this->attributes['shipping'] = (int) round($value * 100);
+    }
+
+    public function getTaxAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTaxAttribute($value)
+    {
+        $this->attributes['tax'] = (int) round($value * 100);
+    }
+
+    public function getTotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTotalAttribute($value)
+    {
+        $this->attributes['total'] = (int) round($value * 100);
+    }
 
     const PAYMENT_PENDING = 'pending';
     const PAYMENT_PAID = 'paid';
@@ -87,6 +138,22 @@ class Order extends Model
     public function coupon(): BelongsTo
     {
         return $this->belongsTo(Coupon::class);
+    }
+
+    /**
+     * Get the shipments for the order.
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class);
+    }
+
+    /**
+     * Get the return requests for the order.
+     */
+    public function returnRequests(): HasMany
+    {
+        return $this->hasMany(ReturnRequest::class);
     }
 
     /**

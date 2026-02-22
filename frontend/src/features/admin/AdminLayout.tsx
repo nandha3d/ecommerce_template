@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
+import { useGlobalization } from '../../context/GlobalizationContext';
 import {
     LayoutDashboard,
     Package,
@@ -22,11 +23,15 @@ import {
     Sun,
     Moon,
     MessageSquare,
-    RotateCcw
+    RotateCcw,
+    Folder,
+    Award,
+    FileText
 } from 'lucide-react';
 
 const AdminLayout: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const { site } = useGlobalization();
     const { theme, toggleTheme } = useTheme();
     const location = useLocation();
 
@@ -34,16 +39,21 @@ const AdminLayout: React.FC = () => {
         { name: 'Dashboard', icon: LayoutDashboard, path: '/admin/dashboard' },
         { name: 'Analytics', icon: BarChart3, path: '/admin/analytics' },
         { name: 'Products', icon: Package, path: '/admin/products' },
+        { name: 'Categories', icon: Folder, path: '/admin/categories' },
+        { name: 'Brands', icon: Award, path: '/admin/brands' },
+        { name: 'Bundles', icon: Package, path: '/admin/bundles' },
         { name: 'Inventory', icon: Layers, path: '/admin/inventory' },
         { name: 'Attributes', icon: Settings, path: '/admin/attributes' },
         { name: 'Pricing', icon: DollarSign, path: '/admin/pricing' },
         { name: 'Orders', icon: ShoppingCart, path: '/admin/orders' },
-        { name: 'Refunds', icon: RotateCcw, path: '/admin/refunds' },
+        { name: 'Returns', icon: RotateCcw, path: '/admin/returns' },
+        { name: 'Abandoned Carts', icon: Bell, path: '/admin/abandoned-carts' },
         { name: 'Reviews', icon: MessageSquare, path: '/admin/reviews' },
         { name: 'Customers', icon: Users, path: '/admin/customers' },
         { name: 'Marketing', icon: Percent, path: '/admin/marketing' },
         { name: 'User Management', icon: Users, path: '/admin/users' },
         { name: 'Globalization', icon: Globe, path: '/admin/globalization' },
+        { name: 'CMS Pages', icon: FileText, path: '/admin/pages' },
         { name: 'Modules', icon: Box, path: '/admin/modules' },
         { name: 'Security', icon: ShieldCheck, path: '/admin/security' },
         { name: 'Settings', icon: Settings, path: '/admin/settings' },
@@ -75,8 +85,10 @@ const AdminLayout: React.FC = () => {
                 <div className="sidebar-header flex-between" style={{ padding: 'var(--space-lg) var(--space-md)', borderBottom: '1px solid var(--border)', height: 'var(--header-height)' }}>
                     {isSidebarOpen && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div style={{ width: '32px', height: '32px', borderRadius: 'var(--radius-sm)', background: 'var(--primary)', color: 'var(--text-on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800' }}>SK</div>
-                            <span style={{ fontWeight: '700', fontSize: '1.2rem', color: 'var(--text-main)' }}>ShopKart</span>
+                            <div style={{ width: '32px', height: '32px', borderRadius: 'var(--radius-sm)', background: 'var(--primary)', color: 'var(--text-on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800' }}>
+                                {site.name.substring(0, 2).toUpperCase()}
+                            </div>
+                            <span style={{ fontWeight: '700', fontSize: '1.2rem', color: 'var(--text-main)' }}>{site.name}</span>
                         </div>
                     )}
                     <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', padding: '8px', cursor: 'pointer', borderRadius: 'var(--radius-md)', transition: 'var(--transition)' }}>

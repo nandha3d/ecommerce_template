@@ -1,0 +1,84 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # ============================================
+    # STATIC FILE SERVING (BEFORE LARAVEL)
+    # ============================================
+    
+    # Serve /assets/ directly from /app/assets/
+    RewriteRule ^assets/(.*) app/assets/$1 [L]
+    
+    # Serve /images/ directly from /app/images/
+    RewriteRule ^images/(.*) app/images/$1 [L]
+    
+    # Serve any image file from /app/ if not found at root
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.*\.(png|jpg|jpeg|gif|svg|webp|ico))$ app/$1 [L]
+    
+    # Allow direct access to files in /app/ directory
+    RewriteCond %{REQUEST_URI} ^/app/
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Handle storage symlink workaround (Hostinger disables symlink)
+    RewriteRule ^storage/(.*) core/storage/app/public/$1 [L]
+
+    # ============================================
+    # LARAVEL ROUTING (AFTER STATIC FILES)
+    # ============================================
+    
+    # Don't route existing files or directories
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+    
+    # Send everything else to Laravel
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# ============================================
+# SECURITY - BLOCK SENSITIVE DIRECTORIES
+# ============================================
+<IfModule mod_rewrite.c>
+    # Block access to core internals (but NOT app/)
+    RewriteRule ^core/(app|bootstrap|config|database|resources|routes|storage|vendor|\.env) - [F,L]
+</IfModule>
+
+# ============================================
+# MIME TYPES
+# ============================================
+<IfModule mod_mime.c>
+    AddType application/javascript .js .mjs
+    AddType text/css .css
+    AddType image/svg+xml .svg
+    AddType image/webp .webp
+    AddType image/png .png
+    AddType image/jpeg .jpg .jpeg
+    AddType image/gif .gif
+    AddType application/json .json
+    AddType font/woff .woff
+    AddType font/woff2 .woff2
+</IfModule>
+
+# ============================================
+# SECURITY HEADERS
+# ============================================
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# ============================================
+# COMPRESSION
+# ============================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>

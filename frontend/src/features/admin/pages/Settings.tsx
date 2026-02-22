@@ -16,6 +16,7 @@ import {
     Layers
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
+import { useGlobalization, CURRENCY_META, POPULAR_CURRENCIES } from '../../../context/GlobalizationContext';
 import toast from 'react-hot-toast';
 
 const Settings: React.FC = () => {
@@ -144,6 +145,36 @@ const GeneralSettings: React.FC = () => {
                 />
             </div>
             <div className="form-group flex-col" style={{ gap: 'var(--space-xs)' }}>
+                <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Tagline</label>
+                <input
+                    type="text"
+                    className="input"
+                    value={formData['site.tagline'] || ''}
+                    onChange={e => setFormData({ ...formData, 'site.tagline': e.target.value })}
+                    placeholder="Premium Healthcare Supplements"
+                />
+            </div>
+            <div className="form-group flex-col" style={{ gap: 'var(--space-xs)' }}>
+                <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Store Logo (URL)</label>
+                <input
+                    type="text"
+                    className="input"
+                    value={formData['site.logo'] || ''}
+                    onChange={e => setFormData({ ...formData, 'site.logo': e.target.value })}
+                    placeholder="https://example.com/logo.png"
+                />
+            </div>
+            <div className="form-group flex-col" style={{ gap: 'var(--space-xs)' }}>
+                <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Favicon (URL)</label>
+                <input
+                    type="text"
+                    className="input"
+                    value={formData['site.favicon'] || ''}
+                    onChange={e => setFormData({ ...formData, 'site.favicon': e.target.value })}
+                    placeholder="https://example.com/favicon.ico"
+                />
+            </div>
+            <div className="form-group flex-col" style={{ gap: 'var(--space-xs)' }}>
                 <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Contact Email</label>
                 <input
                     type="email"
@@ -160,7 +191,7 @@ const GeneralSettings: React.FC = () => {
                     className="input"
                     value={formData['site.phone'] || ''}
                     onChange={e => setFormData({ ...formData, 'site.phone': e.target.value })}
-                    placeholder="+1 (555) 123-4567"
+                    placeholder="+91 98765 43210"
                 />
             </div>
             <Button type="submit" isLoading={mutation.isPending} style={{ marginTop: 'var(--space-md)' }} leftIcon={<Save size={18} />}>
@@ -171,12 +202,301 @@ const GeneralSettings: React.FC = () => {
 };
 
 const LocalizationSettings: React.FC = () => {
+    const {
+        currency, setCurrency, baseCurrency, setBaseCurrency,
+        exchangeRates, ratesLoading, ratesError, availableCurrencies,
+        convertPrice, formatPrice, refreshContext,
+        enabledCurrencies, addStorefrontCurrency, removeStorefrontCurrency
+    } = useGlobalization();
+
+    const [previewAmount, setPreviewAmount] = React.useState('100');
+    const [currencySearch, setCurrencySearch] = React.useState('');
+    const [showAddDropdown, setShowAddDropdown] = React.useState(false);
+
+    const handleBaseCurrencyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        setBaseCurrency(e.target.value);
+    };
+
+    const handleDisplayCurrencyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const code = e.target.value;
+        const meta = CURRENCY_META[code] || { symbol: code, decimals: 2 };
+        setCurrency({
+            code,
+            symbol: meta.symbol,
+            rate: exchangeRates[code] || 1,
+            decimals: meta.decimals,
+            position: 'left',
+        });
+    };
+
+    const converted = convertPrice(parseFloat(previewAmount) || 0);
+
     return (
-        <div className="card" style={{ maxWidth: '600px' }}>
-            <h3>Localization</h3>
-            <p style={{ color: 'var(--text-secondary)' }}>Configure language, timezone, and currency settings.</p>
-            <div style={{ padding: 'var(--space-xl)', textAlign: 'center', border: '2px dashed var(--border)', borderRadius: 'var(--radius-lg)', color: 'var(--text-muted)' }}>
-                Localization settings coming soon.
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)', maxWidth: '700px' }}>
+            {/* Base Currency */}
+            <div className="card" style={{ padding: 'var(--space-lg)' }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
+                    <DollarSign size={20} />
+                    Base Currency
+                </h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: 'var(--space-md)' }}>
+                    The primary currency your store prices are stored in. All exchange rates are relative to this.
+                </p>
+                <select
+                    value={baseCurrency}
+                    onChange={handleBaseCurrencyChange}
+                    className="form-input"
+                    style={{ maxWidth: '300px' }}
+                >
+                    {POPULAR_CURRENCIES.map(code => {
+                        const meta = CURRENCY_META[code];
+                        return <option key={code} value={code}>{code} — {meta?.symbol || code}</option>;
+                    })}
+                </select>
+            </div>
+
+            {/* Display Currency */}
+            <div className="card" style={{ padding: 'var(--space-lg)' }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
+                    <Globe size={20} />
+                    Display Currency
+                </h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: 'var(--space-md)' }}>
+                    Currency used to display prices across the admin panel. Exchange rates are fetched live.
+                </p>
+                <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                    <div style={{ flex: 1, minWidth: '200px' }}>
+                        <label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '4px', display: 'block' }}>Currency</label>
+                        <select
+                            value={currency.code}
+                            onChange={handleDisplayCurrencyChange}
+                            className="form-input"
+                        >
+                            {availableCurrencies.map(code => {
+                                const meta = CURRENCY_META[code];
+                                return <option key={code} value={code}>{code}{meta ? ` (${meta.symbol})` : ''}</option>;
+                            })}
+                        </select>
+                    </div>
+                    <div style={{ minWidth: '120px' }}>
+                        <label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '4px', display: 'block' }}>Live Rate</label>
+                        <div style={{
+                            padding: '10px 16px',
+                            background: 'var(--bg-main)',
+                            border: '1px solid var(--border)',
+                            borderRadius: 'var(--radius-md)',
+                            fontFamily: 'monospace',
+                            fontSize: '1rem',
+                            fontWeight: 700,
+                            color: 'var(--primary)',
+                        }}>
+                            {ratesLoading ? '...' : (exchangeRates[currency.code]?.toFixed(4) || '—')}
+                        </div>
+                    </div>
+                </div>
+                {ratesError && (
+                    <div style={{ marginTop: 'var(--space-sm)', padding: '8px 12px', background: 'hsla(0, 80%, 50%, 0.08)', borderRadius: 'var(--radius-sm)', color: 'var(--error)', fontSize: '0.82rem' }}>
+                        ⚠ {ratesError}. Using cached or fallback rates.
+                    </div>
+                )}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    style={{ marginTop: 'var(--space-md)' }}
+                    onClick={() => { localStorage.removeItem('exchange_rates_cache'); refreshContext(); }}
+                    isLoading={ratesLoading}
+                >
+                    {ratesLoading ? 'Refreshing...' : 'Refresh Rates'}
+                </Button>
+            </div>
+
+            {/* Storefront Currencies */}
+            <div className="card" style={{ padding: 'var(--space-lg)' }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
+                    <Layers size={20} />
+                    Storefront Currencies
+                </h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: 'var(--space-md)' }}>
+                    Currencies available for customers to choose on the storefront. Add or remove currencies below.
+                </p>
+
+                {/* Add Currency */}
+                <div style={{ position: 'relative', marginBottom: 'var(--space-md)' }}>
+                    <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                        <input
+                            type="text"
+                            placeholder="Search currency (e.g. JPY, AUD, CHF…)"
+                            value={currencySearch}
+                            onChange={(e) => { setCurrencySearch(e.target.value); setShowAddDropdown(true); }}
+                            onFocus={() => setShowAddDropdown(true)}
+                            className="form-input"
+                            style={{ flex: 1 }}
+                        />
+                    </div>
+                    {showAddDropdown && currencySearch.length > 0 && (
+                        <div style={{
+                            position: 'absolute',
+                            top: '100%',
+                            left: 0,
+                            right: 0,
+                            background: 'var(--bg-surface)',
+                            border: '1px solid var(--border)',
+                            borderRadius: 'var(--radius-md)',
+                            maxHeight: '200px',
+                            overflow: 'auto',
+                            zIndex: 20,
+                            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+                        }}>
+                            {availableCurrencies
+                                .filter(c =>
+                                    !enabledCurrencies.includes(c) &&
+                                    c.toLowerCase().includes(currencySearch.toLowerCase())
+                                )
+                                .slice(0, 15)
+                                .map(code => {
+                                    const meta = CURRENCY_META[code];
+                                    return (
+                                        <div
+                                            key={code}
+                                            onClick={() => {
+                                                addStorefrontCurrency(code);
+                                                setCurrencySearch('');
+                                                setShowAddDropdown(false);
+                                            }}
+                                            style={{
+                                                padding: '8px 14px',
+                                                cursor: 'pointer',
+                                                display: 'flex',
+                                                justifyContent: 'space-between',
+                                                alignItems: 'center',
+                                                fontSize: '0.88rem',
+                                                transition: 'background 0.15s',
+                                            }}
+                                            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--primary-light)')}
+                                            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                                        >
+                                            <span><strong>{code}</strong>{meta ? ` — ${meta.symbol}` : ''}</span>
+                                            <Plus size={14} style={{ color: 'var(--primary)' }} />
+                                        </div>
+                                    );
+                                })}
+                            {availableCurrencies
+                                .filter(c =>
+                                    !enabledCurrencies.includes(c) &&
+                                    c.toLowerCase().includes(currencySearch.toLowerCase())
+                                ).length === 0 && (
+                                    <div style={{ padding: '12px 14px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                                        No matching currencies found
+                                    </div>
+                                )}
+                        </div>
+                    )}
+                </div>
+
+                {/* Enabled Currencies List */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    {enabledCurrencies.map((code, idx) => {
+                        const meta = CURRENCY_META[code];
+                        const rate = exchangeRates[code];
+                        const isBas = code === baseCurrency;
+                        return (
+                            <div key={code} style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                padding: '10px 14px',
+                                background: idx % 2 === 0 ? 'var(--bg-main)' : 'transparent',
+                                borderRadius: 'var(--radius-sm)',
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                                    <span style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        width: '28px',
+                                        height: '28px',
+                                        borderRadius: 'var(--radius-full)',
+                                        background: isBas ? 'var(--primary)' : 'var(--primary-light)',
+                                        color: isBas ? 'var(--text-on-primary)' : 'var(--primary)',
+                                        fontWeight: 700,
+                                        fontSize: '0.75rem',
+                                    }}>
+                                        {meta?.symbol || code.slice(0, 2)}
+                                    </span>
+                                    <div>
+                                        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{code}</div>
+                                        {isBas && <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Base</span>}
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+                                    <span style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                        {rate ? `1 ${baseCurrency} = ${rate.toFixed(4)} ${code}` : '—'}
+                                    </span>
+                                    {!isBas && (
+                                        <button
+                                            onClick={() => removeStorefrontCurrency(code)}
+                                            style={{
+                                                background: 'none',
+                                                border: 'none',
+                                                cursor: 'pointer',
+                                                padding: '4px',
+                                                borderRadius: 'var(--radius-sm)',
+                                                color: 'var(--text-muted)',
+                                                transition: 'var(--transition)',
+                                            }}
+                                            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--error)')}
+                                            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                                            title="Remove from storefront"
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+                {enabledCurrencies.length === 0 && (
+                    <div style={{ padding: 'var(--space-lg)', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+                        No storefront currencies enabled. Search and add currencies above.
+                    </div>
+                )}
+            </div>
+
+            {/* Live Preview */}
+            <div className="card" style={{ padding: 'var(--space-lg)' }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-md)' }}>
+                    Conversion Preview
+                </h3>
+                <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: 600, marginBottom: '4px', display: 'block' }}>Amount ({baseCurrency})</label>
+                        <input
+                            type="number"
+                            value={previewAmount}
+                            onChange={(e) => setPreviewAmount(e.target.value)}
+                            className="form-input"
+                            style={{ width: '140px' }}
+                        />
+                    </div>
+                    <span style={{ fontSize: '1.4rem', color: 'var(--text-muted)', paddingTop: '18px' }}>→</span>
+                    <div>
+                        <label style={{ fontSize: '0.82rem', fontWeight: 600, marginBottom: '4px', display: 'block' }}>Converted ({currency.code})</label>
+                        <div style={{
+                            padding: '10px 16px',
+                            background: 'color-mix(in srgb, var(--primary) 6%, transparent)',
+                            border: '2px solid var(--primary)',
+                            borderRadius: 'var(--radius-md)',
+                            fontFamily: 'monospace',
+                            fontSize: '1.1rem',
+                            fontWeight: 700,
+                            color: 'var(--primary)',
+                            minWidth: '140px',
+                        }}>
+                            {formatPrice(converted)}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );
@@ -298,19 +618,19 @@ const ThemeSettings: React.FC = () => {
                 </div>
             </div>
 
-            <div className="card" style={{ padding: 'var(--space-lg)' }}>
-                <div style={{ marginBottom: 'var(--space-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3 style={{ margin: 0 }}>Color Presets</h3>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{activePreset.name} (Active)</span>
+            <div className="card" style={{ padding: 'var(--space-md)' }}>
+                <div style={{ marginBottom: 'var(--space-xs)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.95rem' }}>Color Presets <span style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)' }}>({presets.length})</span></h3>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--primary)', fontWeight: 600 }}>{activePreset.name}</span>
                 </div>
 
                 <div className="theme-grid-compact">
                     {presets.map((preset) => (
                         <div
                             key={preset.id}
-                            onClick={() => setPreset(preset.id)}
                             className={`theme-swatch-compact ${activePreset.id === preset.id ? 'active' : ''}`}
                             title={preset.name}
+                            onClick={() => setPreset(preset.id)}
                         >
                             <div style={{ flex: 1, background: preset.primary }} />
                             <div style={{ flex: 1, background: preset.secondary }} />

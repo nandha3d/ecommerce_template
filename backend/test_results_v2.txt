@@ -1,0 +1,1131 @@
+﻿PHPUnit 10.5.63 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.29
+Configuration: D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\phpunit.xml
+
+...EEFFFFFFFEEEEEEEEEEEEFEE.EEEEEEEE                              36 / 36 (100%)
+
+Time: 00:16.213, Memory: 52.00 MB
+
+There were 24 errors:
+
+1) Tests\Unit\PaymentStateMachineTest::test_can_transition_from_created_to_processing
+Illuminate\Database\QueryException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name (Connection: sqlite, SQL: insert into "addresses" ("user_id", "type", "first_name", "last_name", "email", "phone", "address_line1", "city", "state", "postal_code", "country", "is_default", "updated_at", "created_at") values (2, shipping, Kelsi, Paucek, edwardo79@gmail.com, +1 (580) 399-0547, 5415 Zula Corners Apt. 883, New Glennieborough, New Hampshire, 75284, India, 1, 2026-02-22 06:08:13, 2026-02-22 06:08:13))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:155
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:390
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Unit\PaymentStateMachineTest.php:26
+
+Caused by
+PDOException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:581
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:155
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:390
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Unit\PaymentStateMachineTest.php:26
+
+2) Tests\Unit\PaymentStateMachineTest::test_cannot_transition_from_succeeded_to_failed
+Illuminate\Database\QueryException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name (Connection: sqlite, SQL: insert into "addresses" ("user_id", "type", "first_name", "last_name", "email", "phone", "address_line1", "city", "state", "postal_code", "country", "is_default", "updated_at", "created_at") values (2, shipping, Lessie, Pacocha, gwilderman@champlin.com, +1-325-688-1758, 92973 Bergstrom Corner, Ernestfort, North Dakota, 18114, India, 1, 2026-02-22 06:08:13, 2026-02-22 06:08:13))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:155
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:390
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Unit\PaymentStateMachineTest.php:44
+
+Caused by
+PDOException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:581
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:155
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:390
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Unit\PaymentStateMachineTest.php:44
+
+3) Tests\Feature\CartTest::test_user_can_add_item_to_cart
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status (Connection: sqlite, SQL: insert into "products" ("name", "slug", "description", "short_description", "price", "sku", "stock_quantity", "stock_status", "brand_id", "is_active", "is_featured", "weight", "length", "breadth", "height", "updated_at", "created_at") values (officiis illum sit, officiis-illum-sit, Voluptas amet accusantium praesentium tempore. Ullam aspernatur sapiente in voluptatem. Tempore doloremque enim quis et incidunt quos occaecati.
+
+Eveniet et voluptas voluptatem id distinctio molestiae illo. Sed omnis ratione voluptates et unde maiores. Magnam dolor quas quod blanditiis. Asperiores voluptatem blanditiis voluptas eveniet. Dolor qui molestias et consequatur.
+
+Voluptatem doloremque ullam ea vitae qui. Tempore quidem qui provident eos. Incidunt voluptas reprehenderit corrupti necessitatibus voluptas molestiae., Quia aut culpa impedit in., 637600, AVIHIIKNY3, 70, instock, 1, 1, 0, 3.93, 6.47, 17.66, 5.7, 2026-02-22 06:08:16, 2026-02-22 06:08:16))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:33
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:33
+
+4) Tests\Feature\CartTest::test_user_can_update_item_quantity
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status (Connection: sqlite, SQL: insert into "products" ("name", "slug", "description", "short_description", "price", "sku", "stock_quantity", "stock_status", "brand_id", "is_active", "is_featured", "weight", "length", "breadth", "height", "updated_at", "created_at") values (architecto voluptatem quae, architecto-voluptatem-quae, Autem voluptatum praesentium et commodi autem tempora et. Impedit modi rerum quia odio ut voluptatem earum. Maxime molestiae sapiente et ut voluptas vel hic.
+
+Eveniet recusandae sed pariatur ratione harum. Sunt doloribus reprehenderit architecto dolorem. Rerum suscipit recusandae quidem perspiciatis consequatur accusantium dolorem voluptatibus.
+
+Cupiditate eum iusto consectetur rerum qui. Quod doloribus sed rerum quia deleniti aliquam. Quia veniam ipsa quo consequatur tempora asperiores nostrum. Ut voluptatibus blanditiis quas deleniti quae voluptates fugit., Velit voluptate omnis est voluptas nostrum corporis., 952200, VSTEOYVCYM, 96, instock, 1, 1, 0, 2.82, 10.51, 6.86, 12.24, 2026-02-22 06:08:16, 2026-02-22 06:08:16))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:56
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:56
+
+5) Tests\Feature\CartTest::test_user_can_remove_item_from_cart
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status (Connection: sqlite, SQL: insert into "products" ("name", "slug", "description", "short_description", "price", "sku", "stock_quantity", "stock_status", "brand_id", "is_active", "is_featured", "weight", "length", "breadth", "height", "updated_at", "created_at") values (ipsam velit ea, ipsam-velit-ea, Est non aut id sunt ea impedit recusandae. Assumenda non quidem sint. Et nisi impedit minus aspernatur.
+
+Vero quo quia quis possimus exercitationem facilis. Dolores eos ratione rerum enim libero ipsam modi. Et beatae veritatis quas voluptas delectus sit blanditiis qui.
+
+Blanditiis unde unde sit expedita quae adipisci. Blanditiis debitis debitis quam ad veritatis dicta. Possimus non quo nemo est explicabo libero ut. Unde totam velit incidunt. Ducimus vel consectetur omnis a voluptate cumque et., At consectetur maxime molestiae., 243200, Q0WCFV934D, 16, instock, 1, 1, 0, 1.17, 10.82, 8.26, 15.78, 2026-02-22 06:08:17, 2026-02-22 06:08:17))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:77
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:77
+
+6) Tests\Feature\CartTest::test_user_can_apply_coupon
+Illuminate\Database\QueryException: SQLSTATE[HY000]: General error: 1 table coupons has no column named usage_limit (Connection: sqlite, SQL: insert into "coupons" ("code", "type", "value", "is_active", "starts_at", "usage_limit", "updated_at", "created_at") values (SAVE10, percentage, 10, 1, 2026-02-21 06:08:17, 100, 2026-02-22 06:08:17, 2026-02-22 06:08:17))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:94
+
+Caused by
+PDOException: SQLSTATE[HY000]: General error: 1 table coupons has no column named usage_limit
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:581
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:94
+
+7) Tests\Feature\CartTest::test_guest_cart_can_be_merged_on_login
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status (Connection: sqlite, SQL: insert into "products" ("name", "slug", "description", "short_description", "price", "sku", "stock_quantity", "stock_status", "brand_id", "is_active", "is_featured", "weight", "length", "breadth", "height", "updated_at", "created_at") values (alias enim odio, alias-enim-odio, Asperiores praesentium eveniet accusamus nihil. Minima quo laborum dolorem. Quidem et corporis aliquid ipsam reprehenderit. Quis non sequi atque odio placeat delectus.
+
+Aut vero dolore quia iusto nobis. Consequatur dolorem quas ea cupiditate vero quo quam beatae. Voluptas ab quis rerum qui est. Distinctio eveniet et dolorem esse sed est.
+
+Veritatis aspernatur quia molestias iste placeat. Autem ut quas inventore quo id. Deserunt odio illo velit rerum eveniet aliquam cum. Facere soluta ea asperiores aliquam qui impedit atque., Assumenda provident quis consequatur est ut sed exercitationem., 642700, 1GHOBUL17U, 12, instock, 1, 1, 0, 4.8, 13.89, 6.03, 9.35, 2026-02-22 06:08:18, 2026-02-22 06:08:18))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:114
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: stock_status
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:114
+
+8) Tests\Feature\CheckoutTest::test_user_can_get_shipping_rates
+Illuminate\Database\QueryException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name (Connection: sqlite, SQL: insert into "addresses" ("user_id", "type", "first_name", "last_name", "email", "phone", "address_line1", "city", "state", "postal_code", "country", "is_default", "updated_at", "created_at") values (1, shipping, Francesco, Bode, eve.raynor@haag.info, +1-681-937-1243, 16921 Gibson Fields Apt. 306, South Haleyborough, New York, 80074, India, 1, 2026-02-22 06:08:18, 2026-02-22 06:08:18))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:281
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CheckoutTest.php:41
+
+Caused by
+PDOException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:581
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:281
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CheckoutTest.php:41
+
+9) Tests\Feature\CheckoutTest::test_user_can_initiate_checkout
+Illuminate\Database\QueryException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name (Connection: sqlite, SQL: insert into "addresses" ("user_id", "type", "first_name", "last_name", "email", "phone", "address_line1", "city", "state", "postal_code", "country", "is_default", "updated_at", "created_at") values (1, shipping, Karelle, Watsica, fzboncak@quitzon.com, 1-484-562-8314, 157 Wendy Parks, East Jeramie, Nebraska, 86124-9258, India, 1, 2026-02-22 06:08:19, 2026-02-22 06:08:19))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:281
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CheckoutTest.php:81
+
+Caused by
+PDOException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:581
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:281
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CheckoutTest.php:81
+
+10) Tests\Feature\CheckoutTest::test_checkout_initiation_fails_if_cart_is_empty
+Illuminate\Database\QueryException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name (Connection: sqlite, SQL: insert into "addresses" ("user_id", "type", "first_name", "last_name", "email", "phone", "address_line1", "city", "state", "postal_code", "country", "is_default", "updated_at", "created_at") values (1, shipping, Micah, Cole, evelyn72@yahoo.com, +1-737-354-4444, 69401 Candice Mews Apt. 766, D'Amorefort, Kansas, 66629-8062, India, 1, 2026-02-22 06:08:19, 2026-02-22 06:08:19))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:281
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CheckoutTest.php:120
+
+Caused by
+PDOException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:581
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:281
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CheckoutTest.php:120
+
+11) Tests\Feature\OrderTest::test_user_can_list_their_orders
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:20, 2026-02-22 06:08:20))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+12) Tests\Feature\OrderTest::test_user_can_view_single_order
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:20, 2026-02-22 06:08:20))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+13) Tests\Feature\OrderTest::test_user_cannot_view_others_order
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:20, 2026-02-22 06:08:20))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+14) Tests\Feature\OrderTest::test_user_can_cancel_pending_order
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:21, 2026-02-22 06:08:21))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\OrderTest.php:21
+
+15) Tests\Feature\RecoveryTest::test_admin_can_list_failed_payments
+Illuminate\Database\QueryException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name (Connection: sqlite, SQL: insert into "addresses" ("user_id", "type", "first_name", "last_name", "email", "phone", "address_line1", "city", "state", "postal_code", "country", "is_default", "updated_at", "created_at") values (3, shipping, Yvette, Kirlin, tad.stokes@trantow.com, 941.383.0547, 488 Jaycee Circles, Efrenfurt, Virginia, 89507, India, 1, 2026-02-22 06:08:22, 2026-02-22 06:08:22))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:149
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:390
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:155
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:400
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:399
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\RecoveryTest.php:49
+
+Caused by
+PDOException: SQLSTATE[HY000]: General error: 1 table addresses has no column named first_name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:581
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:338
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:240
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:333
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:287
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:149
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:390
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:483
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:600
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:778
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:480
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:433
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:417
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:155
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:416
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:400
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:399
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:284
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\RecoveryTest.php:49
+
+16) Tests\Feature\RecoveryTest::test_abandoned_cart_scanning_logic
+Error: Class "App\Models\Product" not found
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\RecoveryTest.php:66
+
+17) Tests\Feature\ReturnTest::test_customer_can_request_return
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:23, 2026-02-22 06:08:23))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+18) Tests\Feature\ReturnTest::test_admin_can_list_all_returns
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:24, 2026-02-22 06:08:24))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+19) Tests\Feature\ReturnTest::test_admin_can_update_return_status
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:24, 2026-02-22 06:08:24))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+20) Tests\Feature\ReturnTest::test_admin_can_process_refund
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:25, 2026-02-22 06:08:25))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ReturnTest.php:22
+
+21) Tests\Feature\ShippingTest::test_admin_can_list_warehouses
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:25, 2026-02-22 06:08:25))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+22) Tests\Feature\ShippingTest::test_admin_can_create_warehouse
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:26, 2026-02-22 06:08:26))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+23) Tests\Feature\ShippingTest::test_admin_can_calculate_shipping_rates
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:26, 2026-02-22 06:08:26))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+24) Tests\Feature\ShippingTest::test_admin_can_create_shipment
+Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name (Connection: sqlite, SQL: insert into "currencies" ("code", "symbol", "is_base", "decimal_places", "updated_at", "created_at") values (INR, Ôé╣, 1, 2, 2026-02-22 06:08:27, 2026-02-22 06:08:27))
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+Caused by
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: currencies.name
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:587
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:816
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:783
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:576
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:540
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php:32
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php:3549
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1982
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1334
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1299
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1138
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1025
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php:320
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php:1024
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php:23
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2335
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2347
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\ShippingTest.php:24
+
+--
+
+There were 8 failures:
+
+1) Tests\Feature\AuthTest::test_user_can_register
+Expected response status code [201] but received 404.
+Failed asserting that 404 is identical to 201.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\AuthTest.php:25
+
+2) Tests\Feature\AuthTest::test_user_can_login
+Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\AuthTest.php:55
+
+3) Tests\Feature\AuthTest::test_user_cannot_login_with_invalid_credentials
+Expected response status code [401] but received 404.
+Failed asserting that 404 is identical to 401.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\AuthTest.php:79
+
+4) Tests\Feature\AuthTest::test_authenticated_user_can_get_profile
+Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\AuthTest.php:88
+
+5) Tests\Feature\AuthTest::test_user_can_update_profile
+Expected response status code [200] but received 405.
+Failed asserting that 405 is identical to 200.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\AuthTest.php:106
+
+6) Tests\Feature\AuthTest::test_user_can_change_password
+Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\AuthTest.php:126
+
+7) Tests\Feature\CartTest::test_guest_can_get_cart
+Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\CartTest.php:26
+
+8) Tests\Feature\RecoveryTest::test_admin_can_list_abandoned_carts
+Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+D:\PROJECTS\WEBSITES\supplement-ecommerce\backend\tests\Feature\RecoveryTest.php:42
+
+ERRORS!
+Tests: 36, Assertions: 15, Errors: 24, Failures: 8.

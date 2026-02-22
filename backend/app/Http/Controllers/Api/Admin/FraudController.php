@@ -194,6 +194,26 @@ class FraudController extends Controller
         ]);
     }
 
+    /**
+     * Get abandoned carts for admin dashboard.
+     */
+    public function abandonedCarts(Request $request): JsonResponse
+    {
+        $query = \App\Models\AbandonedCart::with(['cart.items.product', 'cart.items.variant', 'cart.user'])
+            ->orderBy('created_at', 'desc');
+
+        if ($request->has('status')) {
+            $query->where('recovery_status', $request->input('status'));
+        }
+
+        $carts = $query->paginate($request->input('per_page', 20));
+
+        return response()->json([
+            'success' => true,
+            'data' => $carts,
+        ]);
+    }
+
     // Private helpers
 
     private function calculateBlockRate(\DateTime $since): float

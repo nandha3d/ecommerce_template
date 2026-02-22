@@ -25,13 +25,43 @@ class ProductBundle extends Model
     ];
 
     protected $casts = [
-        'regular_price' => 'decimal:2',
-        'bundle_price' => 'decimal:2',
-        'savings_amount' => 'decimal:2',
+        'regular_price' => 'integer',
+        'bundle_price' => 'integer',
+        'savings_amount' => 'integer',
         'starts_at' => 'date',
         'ends_at' => 'date',
         'is_active' => 'boolean',
     ];
+
+    public function getRegularPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setRegularPriceAttribute($value)
+    {
+        $this->attributes['regular_price'] = (int) round($value * 100);
+    }
+
+    public function getBundlePriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setBundlePriceAttribute($value)
+    {
+        $this->attributes['bundle_price'] = (int) round($value * 100);
+    }
+
+    public function getSavingsAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setSavingsAmountAttribute($value)
+    {
+        $this->attributes['savings_amount'] = (int) round($value * 100);
+    }
 
     /**
      * Get bundle items

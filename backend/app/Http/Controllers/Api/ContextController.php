@@ -8,8 +8,12 @@ use Core\System\Services\TimezoneService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
+use App\Traits\StandardizesApiResponse;
+
 class ContextController extends Controller
 {
+    use StandardizesApiResponse;
+
     private CurrencyService $currencyService;
     private TimezoneService $timezoneService;
 
@@ -64,8 +68,20 @@ class ContextController extends Controller
             'muted' => '#9ca3af',
         ], $themeSettings->toArray());
 
-        // 5. Return consolidated payload
-        return response()->json([
+        // 5. Get Site Metadata (Public)
+        $siteSettings = \Core\System\Models\SiteSetting::whereIn('key', ['site.name', 'site.logo', 'site.favicon', 'site.tagline'])
+            ->get()
+            ->mapWithKeys(fn($s) => [str_replace('site.', '', $s->key) => $s->value]);
+
+        $siteMetadata = array_merge([
+            'name' => config('app.name', 'Supplement Store'),
+            'logo' => null,
+            'favicon' => null,
+            'tagline' => 'Premium Healthcare Supplements',
+        ], $siteSettings->toArray());
+
+        // 6. Return consolidated payload
+        return $this->success([
             'currency' => [
                 'active_code' => $currency->code, // The resolved currency
                 'symbol' => $currency->symbol,
@@ -79,6 +95,7 @@ class ContextController extends Controller
                 'offset' => $timezone->offset,
             ],
             'theme' => $theme,
+            'site' => $siteMetadata,
         ]);
     }
 }

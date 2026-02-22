@@ -27,6 +27,66 @@ class CartItem extends Model
         'quantity' => 'integer',
     ];
 
+    public function getUnitPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setUnitPriceAttribute($value)
+    {
+        $this->attributes['unit_price'] = (int) round($value * 100);
+    }
+
+    public function getSalePriceAttribute($value)
+    {
+        return $value ? ($value / 100) : null;
+    }
+
+    public function setSalePriceAttribute($value)
+    {
+        $this->attributes['sale_price'] = $value ? (int) round($value * 100) : null;
+    }
+
+    public function getTaxAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTaxAmountAttribute($value)
+    {
+        $this->attributes['tax_amount'] = (int) round($value * 100);
+    }
+
+    public function getDiscountAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setDiscountAmountAttribute($value)
+    {
+        $this->attributes['discount_amount'] = (int) round($value * 100);
+    }
+
+    public function getSubtotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setSubtotalAttribute($value)
+    {
+        $this->attributes['subtotal'] = (int) round($value * 100);
+    }
+
+    public function getTotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTotalAttribute($value)
+    {
+        $this->attributes['total'] = (int) round($value * 100);
+    }
+
     /**
      * Get the cart that owns the item.
      */
@@ -44,15 +104,7 @@ class CartItem extends Model
     }
 
     /**
-     * Get subtotal for this item.
-     */
-    public function getSubtotalAttribute()
-    {
-        return $this->unit_price * $this->quantity;
-    }
-
-    /**
-     * Get total price (alias for subtotal).
+     * Get computed total price (alias for subtotal).
      */
     public function getTotalPriceAttribute()
     {

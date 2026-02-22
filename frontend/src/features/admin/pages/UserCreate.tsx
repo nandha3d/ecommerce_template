@@ -99,7 +99,7 @@ const UserCreate: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="flex-column" style={{ gap: 'var(--space-xl)' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 'var(--space-xl)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'var(--space-xl)' }}>
                     {/* Account & Profile */}
                     <div className="card flex-column" style={{ gap: 'var(--space-lg)', padding: 'var(--space-xl)' }}>
                         <h3 style={{ borderBottom: '1px solid var(--border)', paddingBottom: 'var(--space-sm)' }}>Account Information</h3>

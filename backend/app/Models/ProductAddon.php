@@ -22,10 +22,20 @@ class ProductAddon extends Model
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
+        'price' => 'integer',
         'is_required' => 'boolean',
         'is_active' => 'boolean',
     ];
+
+    public function getPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setPriceAttribute($value)
+    {
+        $this->attributes['price'] = (int) round($value * 100);
+    }
 
     /**
      * Get products that have this addon

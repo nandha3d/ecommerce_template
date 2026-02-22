@@ -29,6 +29,26 @@ class OrderItem extends Model
         'quantity' => 'integer',
     ];
 
+    public function getUnitPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setUnitPriceAttribute($value)
+    {
+        $this->attributes['unit_price'] = (int) round($value * 100);
+    }
+
+    public function getTotalPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTotalPriceAttribute($value)
+    {
+        $this->attributes['total_price'] = (int) round($value * 100);
+    }
+
     /**
      * Boot the model.
      */

@@ -54,12 +54,15 @@ return new class extends Migration
 
         // 2. Make Product columns nullable to indicate deprecation
         // We do NOT drop them yet to allow rollback and temporary backwards compatibility reading
-        Schema::table('products', function (Blueprint $table) {
-            $table->decimal('price', 10, 2)->nullable()->change();
-            // sku might be needed for display or search still, but variant SKU is authoritative
-            $table->string('sku')->nullable()->change(); 
-            $table->integer('stock_quantity')->nullable()->change();
-        });
+        // Note: SQLite requires doctrine/dbal for change(), so we skip it during testing.
+        if (DB::getDriverName() !== 'sqlite') {
+            Schema::table('products', function (Blueprint $table) {
+                $table->decimal('price', 10, 2)->nullable()->change();
+                // sku might be needed for display or search still, but variant SKU is authoritative
+                $table->string('sku')->nullable()->change(); 
+                $table->integer('stock_quantity')->nullable()->change();
+            });
+        }
     }
 
     /**
@@ -75,10 +78,12 @@ return new class extends Migration
         // For now, let's just reverse the schema change if possible, 
         // but data restoration is complex. We assume this is a forward-only architectural shift.
         
-        Schema::table('products', function (Blueprint $table) {
-            $table->decimal('price', 10, 2)->nullable(false)->change();
-            $table->string('sku')->nullable(false)->change();
-            $table->integer('stock_quantity')->default(0)->change();
-        });
+        if (DB::getDriverName() !== 'sqlite') {
+            Schema::table('products', function (Blueprint $table) {
+                $table->decimal('price', 10, 2)->nullable(false)->change();
+                $table->string('sku')->nullable(false)->change();
+                $table->integer('stock_quantity')->default(0)->change();
+            });
+        }
     }
 };

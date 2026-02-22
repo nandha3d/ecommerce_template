@@ -15,6 +15,11 @@ class ProductRepository implements ProductRepositoryInterface
             ->when(isset($filters['category_id']), fn($q) => $q->whereHas('categories', fn($c) => $c->where('id', $filters['category_id'])))
             ->when(isset($filters['brand_id']), fn($q) => $q->where('brand_id', $filters['brand_id']))
             ->when(isset($filters['status']), fn($q) => $q->where('status', $filters['status']))
+            ->when(isset($filters['low_stock']) && $filters['low_stock'] === 'true', function ($q) {
+                $q->whereHas('variants', function ($v) {
+                    $v->whereColumn('stock_quantity', '<=', 'low_stock_threshold');
+                });
+            })
             ->orderBy($filters['sort_by'] ?? 'created_at', $filters['sort_direction'] ?? 'desc');
 
         return $query->paginate($perPage);

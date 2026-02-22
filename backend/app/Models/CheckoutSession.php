@@ -43,6 +43,56 @@ class CheckoutSession extends Model
         'total' => 'integer',
     ];
 
+    public function getSubtotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setSubtotalAttribute($value)
+    {
+        $this->attributes['subtotal'] = (int) round($value * 100);
+    }
+
+    public function getDiscountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setDiscountAttribute($value)
+    {
+        $this->attributes['discount'] = (int) round($value * 100);
+    }
+
+    public function getTaxAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTaxAmountAttribute($value)
+    {
+        $this->attributes['tax_amount'] = (int) round($value * 100);
+    }
+
+    public function getShippingCostAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setShippingCostAttribute($value)
+    {
+        $this->attributes['shipping_cost'] = (int) round($value * 100);
+    }
+
+    public function getTotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTotalAttribute($value)
+    {
+        $this->attributes['total'] = (int) round($value * 100);
+    }
+
     public function cart()
     {
         return $this->belongsTo(Cart::class);

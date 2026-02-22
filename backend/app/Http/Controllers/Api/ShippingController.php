@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\Shipping\ShiprocketService;
+use App\Services\Shipping\ShiprocketCarrier;
 use App\Services\ModuleManager;
 use Illuminate\Http\Request;
 
 class ShippingController extends Controller
 {
-    protected ShiprocketService $shiprocket;
+    protected ShiprocketCarrier $shiprocket;
     protected ModuleManager $moduleManager;
 
-    public function __construct(ShiprocketService $shiprocket, ModuleManager $moduleManager)
+    public function __construct(ShiprocketCarrier $shiprocket, ModuleManager $moduleManager)
     {
         $this->shiprocket = $shiprocket;
         $this->moduleManager = $moduleManager;
@@ -53,7 +53,7 @@ class ShippingController extends Controller
     public function testConnection()
     {
         try {
-            $token = $this->shiprocket->login();
+            $token = $this->shiprocket->getToken();
             return response()->json([
                 'success' => true,
                 'message' => 'Connection successful',
@@ -141,7 +141,7 @@ class ShippingController extends Controller
             ];
 
             // Direct API call using the service's client
-            $response = $this->shiprocket->createOrder($payload);
+            $response = $this->shiprocket->createShipment($payload);
 
             return response()->json([
                 'success' => true,

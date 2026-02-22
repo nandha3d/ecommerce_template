@@ -217,8 +217,11 @@
 .attributes-group {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: 8px;
+    /* Increased gap for better spacing */
     flex: 1;
+    flex-wrap: wrap;
+    /* Allow wrapping if too many attributes */
 }
 
 /* Shared Compact Controls */
@@ -241,7 +244,7 @@
     width: max-content !important;
     min-width: 100% !important;
     white-space: nowrap !important;
-    z-index: 1000 !important;
+    z-index: 9999 !important;
 }
 
 .vb-select-custom .custom-select-option {
@@ -368,14 +371,104 @@ input[type="number"]:focus {
     border-color: var(--error);
 }
 
-/* Modal and Matrix adjustments */
-.modal-overlay {
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
+/* ─── Variant Matrix Modal ─── */
+.vb-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: var(--space-lg);
 }
 
-.modal-content {
+.vb-modal-content {
     background: var(--bg-surface);
     border: 1px solid var(--border);
+    border-radius: var(--radius-xl, 16px);
+    width: 100%;
+    max-width: 720px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     color: var(--text-main);
+}
+
+.vb-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: var(--space-lg) var(--space-xl);
+    border-bottom: 1px solid var(--border);
+}
+
+.vb-modal-body {
+    padding: var(--space-lg) var(--space-xl);
+    overflow-y: auto;
+    flex: 1;
+}
+
+.vb-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    border-top: 1px solid var(--border);
+}
+
+/* Matrix grid inside modal */
+.matrix-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.matrix-attr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ─── Tag Buttons (attribute value pills) ─── */
+.vb-tag-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: var(--radius-full, 20px);
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.vb-tag-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.vb-tag-btn.active {
+    background: var(--primary);
+    color: var(--text-on-primary);
+    border-color: var(--primary);
+    font-weight: 600;
+}
+
+/* ─── Header actions: compact icon buttons ─── */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.header-right .btn {
+    padding: 4px 6px;
+    min-width: unset;
 }

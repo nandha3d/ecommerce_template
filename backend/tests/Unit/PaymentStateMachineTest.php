@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 use App\Models\PaymentIntent;
+use App\Models\Order;
 use App\Enums\PaymentIntentState;
 use App\Services\PaymentStateMachine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,7 +23,9 @@ class PaymentStateMachineTest extends TestCase
 
     public function test_can_transition_from_created_to_processing()
     {
+        $order = Order::factory()->create();
         $intent = new PaymentIntent();
+        $intent->order_id = $order->id;
         $intent->status = PaymentIntentState::CREATED;
         $intent->amount = 100.00;
         $intent->currency = 'USD';
@@ -38,7 +41,9 @@ class PaymentStateMachineTest extends TestCase
 
     public function test_cannot_transition_from_succeeded_to_failed()
     {
+        $order = Order::factory()->create();
         $intent = new PaymentIntent();
+        $intent->order_id = $order->id;
         $intent->status = PaymentIntentState::SUCCEEDED;
         $intent->amount = 100.00;
         $intent->currency = 'USD';

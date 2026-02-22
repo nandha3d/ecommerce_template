@@ -8,8 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Core\System\Services\CurrencyService;
 
+use App\Traits\StandardizesApiResponse;
+
 class CurrencyAdminController extends Controller
 {
+    use StandardizesApiResponse;
+
     private CurrencyService $currencyService;
 
     public function __construct(CurrencyService $currencyService)
@@ -23,7 +27,7 @@ class CurrencyAdminController extends Controller
     public function index(): JsonResponse
     {
         $currencies = Currency::all();
-        return response()->json(['data' => $currencies]);
+        return $this->collectionSuccess($currencies);
     }
 
     /**
@@ -47,7 +51,7 @@ class CurrencyAdminController extends Controller
         // STRICT: Only one base currency allowed
         $isBase = $validated['is_base'] ?? false;
         if ($isBase && Currency::where('is_base', true)->exists()) {
-            return response()->json(['error' => 'A base currency already exists. Only one base currency is allowed.'], 400);
+            return $this->error('A base currency already exists. Only one base currency is allowed.', 'DUPLICATE_BASE_CURRENCY');
         }
 
         // If this is the first currency, make it base and default
@@ -65,10 +69,7 @@ class CurrencyAdminController extends Controller
         $currency = Currency::create($validated);
         $this->currencyService->clearCache();
 
-        return response()->json([
-            'message' => 'Currency created successfully',
-            'data' => $currency
-        ], 201);
+        return $this->success($currency, 'Currency created successfully', 201);
     }
 
     /**
@@ -101,7 +102,7 @@ class CurrencyAdminController extends Controller
         $currency->update($validated);
         $this->currencyService->clearCache();
 
-        return response()->json(['message' => 'Currency updated', 'data' => $currency]);
+        return $this->success($currency, 'Currency updated');
     }
 
     /**
@@ -123,7 +124,7 @@ class CurrencyAdminController extends Controller
         $currency->delete();
         $this->currencyService->clearCache();
 
-        return response()->json(['message' => 'Currency deleted successfully']);
+        return $this->success(null, 'Currency deleted successfully');
     }
 
     /**
@@ -141,7 +142,7 @@ class CurrencyAdminController extends Controller
         $currency->update(['is_active' => !$currency->is_active]);
         $this->currencyService->clearCache();
 
-        return response()->json(['message' => 'Status updated', 'data' => $currency]);
+        return $this->success($currency, 'Status updated');
     }
 
     /**
@@ -161,6 +162,6 @@ class CurrencyAdminController extends Controller
         $currency->update(['is_default' => true]);
         $this->currencyService->clearCache();
 
-        return response()->json(['message' => 'Default currency updated', 'data' => $currency]);
+        return $this->success($currency, 'Default currency updated');
     }
 }

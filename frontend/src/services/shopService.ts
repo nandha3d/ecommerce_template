@@ -10,4 +10,7 @@ export const shopService = {
 
     // Search
     searchProducts: (query: string) => api.get('/search', { params: { q: query } }),
+
+    // CMS (Pages)
+    getPage: (slug: string) => api.get(`/pages/${slug}`),
 };

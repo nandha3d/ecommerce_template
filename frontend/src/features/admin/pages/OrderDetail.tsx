@@ -18,11 +18,13 @@ import {
     AlertTriangle
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useGlobalization } from '../../../context/GlobalizationContext';
 
 const OrderDetail: React.FC = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const { formatPrice } = useGlobalization();
     const [isUpdating, setIsUpdating] = useState(false);
 
     const { data, isLoading, error } = useQuery({
@@ -181,28 +183,28 @@ const OrderDetail: React.FC = () => {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td style={{ padding: 'var(--space-md)' }}>${parseFloat(item.price).toFixed(2)}</td>
+                                        <td style={{ padding: 'var(--space-md)' }}>{formatPrice(parseFloat(item.price))}</td>
                                         <td style={{ padding: 'var(--space-md)' }}>{item.quantity}</td>
-                                        <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>${(parseFloat(item.price) * item.quantity).toFixed(2)}</td>
+                                        <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>{formatPrice(parseFloat(item.price) * item.quantity)}</td>
                                     </tr>
                                 ))}
                             </tbody>
                             <tfoot>
                                 <tr>
                                     <td colSpan={3} style={{ padding: 'var(--space-md)', textAlign: 'right', color: 'var(--text-secondary)' }}>Subtotal</td>
-                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>${order.subtotal || order.total_amount}</td>
+                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>{formatPrice(order.subtotal || order.total_amount)}</td>
                                 </tr>
                                 <tr>
                                     <td colSpan={3} style={{ padding: 'var(--space-md)', textAlign: 'right', color: 'var(--text-secondary)' }}>Shipping</td>
-                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>$0.00</td>
+                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>{formatPrice(order.shipping_cost || 0)}</td>
                                 </tr>
                                 <tr>
                                     <td colSpan={3} style={{ padding: 'var(--space-md)', textAlign: 'right', color: 'var(--text-secondary)' }}>Tax</td>
-                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>$0.00</td>
+                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 600 }}>{formatPrice(order.tax_amount || 0)}</td>
                                 </tr>
                                 <tr style={{ borderTop: '2px solid var(--border)' }}>
                                     <td colSpan={3} style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 700, fontSize: '1.1rem' }}>Total</td>
-                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 700, fontSize: '1.1rem', color: 'var(--primary)' }}>${order.total_amount}</td>
+                                    <td style={{ padding: 'var(--space-md)', textAlign: 'right', fontWeight: 700, fontSize: '1.1rem', color: 'var(--primary)' }}>{formatPrice(order.total_amount)}</td>
                                 </tr>
                             </tfoot>
                         </table>

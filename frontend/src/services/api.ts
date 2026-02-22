@@ -14,6 +14,10 @@ api.interceptors.request.use((config) => {
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
+    const currency = localStorage.getItem('currency');
+    if (currency) {
+        config.headers['X-Currency'] = currency;
+    }
     return config;
 });
 

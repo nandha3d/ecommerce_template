@@ -38,18 +38,21 @@ return new class extends Migration
             }
 
             // 2. Change column type
-            Schema::table($table, function (Blueprint $tableObj) use ($columns, $table) {
-                foreach ($columns as $column => $isNullable) {
-                    if (Schema::hasColumn($table, $column)) {
-                        $col = $tableObj->unsignedBigInteger($column);
-                        if ($isNullable) {
-                            $col->nullable()->change();
-                        } else {
-                            $col->default(0)->change();
+            // Note: SQLite requires doctrine/dbal for change(), so we skip it during testing.
+            if (DB::getDriverName() !== 'sqlite') {
+                Schema::table($table, function (Blueprint $tableObj) use ($columns, $table) {
+                    foreach ($columns as $column => $isNullable) {
+                        if (Schema::hasColumn($table, $column)) {
+                            $col = $tableObj->unsignedBigInteger($column);
+                            if ($isNullable) {
+                                $col->nullable()->change();
+                            } else {
+                                $col->default(0)->change();
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
         }
 
         // 3. Add Price Snapshot to order_items for auditability
@@ -83,13 +86,15 @@ return new class extends Migration
             if (!Schema::hasTable($table)) continue;
 
             // 1. Change type back to decimal
-            Schema::table($table, function (Blueprint $tableObj) use ($columns, $table) {
-                foreach ($columns as $column) {
-                    if (Schema::hasColumn($table, $column)) {
-                        $tableObj->decimal($column, 15, 2)->default(0)->change();
+            if (DB::getDriverName() !== 'sqlite') {
+                Schema::table($table, function (Blueprint $tableObj) use ($columns, $table) {
+                    foreach ($columns as $column) {
+                        if (Schema::hasColumn($table, $column)) {
+                            $tableObj->decimal($column, 15, 2)->default(0)->change();
+                        }
                     }
-                }
-            });
+                });
+            }
 
             // 2. Scale back down
             foreach ($columns as $column) {

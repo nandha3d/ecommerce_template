@@ -1,0 +1,959 @@
+﻿
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_create_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_list_addresses(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_update_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_delete_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_set_default_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_cannot_update_other_users_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_validation_required_fields(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_validation_pincode_format(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_validation_phone_format(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_guest_cannot_manage_addresses(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_first_address_becomes_default(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_limit(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_access_dashboard(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_regular_user_cannot_access_admin_dashboard(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_guest_cannot_access_admin_dashboard(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_list_products(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_create_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_update_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_delete_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_regular_user_cannot_create_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_view_all_orders(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_view_users(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_product_creation_validation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_product_duplicate_sku(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_toggle_product_status(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_update_stock(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_user_can_register_with_valid_data(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_register_with_duplicate_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_register_with_weak_password(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_register_with_invalid_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_user_can_login_with_valid_credentials(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_login_with_wrong_password(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_login_with_nonexistent_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_user_can_logout(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_protected_route_requires_authentication(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_authenticated_user_can_access_protected_route(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_login_rate_limiting(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_get_current_user_profile(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_update_user_profile(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_to_cart_success(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_update_cart_item_quantity(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_remove_item_from_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_multiple_products_to_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_cart_persists_across_requests(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_cannot_add_out_of_stock_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_cannot_add_more_than_stock(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_clear_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_authenticated_user_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_invalid_product_id(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_exceeds_max_quantity_limit(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_negative_quantity(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_init_with_valid_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_init_with_empty_cart_fails(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_requires_shipping_info(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_guest_cannot_checkout(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_validates_stock(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_init_is_idempotent(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_subtotal_calculation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_gst_calculation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_total_calculation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_validates_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_validates_pincode(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_user_can_view_order_list(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_user_can_view_order_details(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_contains_correct_items(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_totals_are_correct(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_cannot_view_other_users_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_admin_can_view_any_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_admin_can_update_order_status(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_invalid_status_transition(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_has_status_history(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_list_pagination(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_guest_cannot_access_orders(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_checkout_creates_razorpay_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_razorpay_amount_in_paise(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_payment_verification_success(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_payment_verification_invalid_signature(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_payment_verification_missing_fields(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_payment_captured(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_payment_failed(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_idempotency(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_invalid_signature(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_order_status_updates_after_payment(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_stock_deducted_after_payment(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_verify_requires_all_fields(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_guest_cannot_verify_payment(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_return_eligibility_for_delivered_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_return_not_eligible_for_pending_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_cannot_check_eligibility_for_other_users_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_create_return_request(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_list_user_returns(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_admin_can_view_all_returns(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_admin_can_approve_return(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_admin_can_reject_return(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_user_cannot_approve_return(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_guest_cannot_access_returns(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_return_not_eligible_after_window_expires(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_protected_endpoints_require_auth(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_sql_injection_prevention(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_xss_prevention_in_registration(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_rate_limiting_on_login(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_rate_limiting_on_registration(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_api_does_not_require_csrf(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_jwt_token_expiration(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_invalid_token_rejected(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_admin_routes_protected(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_password_not_exposed(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_cors_headers_present(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_shipping_cost_below_threshold(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_free_shipping_above_threshold(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_shipping_at_threshold_boundary(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_shipping_with_multiple_items(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_cart_validate_shows_totals(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_checkout_requires_shipping_info(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_guest_can_add_to_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   FAIL  Tests\Feature\AddressTest
+  Ô£ô user can create address   0.84s  
+  Ô£ô user can list addresses   0.05s  
+  Ô£ô user can update address   0.05s  
+  Ô£ô user can delete address   0.05s  
+  Ô¿» user can set default addÔÇª 0.09s  
+  Ô¿» cannot update other userÔÇª 0.06s  
+  Ô£ô address validation requiÔÇª 0.05s  
+  Ô£ô address validation pincoÔÇª 0.05s  
+  Ô£ô address validation phoneÔÇª 0.05s  
+  Ô£ô guest cannot manage addrÔÇª 0.05s  
+  Ô£ô first address becomes deÔÇª 0.06s  
+  Ô£ô address limit             0.07s  
+
+   FAIL  Tests\Feature\AdminTest
+  Ô£ô admin can access dashboaÔÇª 0.10s  
+  Ô£ô regular user cannot acceÔÇª 0.05s  
+  Ô£ô guest cannot access admiÔÇª 0.05s  
+  Ô£ô admin can list products   0.07s  
+  Ô£ô admin can create product  0.06s  
+  Ô£ô admin can update product  0.06s  
+  Ô£ô admin can delete product  0.06s  
+  Ô£ô regular user cannot creaÔÇª 0.05s  
+  Ô£ô admin can view all orderÔÇª 0.05s  
+  Ô£ô admin can view users      0.06s  
+  Ô¿» product creation validatÔÇª 0.07s  
+  Ô¿» product duplicate sku     0.09s  
+  Ô¿» admin can toggle productÔÇª 0.06s  
+  Ô¿» admin can update stock    0.06s  
+
+   PASS  Tests\Feature\AuthTest
+  Ô£ô user can register with vÔÇª 0.12s  
+  Ô£ô cannot register with dupÔÇª 0.05s  
+  Ô£ô cannot register with weaÔÇª 0.05s  
+  Ô£ô cannot register with invÔÇª 0.06s  
+  Ô£ô user can login with valiÔÇª 0.07s  
+  Ô£ô cannot login with wrongÔÇª  0.06s  
+  Ô£ô cannot login with nonexiÔÇª 0.07s  
+  Ô£ô user can logout           0.06s  
+  Ô£ô protected route requiresÔÇª 0.05s  
+  Ô£ô authenticated user can aÔÇª 0.06s  
+  Ô£ô login rate limiting       0.10s  
+  Ô£ô get current user profile  0.06s  
+  Ô£ô update user profile       0.06s  
+
+   PASS  Tests\Feature\CartTest
+  Ô£ô add item to cart success  0.18s  
+  Ô£ô update cart item quantitÔÇª 0.10s  
+  Ô£ô remove item from cart     0.07s  
+  Ô£ô add multiple products toÔÇª 0.06s  
+  Ô£ô cart persists across reqÔÇª 0.07s  
+  Ô£ô cannot add out of stockÔÇª  0.05s  
+  Ô£ô cannot add more than stoÔÇª 0.05s  
+  Ô£ô clear cart                0.06s  
+  Ô£ô authenticated user cart   0.06s  
+  Ô£ô add item invalid productÔÇª 0.05s  
+  Ô£ô add item exceeds max quaÔÇª 0.05s  
+  Ô£ô add item negative quantiÔÇª 0.05s  
+
+   FAIL  Tests\Feature\CheckoutTest
+  Ô£ô checkout init with validÔÇª 1.48s  
+  Ô£ô checkout init with emptyÔÇª 0.06s  
+  Ô£ô checkout requires shippiÔÇª 0.08s  
+  Ô¿» guest cannot checkout     1.12s  
+  Ô£ô checkout validates stock  0.08s  
+  Ô£ô checkout init is idempotÔÇª 1.07s  
+  Ô£ô checkout subtotal calculÔÇª 0.11s  
+  Ô£ô checkout gst calculation  0.07s  
+  Ô£ô checkout total calculatiÔÇª 0.08s  
+  Ô£ô checkout validates email  0.09s  
+  Ô£ô checkout validates pincoÔÇª 1.12s  
+
+   PASS  Tests\Feature\Feature\CartTest
+  Ô£ô example                   0.10s  
+
+   PASS  Tests\Feature\FullCheckoutFlowTest
+  Ô£ô guest add to cart and veÔÇª 0.13s  
+  Ô£ô logged in user payment sÔÇª 0.29s  
+  Ô£ô cannot checkout more thaÔÇª 0.07s  
+
+   FAIL  Tests\Feature\OrderTest
+  Ô£ô user can view order list  0.10s  
+  Ô£ô user can view order detaÔÇª 0.08s  
+  Ô£ô order contains correct iÔÇª 0.08s  
+  Ô£ô order totals are correct  0.09s  
+  Ô£ô cannot view other usersÔÇª  0.08s  
+  Ô£ô admin can view any order  0.07s  
+  Ô£ô admin can update order sÔÇª 0.09s  
+  Ô£ô invalid status transitioÔÇª 0.09s  
+  Ô¿» order has status history  0.07s  
+  Ô£ô order list pagination     0.12s  
+  Ô£ô guest cannot access ordeÔÇª 0.07s  
+
+   FAIL  Tests\Feature\PaymentTest
+  Ô¿» checkout creates razorpaÔÇª 0.16s  
+  Ô¿» razorpay amount in paise  0.12s  
+  Ô£ô payment verification sucÔÇª 0.12s  
+  Ô£ô payment verification invÔÇª 0.09s  
+  Ô£ô payment verification misÔÇª 0.08s  
+  Ô¿» webhook payment captured  0.09s  
+  Ô¿» webhook payment failed    0.08s  
+  Ô¿» webhook idempotency       0.09s  
+  Ô¿» webhook invalid signaturÔÇª 0.09s  
+  Ô£ô order status updates aftÔÇª 0.12s  
+  Ô£ô stock deducted after payÔÇª 0.07s  
+  Ô£ô verify requires all fielÔÇª 0.09s  
+  Ô¿» guest cannot verify paymÔÇª 0.08s  
+
+   FAIL  Tests\Feature\ReturnTest
+  Ô£ô return eligibility for dÔÇª 0.14s  
+  Ô£ô return not eligible forÔÇª  0.09s  
+  Ô£ô cannot check eligibilityÔÇª 0.10s  
+  Ô¿» create return request     0.09s  
+  Ô£ô list user returns         0.08s  
+  Ô£ô admin can view all returÔÇª 0.11s  
+  Ô¿» admin can approve return  0.09s  
+  Ô¿» admin can reject return   0.09s  
+  Ô£ô user cannot approve retuÔÇª 0.13s  
+  Ô£ô guest cannot access retuÔÇª 0.07s  
+  Ô£ô return not eligible afteÔÇª 0.08s  
+
+   PASS  Tests\Feature\SecurityTest
+  Ô£ô protected endpoints requÔÇª 0.14s  
+  Ô£ô sql injection prevention  0.09s  
+  Ô£ô xss prevention in registÔÇª 0.11s  
+  Ô£ô rate limiting on login    0.16s  
+  Ô£ô rate limiting on registrÔÇª 0.18s  
+  Ô£ô api does not require csrÔÇª 0.07s  
+  Ô£ô jwt token expiration      0.25s  
+  Ô£ô invalid token rejected    0.07s  
+  Ô£ô admin routes protected    0.10s  
+  Ô£ô password not exposed      0.07s  
+  Ô£ô cors headers present      0.06s  
+
+   PASS  Tests\Feature\ShippingTest
+  Ô£ô shipping cost below threÔÇª 1.43s  
+  Ô£ô free shipping above threÔÇª 2.05s  
+  Ô£ô shipping at threshold boÔÇª 1.60s  
+  Ô£ô shipping with multiple iÔÇª 1.27s  
+  Ô£ô cart validate shows totaÔÇª 0.09s  
+  Ô£ô checkout requires shippiÔÇª 0.10s  
+  Ô£ô guest can add to cart     0.11s  
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\AddressTÔÇª   
+  Expected response status code [200] but received 405.
+Failed asserting that 405 is identical to 200.
+
+  at tests\Feature\AddressTest.php:148
+    144Ôûò         ]);
+    145Ôûò 
+    146Ôûò         $response = $this->actingAs($this->user)->patchJson("/api/addresses/{$address2->id}/default");
+    147Ôûò 
+  Ô×£ 148Ôûò         $response->assertStatus(200);
+    149Ôûò 
+    150Ôûò         $address1->refresh();
+    151Ôûò         $address2->refresh();
+    152Ôûò
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\AddressTÔÇª   
+  Expected response status code [404] but received 422.
+Failed asserting that 422 is identical to 404.
+
+The following errors occurred during the last request:
+
+{
+    "message": "The phone field is required. (and 4 more errors)",
+    "errors": {
+        "phone": [
+            "The phone field is required."
+        ],
+        "address_line1": [
+            "The address line1 field is required."
+        ],
+        "city": [
+            "The city field is required."
+        ],
+        "state": [
+            "The state field is required."
+        ],
+        "pincode": [
+            "The pincode field is required."
+        ]
+    }
+}
+
+  at tests\Feature\AddressTest.php:176
+    172Ôûò         $response = $this->actingAs($this->user)->putJson("/api/addresses/{$address->id}", [
+    173Ôûò             'name' => 'Hacked',
+    174Ôûò         ]);
+    175Ôûò 
+  Ô×£ 176Ôûò         $response->assertStatus(404);
+    177Ôûò     }
+    178Ôûò 
+    179Ôûò     /** @test Address validation - required fields */
+    180Ôûò     public function test_address_validation_required_fields(): void
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\AdminTesÔÇª   
+  Failed to find a validation error in the response for key: 'sku'
+
+Response has the following JSON validation errors:
+
+{
+    "price": [
+        "The price field is required."
+    ],
+    "gst_rate": [
+        "The gst rate field is required."
+    ],
+    "stock": [
+        "The stock field is required."
+    ]
+}
+
+Failed asserting that an array has the key 'sku'.
+
+The following errors occurred during the last request:
+
+{
+    "message": "The price field is required. (and 2 more errors)",
+    "errors": {
+        "price": [
+            "The price field is required."
+        ],
+        "gst_rate": [
+            "The gst rate field is required."
+        ],
+        "stock": [
+            "The stock field is required."
+        ]
+    }
+}
+
+  at tests\Feature\AdminTest.php:177
+    173Ôûò             // Missing price, stock, sku
+    174Ôûò         ]);
+    175Ôûò 
+    176Ôûò         $response->assertStatus(422)
+  Ô×£ 177Ôûò             ->assertJsonValidationErrors(['price', 'stock', 'sku']);
+    178Ôûò     }
+    179Ôûò 
+    180Ôûò     /** @test Product validation - duplicate SKU */
+    181Ôûò     public function test_product_duplicate_sku(): void
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\AdminTesÔÇª   
+  Expected response status code [422] but received 500.
+Failed asserting that 500 is identical to 422.
+
+The following exception occurred during the last request:
+
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: products.sku in V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:571
+Stack trace:
+#0 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(571): PDOStatement->execute()
+#1 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(812): Illuminate\Database\Connection->Illuminate\Database\{closure}('insert into "pr...', Array)
+#2 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(779): Illuminate\Database\Connection->runQueryCallback('insert into "pr...', Array, Object(Closure))
+#3 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(560): Illuminate\Database\Connection->run('insert into "pr...', Array, Object(Closure))
+#4 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(524): Illuminate\Database\Connection->statement('insert into "pr...', Array)
+#5 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php(32): Illuminate\Database\Connection->insert('insert into "pr...', Array)
+#6 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php(3766): Illuminate\Database\Query\Processors\Processor->processInsertGetId(Object(Illuminate\Database\Query\Builder), 'insert into "pr...', Array, 'id')
+#7 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(2120): Illuminate\Database\Query\Builder->insertGetId(Array, 'id')
+#8 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1359): Illuminate\Database\Eloquent\Builder->__call('insertGetId', Array)
+#9 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1324): Illuminate\Database\Eloquent\Model->insertAndSetId(Object(Illuminate\Database\Eloquent\Builder), Array)
+#10 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1163): Illuminate\Database\Eloquent\Model->performInsert(Object(Illuminate\Database\Eloquent\Builder))
+#11 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1128): Illuminate\Database\Eloquent\Model->save()
+#12 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php(399): Illuminate\Database\Eloquent\Builder->Illuminate\Database\Eloquent\{closure}(Object(App\Models\Product))
+#13 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1127): tap(Object(App\Models\Product), Object(Closure))
+#14 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php(23): Illuminate\Database\Eloquent\Builder->create(Array)
+#15 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2372): Illuminate\Database\Eloquent\Model->forwardCallTo(Object(Illuminate\Database\Eloquent\Builder), 'create', Array)
+#16 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2384): Illuminate\Database\Eloquent\Model->__call('create', Array)
+#17 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Controllers\AdminController.php(238): Illuminate\Database\Eloquent\Model::__callStatic('create', Array)
+#18 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\ControllerDispatcher.php(47): App\Http\Controllers\AdminController->storeProduct(Object(App\Http\Requests\ProductRequest))
+#19 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Route.php(266): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Http\Controllers\AdminController), 'storeProduct')
+#20 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Route.php(212): Illuminate\Routing\Route->runController()
+#21 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(808): Illuminate\Routing\Route->run()
+#22 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(170): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+#23 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Middleware\AdminMiddleware.php(25): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#24 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): App\Http\Middleware\AdminMiddleware->handle(Object(Illuminate\Http\Request), Object(Closure))
+#25 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\tymon\jwt-auth\src\Http\Middleware\Authenticate.php(32): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#26 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Tymon\JWTAuth\Http\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+#27 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(51): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#28 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#29 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\sanctum\src\Http\Middleware\EnsureFrontendRequestsAreStateful.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#30 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(170): Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful->Laravel\Sanctum\Http\Middleware\{closure}(Object(Illuminate\Http\Request))
+#31 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(127): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#32 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\sanctum\src\Http\Middleware\EnsureFrontendRequestsAreStateful.php(25): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#33 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful->handle(Object(Illuminate\Http\Request), Object(Closure))
+#34 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Middleware\ForceJsonResponse.php(18): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#35 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): App\Http\Middleware\ForceJsonResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+#36 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(127): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#37 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(807): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#38 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(786): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#39 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(750): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#40 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(739): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#41 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(201): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#42 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(170): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+#43 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Middleware\SecurityHeaders.php(16): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#44 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): App\Http\Middleware\SecurityHeaders->handle(Object(Illuminate\Http\Request), Object(Closure))
+#45 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#46 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#47 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#48 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#49 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#50 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#51 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#52 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#53 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(110): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#54 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#55 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Http\Middleware\HandleCors.php(62): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#56 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#57 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(58): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#58 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#59 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#60 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#61 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(127): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#62 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(176): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#63 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(145): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#64 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(607): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#65 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(573): Illuminate\Foundation\Testing\TestCase->call('POST', '/api/admin/prod...', Array, Array, Array, Array, '{"name":"Duplic...')
+#66 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(411): Illuminate\Foundation\Testing\TestCase->json('POST', '/api/admin/prod...', Array, Array, 0)
+#67 V:\pers\Freelance\WaferKings\WK_v2\backend\tests\Feature\AdminTest.php(183): Illuminate\Foundation\Testing\TestCase->postJson('/api/admin/prod...', Array)
+#68 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestCase.php(1667): Tests\Feature\AdminTest->test_product_duplicate_sku()
+#69 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestCase.php(519): PHPUnit\Framework\TestCase->runTest()
+#70 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestRunner\TestRunner.php(87): PHPUnit\Framework\TestCase->runBare()
+#71 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestCase.php(365): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\AdminTest))
+#72 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestCase->run()
+#73 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#74 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#75 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#76 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\TextUI\Application.php(211): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#77 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\phpunit(104): PHPUnit\TextUI\Application->run(Array)
+#78 {main}
+
+Next Illuminate\Database\UniqueConstraintViolationException: SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: products.sku (Connection: sqlite, SQL: insert into "products" ("name", "description", "price", "gst_rate", "sku", "stock", "slug", "updated_at", "created_at") values (Duplicate SKU Product, Test, 100, 5, ADM-001, 10, duplicate-sku-product, 2026-02-07 11:07:55, 2026-02-07 11:07:55)) in V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php:820
+Stack trace:
+#0 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(779): Illuminate\Database\Connection->runQueryCallback('insert into "pr...', Array, Object(Closure))
+#1 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(560): Illuminate\Database\Connection->run('insert into "pr...', Array, Object(Closure))
+#2 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Connection.php(524): Illuminate\Database\Connection->statement('insert into "pr...', Array)
+#3 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php(32): Illuminate\Database\Connection->insert('insert into "pr...', Array)
+#4 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php(3766): Illuminate\Database\Query\Processors\Processor->processInsertGetId(Object(Illuminate\Database\Query\Builder), 'insert into "pr...', Array, 'id')
+#5 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(2120): Illuminate\Database\Query\Builder->insertGetId(Array, 'id')
+#6 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1359): Illuminate\Database\Eloquent\Builder->__call('insertGetId', Array)
+#7 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1324): Illuminate\Database\Eloquent\Model->insertAndSetId(Object(Illuminate\Database\Eloquent\Builder), Array)
+#8 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1163): Illuminate\Database\Eloquent\Model->performInsert(Object(Illuminate\Database\Eloquent\Builder))
+#9 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1128): Illuminate\Database\Eloquent\Model->save()
+#10 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Support\helpers.php(399): Illuminate\Database\Eloquent\Builder->Illuminate\Database\Eloquent\{closure}(Object(App\Models\Product))
+#11 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1127): tap(Object(App\Models\Product), Object(Closure))
+#12 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php(23): Illuminate\Database\Eloquent\Builder->create(Array)
+#13 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2372): Illuminate\Database\Eloquent\Model->forwardCallTo(Object(Illuminate\Database\Eloquent\Builder), 'create', Array)
+#14 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2384): Illuminate\Database\Eloquent\Model->__call('create', Array)
+#15 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Controllers\AdminController.php(238): Illuminate\Database\Eloquent\Model::__callStatic('create', Array)
+#16 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\ControllerDispatcher.php(47): App\Http\Controllers\AdminController->storeProduct(Object(App\Http\Requests\ProductRequest))
+#17 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Route.php(266): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Http\Controllers\AdminController), 'storeProduct')
+#18 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Route.php(212): Illuminate\Routing\Route->runController()
+#19 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(808): Illuminate\Routing\Route->run()
+#20 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(170): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+#21 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Middleware\AdminMiddleware.php(25): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#22 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): App\Http\Middleware\AdminMiddleware->handle(Object(Illuminate\Http\Request), Object(Closure))
+#23 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\tymon\jwt-auth\src\Http\Middleware\Authenticate.php(32): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#24 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Tymon\JWTAuth\Http\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+#25 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(51): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#26 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#27 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\sanctum\src\Http\Middleware\EnsureFrontendRequestsAreStateful.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#28 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(170): Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful->Laravel\Sanctum\Http\Middleware\{closure}(Object(Illuminate\Http\Request))
+#29 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(127): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#30 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\sanctum\src\Http\Middleware\EnsureFrontendRequestsAreStateful.php(25): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#31 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful->handle(Object(Illuminate\Http\Request), Object(Closure))
+#32 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Middleware\ForceJsonResponse.php(18): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#33 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): App\Http\Middleware\ForceJsonResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+#34 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(127): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#35 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(807): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#36 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(786): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#37 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(750): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#38 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Routing\Router.php(739): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#39 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(201): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#40 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(170): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+#41 V:\pers\Freelance\WaferKings\WK_v2\backend\app\Http\Middleware\SecurityHeaders.php(16): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#42 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): App\Http\Middleware\SecurityHeaders->handle(Object(Illuminate\Http\Request), Object(Closure))
+#43 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#44 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#45 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#46 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#47 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#48 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#49 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#50 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#51 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(110): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#52 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#53 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Http\Middleware\HandleCors.php(62): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#54 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#55 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(58): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#56 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#57 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#58 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(209): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#59 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(127): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#60 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(176): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#61 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(145): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#62 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(607): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#63 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(573): Illuminate\Foundation\Testing\TestCase->call('POST', '/api/admin/prod...', Array, Array, Array, Array, '{"name":"Duplic...')
+#64 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(411): Illuminate\Foundation\Testing\TestCase->json('POST', '/api/admin/prod...', Array, Array, 0)
+#65 V:\pers\Freelance\WaferKings\WK_v2\backend\tests\Feature\AdminTest.php(183): Illuminate\Foundation\Testing\TestCase->postJson('/api/admin/prod...', Array)
+#66 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestCase.php(1667): Tests\Feature\AdminTest->test_product_duplicate_sku()
+#67 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestCase.php(519): PHPUnit\Framework\TestCase->runTest()
+#68 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestRunner\TestRunner.php(87): PHPUnit\Framework\TestCase->runBare()
+#69 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestCase.php(365): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\AdminTest))
+#70 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestCase->run()
+#71 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#72 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#73 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#74 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\src\TextUI\Application.php(211): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#75 V:\pers\Freelance\WaferKings\WK_v2\backend\vendor\phpunit\phpunit\phpunit(104): PHPUnit\TextUI\Application->run(Array)
+#76 {main}
+
+----------------------------------------------------------------------------------
+
+SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: products.sku (Connection: sqlite, SQL: insert into "products" ("name", "description", "price", "gst_rate", "sku", "stock", "slug", "updated_at", "created_at") values (Duplicate SKU Product, Test, 100, 5, ADM-001, 10, duplicate-sku-product, 2026-02-07 11:07:55, 2026-02-07 11:07:55))
+
+  at tests\Feature\AdminTest.php:193
+    189Ôûò             'description' => 'Test',
+    190Ôûò             'gst_rate' => 5.00,
+    191Ôûò         ]);
+    192Ôûò 
+  Ô×£ 193Ôûò         $response->assertStatus(422)
+    194Ôûò             ->assertJsonValidationErrors(['sku']);
+    195Ôûò     }
+    196Ôûò 
+    197Ôûò     /** @test Admin can toggle product status */
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\AdminTesÔÇª   
+  Expected response status code [200] but received 405.
+Failed asserting that 405 is identical to 200.
+
+  at tests\Feature\AdminTest.php:202
+    198Ôûò     public function test_admin_can_toggle_product_status(): void
+    199Ôûò     {
+    200Ôûò         $response = $this->actingAs($this->admin)->patchJson("/api/admin/products/{$this->product->id}/toggle-status");
+    201Ôûò 
+  Ô×£ 202Ôûò         $response->assertStatus(200);
+    203Ôûò         $this->product->refresh();
+    204Ôûò         $this->assertFalse($this->product->is_active);
+    205Ôûò     }
+    206Ôûò
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\AdminTesÔÇª   
+  Expected response status code [200] but received 405.
+Failed asserting that 405 is identical to 200.
+
+  at tests\Feature\AdminTest.php:214
+    210Ôûò         $response = $this->actingAs($this->admin)->patchJson("/api/admin/products/{$this->product->id}/stock", [
+    211Ôûò             'stock' => 200,
+    212Ôûò         ]);
+    213Ôûò 
+  Ô×£ 214Ôûò         $response->assertStatus(200);
+    215Ôûò         $this->assertDatabaseHas('products', [
+    216Ôûò             'id' => $this->product->id,
+    217Ôûò             'stock' => 200,
+    218Ôûò         ]);
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CheckoutÔÇª   
+  Expected response status code [401] but received 200.
+Failed asserting that 200 is identical to 401.
+
+  at tests\Feature\CheckoutTest.php:114
+    110Ôûò         $response = $this->postJson('/api/checkout/init', $this->shippingData, [
+    111Ôûò             'X-Cart-Session' => $this->sessionId
+    112Ôûò         ]);
+    113Ôûò 
+  Ô×£ 114Ôûò         $response->assertStatus(401);
+    115Ôûò     }
+    116Ôûò 
+    117Ôûò     /** @test TC-CHK-06: Stock validation during checkout */
+    118Ôûò     public function test_checkout_validates_stock(): void
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\OrderTesÔÇª   
+  Failed asserting that false is true.
+
+  at tests\Feature\OrderTest.php:188
+    184Ôûò 
+    185Ôûò         $response->assertStatus(200);
+    186Ôûò         // Check if timeline/history exists
+    187Ôûò         $data = $response->json('data');
+  Ô×£ 188Ôûò         $this->assertTrue(isset($data['timeline']) || isset($data['status_history']) || isset($data['status']));
+    189Ôûò     }
+    190Ôûò 
+    191Ôûò     /** @test Pagination on order list */
+    192Ôûò     public function test_order_list_pagination(): void
+
+  1   tests\Feature\OrderTest.php:188
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\PaymentTÔÇª   
+  Expected response status code [200] but received 422.
+Failed asserting that 422 is identical to 200.
+
+The following errors occurred during the last request:
+
+{
+    "message": "The shipping name field is required. (and 6 more errors)",
+    "errors": {
+        "shipping_name": [
+            "The shipping name field is required."
+        ],
+        "shipping_email": [
+            "The shipping email field is required."
+        ],
+        "shipping_phone": [
+            "The shipping phone field is required."
+        ],
+        "shipping_address_line1": [
+            "The shipping address line1 field is required."
+        ],
+        "shipping_city": [
+            "The shipping city field is required."
+        ],
+        "shipping_state": [
+            "The shipping state field is required."
+        ],
+        "shipping_pincode": [
+            "The shipping pincode field is required."
+        ]
+    }
+}
+
+  at tests\Feature\PaymentTest.php:90
+     86Ôûò         $response = $this->actingAs($this->user)->postJson('/api/checkout/init', [
+     87Ôûò             'address_id' => $this->address->id,
+     88Ôûò         ]);
+     89Ôûò 
+  Ô×£  90Ôûò         $response->assertStatus(200)
+     91Ôûò             ->assertJsonStructure([
+     92Ôûò                 'data' => ['razorpay_order_id', 'amount', 'key']
+     93Ôûò             ]);
+     94Ôûò
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\PaymentTÔÇª   
+  Expected response status code [200] but received 422.
+Failed asserting that 422 is identical to 200.
+
+The following errors occurred during the last request:
+
+{
+    "message": "The shipping name field is required. (and 6 more errors)",
+    "errors": {
+        "shipping_name": [
+            "The shipping name field is required."
+        ],
+        "shipping_email": [
+            "The shipping email field is required."
+        ],
+        "shipping_phone": [
+            "The shipping phone field is required."
+        ],
+        "shipping_address_line1": [
+            "The shipping address line1 field is required."
+        ],
+        "shipping_city": [
+            "The shipping city field is required."
+        ],
+        "shipping_state": [
+            "The shipping state field is required."
+        ],
+        "shipping_pincode": [
+            "The shipping pincode field is required."
+        ]
+    }
+}
+
+  at tests\Feature\PaymentTest.php:111
+    107Ôûò         $response = $this->actingAs($this->user)->postJson('/api/checkout/init', [
+    108Ôûò             'address_id' => $this->address->id,
+    109Ôûò         ]);
+    110Ôûò 
+  Ô×£ 111Ôûò         $response->assertStatus(200);
+    112Ôûò         $amount = $response->json('data.amount');
+    113Ôûò         // Amount should be in paise (multiply by 100)
+    114Ôûò         $this->assertGreaterThan(100, $amount);
+    115Ôûò     }
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\PaymentTÔÇª   
+  Expected response status code [200] but received 405.
+Failed asserting that 405 is identical to 200.
+
+  at tests\Feature\PaymentTest.php:186
+    182Ôûò         $response = $this->postJson('/api/webhooks/razorpay', $payload, [
+    183Ôûò             'X-Razorpay-Signature' => $signature,
+    184Ôûò         ]);
+    185Ôûò 
+  Ô×£ 186Ôûò         $response->assertStatus(200);
+    187Ôûò     }
+    188Ôûò 
+    189Ôûò     /** @test TC-RZP-21: Webhook payment.failed */
+    190Ôûò     public function test_webhook_payment_failed(): void
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\PaymentTÔÇª   
+  Expected response status code [200] but received 405.
+Failed asserting that 405 is identical to 200.
+
+  at tests\Feature\PaymentTest.php:215
+    211Ôûò         $response = $this->postJson('/api/webhooks/razorpay', $payload, [
+    212Ôûò             'X-Razorpay-Signature' => $signature,
+    213Ôûò         ]);
+    214Ôûò 
+  Ô×£ 215Ôûò         $response->assertStatus(200);
+    216Ôûò     }
+    217Ôûò 
+    218Ôûò     /** @test TC-RZP-30: Webhook idempotency */
+    219Ôûò     public function test_webhook_idempotency(): void
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\PaymentTÔÇª   
+  Expected response status code [200] but received 405.
+Failed asserting that 405 is identical to 200.
+
+  at tests\Feature\PaymentTest.php:242
+    238Ôûò         // First call
+    239Ôûò         $response1 = $this->postJson('/api/webhooks/razorpay', $payload, [
+    240Ôûò             'X-Razorpay-Signature' => $signature,
+    241Ôûò         ]);
+  Ô×£ 242Ôûò         $response1->assertStatus(200);
+    243Ôûò 
+    244Ôûò         // Second call (duplicate) should also succeed but be idempotent
+    245Ôûò         $response2 = $this->postJson('/api/webhooks/razorpay', $payload, [
+    246Ôûò             'X-Razorpay-Signature' => $signature,
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\PaymentTÔÇª   
+  Expected response status code [401] but received 405.
+Failed asserting that 405 is identical to 401.
+
+  at tests\Feature\PaymentTest.php:271
+    267Ôûò         $response = $this->postJson('/api/webhooks/razorpay', $payload, [
+    268Ôûò             'X-Razorpay-Signature' => 'invalid_signature',
+    269Ôûò         ]);
+    270Ôûò 
+  Ô×£ 271Ôûò         $response->assertStatus(401);
+    272Ôûò     }
+    273Ôûò 
+    274Ôûò     /** @test TC-RZP-40: Order status update after payment */
+    275Ôûò     public function test_order_status_updates_after_payment(): void
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\PaymentTÔÇª   
+  Expected response status code [401] but received 404.
+Failed asserting that 404 is identical to 401.
+
+  at tests\Feature\PaymentTest.php:322
+    318Ôûò             'razorpay_payment_id' => 'pay_test',
+    319Ôûò             'razorpay_signature' => 'sig_test',
+    320Ôûò         ]);
+    321Ôûò 
+  Ô×£ 322Ôûò         $response->assertStatus(401);
+    323Ôûò     }
+    324Ôûò }
+    325Ôûò
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\ReturnTeÔÇª   
+  Return creation should work or fail with known bug
+Failed asserting that false is true.
+
+  at tests\Feature\ReturnTest.php:160
+    156Ôûò         ]);
+    157Ôûò 
+    158Ôûò         // May get 500 due to BUG-007 (method not found)
+    159Ôûò         // or 200/201 if working correctly
+  Ô×£ 160Ôûò         $this->assertTrue(
+    161Ôûò             in_array($response->status(), [200, 201, 500]),
+    162Ôûò             'Return creation should work or fail with known bug'
+    163Ôûò         );
+    164Ôûò     }
+
+  1   tests\Feature\ReturnTest.php:160
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\ReturnTeÔÇª   
+  Expected response status code [200] but received 422.
+Failed asserting that 422 is identical to 200.
+
+  at tests\Feature\ReturnTest.php:208
+    204Ôûò             ->postJson("/api/admin/returns/{$returnRequest->id}/approve", [
+    205Ôûò                 'admin_notes' => 'Approved for refund',
+    206Ôûò             ]);
+    207Ôûò 
+  Ô×£ 208Ôûò         $response->assertStatus(200);
+    209Ôûò         $returnRequest->refresh();
+    210Ôûò         if ($returnRequest->status !== 'approved') {
+    211Ôûò             dump('DEBUG: Status mismatch');
+    212Ôûò             dump($response->json());
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\ReturnTeÔÇª   
+  Expected response status code [200] but received 422.
+Failed asserting that 422 is identical to 200.
+
+The following errors occurred during the last request:
+
+{
+    "message": "The reason field is required.",
+    "errors": {
+        "reason": [
+            "The reason field is required."
+        ]
+    }
+}
+
+  at tests\Feature\ReturnTest.php:234
+    230Ôûò             ->postJson("/api/admin/returns/{$returnRequest->id}/reject", [
+    231Ôûò                 'rejection_reason' => 'Product was used',
+    232Ôûò             ]);
+    233Ôûò 
+  Ô×£ 234Ôûò         $response->assertStatus(200);
+    235Ôûò         $returnRequest->refresh();
+    236Ôûò         $this->assertEquals('rejected', $returnRequest->status);
+    237Ôûò     }
+    238Ôûò
+
+
+  Tests:    18 failed, 101 passed (260 assertions)
+  Duration: 21.75s
+

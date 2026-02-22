@@ -24,10 +24,20 @@ class RefundRequest extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount' => 'integer',
         'reviewed_at' => 'datetime',
         'processed_at' => 'datetime',
     ];
+
+    public function getAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setAmountAttribute($value)
+    {
+        $this->attributes['amount'] = (int) round($value * 100);
+    }
 
     // Scopes
     public function scopePending($query)

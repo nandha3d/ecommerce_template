@@ -1,4 +1,13 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
+import { cartService } from '../services/cartService';
+
+export const fetchCart = createAsyncThunk(
+    'cart/fetchCart',
+    async () => {
+        const response = await cartService.getCart();
+        return response.data.data;
+    }
+);
 
 interface CartItem {
     id: string | number;
@@ -54,6 +63,11 @@ const cartSlice = createSlice({
         clearCart: (state) => {
             state.items = [];
         }
+    },
+    extraReducers: (builder) => {
+        builder.addCase(fetchCart.fulfilled, (state, action) => {
+            state.items = action.payload.items || [];
+        });
     },
 });
 

@@ -41,6 +41,9 @@ return new class extends Migration
             if (!Schema::hasColumn('carts', 'user_agent')) {
                 $table->text('user_agent')->nullable()->after('ip_address');
             }
+            if (!Schema::hasColumn('carts', 'items_count')) {
+                $table->integer('items_count')->default(0)->after('user_agent');
+            }
             if (!Schema::hasColumn('carts', 'expires_at')) {
                 $table->timestamp('expires_at')->nullable()->after('coupon_id');
             }

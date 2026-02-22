@@ -27,10 +27,28 @@ class PaymentGateway extends Model
     protected $casts = [
         'config' => 'array',
         'supported_currencies' => 'array',
-        'transaction_fee' => 'decimal:2',
+        'transaction_fee' => 'integer',
         'is_test_mode' => 'boolean',
         'is_active' => 'boolean',
     ];
+
+    public function getTransactionFeeAttribute($value)
+    {
+        // For fixed fees, it's in paise. For percentage, it's a raw value (e.g. 2.50)
+        if ($this->fee_type === 'percentage') {
+            return $value;
+        }
+        return $value / 100;
+    }
+
+    public function setTransactionFeeAttribute($value)
+    {
+        if ($this->fee_type === 'percentage') {
+            $this->attributes['transaction_fee'] = $value;
+        } else {
+            $this->attributes['transaction_fee'] = (int) round($value * 100);
+        }
+    }
 
     protected $hidden = [
         'config', // Hide API keys from responses

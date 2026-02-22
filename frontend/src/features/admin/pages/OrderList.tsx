@@ -15,9 +15,11 @@ import {
     Truck
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useGlobalization } from '../../../context/GlobalizationContext';
 
 const OrderList: React.FC = () => {
     const navigate = useNavigate();
+    const { formatPrice } = useGlobalization();
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -32,11 +34,11 @@ const OrderList: React.FC = () => {
 
     const getStatusStyle = (status: string) => {
         switch (status.toLowerCase()) {
-            case 'pending': return { bg: 'rgba(251, 191, 36, 0.1)', color: '#d97706', icon: <Clock size={14} /> };
-            case 'processing': return { bg: 'rgba(59, 130, 246, 0.1)', color: '#2563eb', icon: <Loader2 size={14} className="animate-spin" /> };
-            case 'shipped': return { bg: 'rgba(139, 92, 246, 0.1)', color: '#7c3aed', icon: <Truck size={14} /> };
-            case 'delivered': return { bg: 'rgba(34, 197, 94, 0.1)', color: '#16a34a', icon: <CheckCircle2 size={14} /> };
-            case 'cancelled': return { bg: 'rgba(239, 68, 68, 0.1)', color: '#dc2626', icon: <XCircle size={14} /> };
+            case 'pending': return { bg: 'var(--status-pending-bg)', color: 'var(--status-pending-color)', icon: <Clock size={14} /> };
+            case 'processing': return { bg: 'var(--status-processing-bg)', color: 'var(--status-processing-color)', icon: <Loader2 size={14} className="animate-spin" /> };
+            case 'shipped': return { bg: 'var(--status-shipped-bg)', color: 'var(--status-shipped-color)', icon: <Truck size={14} /> };
+            case 'delivered': return { bg: 'var(--status-delivered-bg)', color: 'var(--status-delivered-color)', icon: <CheckCircle2 size={14} /> };
+            case 'cancelled': return { bg: 'var(--status-cancelled-bg)', color: 'var(--status-cancelled-color)', icon: <XCircle size={14} /> };
             default: return { bg: 'var(--bg-main)', color: 'var(--text-secondary)', icon: null };
         }
     };
@@ -91,7 +93,7 @@ const OrderList: React.FC = () => {
                 ) : (
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '900px' }}>
                         <thead>
-                            <tr style={{ backgroundColor: 'rgba(0,0,0,0.02)', borderBottom: '1px solid var(--border)' }}>
+                            <tr style={{ backgroundColor: 'var(--table-header-bg)', borderBottom: '1px solid var(--border)' }}>
                                 <th style={{ padding: 'var(--space-lg)' }}>Order</th>
                                 <th>Customer</th>
                                 <th>Date</th>
@@ -117,7 +119,7 @@ const OrderList: React.FC = () => {
                                             {new Date(order.created_at).toLocaleDateString()}
                                         </td>
                                         <td style={{ fontWeight: 700 }}>
-                                            ${order.total_amount || order.total}
+                                            {formatPrice(order.total_amount || order.total)}
                                         </td>
                                         <td>
                                             <div style={{

@@ -1,0 +1,758 @@
+﻿
+   WARN  Metadata found in doc-comment for method Tests\Unit\CartCalculationTest::test_subtotal_calculates_correctly(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\CartCalculationTest::test_empty_cart_subtotal_is_zero(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\CartCalculationTest::test_single_item_subtotal(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\CartCalculationTest::test_large_quantity_calculation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\GSTCalculationTest::test_gst_at_5_percent(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\GSTCalculationTest::test_gst_at_12_percent(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\GSTCalculationTest::test_gst_at_18_percent(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\GSTCalculationTest::test_gst_on_zero_subtotal(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\GSTCalculationTest::test_total_with_gst(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\GSTCalculationTest::test_gst_rounding(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Unit\GSTCalculationTest::test_mixed_gst_rates(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_success_returns_200(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_not_found_returns_404(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_validation_error_returns_422(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_unauthorized_returns_401(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_products_pagination(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_products_filtering(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_server_ignores_client_totals(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_server_rejects_negative_quantity(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_server_rejects_excessive_quantity(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\APIValidationTest::test_api_returns_proper_json_structure(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_create_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_list_addresses(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_update_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_delete_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_user_can_set_default_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_cannot_update_other_users_address(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_validation_required_fields(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_validation_pincode_format(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_validation_phone_format(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_guest_cannot_manage_addresses(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_first_address_becomes_default(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AddressTest::test_address_limit(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_access_dashboard(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_regular_user_cannot_access_admin_dashboard(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_guest_cannot_access_admin_dashboard(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_list_products(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_create_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_update_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_delete_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_regular_user_cannot_create_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_view_all_orders(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_view_users(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_product_creation_validation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_product_duplicate_sku(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_toggle_product_status(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AdminTest::test_admin_can_update_stock(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_user_can_register_with_valid_data(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_register_with_duplicate_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_register_with_weak_password(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_register_with_invalid_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_user_can_login_with_valid_credentials(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_login_with_wrong_password(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_cannot_login_with_nonexistent_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_user_can_logout(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_protected_route_requires_authentication(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_authenticated_user_can_access_protected_route(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_login_rate_limiting(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_get_current_user_profile(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\AuthTest::test_update_user_profile(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CMSTest::test_about_page_accessible(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CMSTest::test_contact_page_accessible(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CMSTest::test_contact_form_validation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CMSTest::test_contact_form_submission(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CMSTest::test_terms_page_accessible(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CMSTest::test_privacy_page_accessible(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CMSTest::test_faq_page_accessible(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_to_cart_success(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_update_cart_item_quantity(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_remove_item_from_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_multiple_products_to_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_cart_persists_across_requests(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_cannot_add_out_of_stock_product(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_cannot_add_more_than_stock(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_clear_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_authenticated_user_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_invalid_product_id(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_exceeds_max_quantity_limit(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CartTest::test_add_item_negative_quantity(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_init_with_valid_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_init_with_empty_cart_fails(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_requires_shipping_info(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_guest_cannot_checkout(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_validates_stock(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_init_is_idempotent(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_subtotal_calculation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_gst_calculation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_total_calculation(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_validates_email(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CheckoutTest::test_checkout_validates_pincode(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CouponTest::test_coupon_rejected_below_minimum_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CouponTest::test_coupon_applied_above_minimum_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CouponTest::test_expired_coupon_rejected(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CouponTest::test_remove_coupon_reverts_totals(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CouponTest::test_coupon_valid_when_min_cart_satisfied(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CouponTest::test_coupon_usage_limit_reached(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\CouponTest::test_coupon_stacking_not_allowed(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_user_can_view_order_list(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_user_can_view_order_details(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_contains_correct_items(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_totals_are_correct(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_cannot_view_other_users_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_admin_can_view_any_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_admin_can_update_order_status(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_invalid_status_transition(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_has_status_history(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_order_list_pagination(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\OrderTest::test_guest_cannot_access_orders(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_checkout_creates_razorpay_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_razorpay_amount_in_paise(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_payment_verification_success(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_payment_verification_invalid_signature(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_payment_verification_missing_fields(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_payment_captured(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_payment_failed(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_idempotency(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_webhook_invalid_signature(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_order_status_updates_after_payment(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_stock_deducted_after_payment(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_verify_requires_all_fields(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\PaymentTest::test_guest_cannot_verify_payment(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\RefundTest::test_admin_can_initiate_full_refund(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\RefundTest::test_admin_can_initiate_partial_refund(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\RefundTest::test_refund_blocked_for_unpaid_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\RefundTest::test_user_cannot_initiate_refund(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\RefundTest::test_refund_amount_exceeds_order_total(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_return_eligibility_for_delivered_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_return_not_eligible_for_pending_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_cannot_check_eligibility_for_other_users_order(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_create_return_request(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_list_user_returns(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_admin_can_view_all_returns(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_admin_can_approve_return(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_admin_can_reject_return(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_user_cannot_approve_return(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_guest_cannot_access_returns(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ReturnTest::test_return_not_eligible_after_window_expires(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_protected_endpoints_require_auth(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_sql_injection_prevention(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_xss_prevention_in_registration(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_rate_limiting_on_login(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_rate_limiting_on_registration(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_api_does_not_require_csrf(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_jwt_token_expiration(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_invalid_token_rejected(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_admin_routes_protected(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_password_not_exposed(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\SecurityTest::test_cors_headers_present(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_shipping_cost_below_threshold(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_free_shipping_above_threshold(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_shipping_at_threshold_boundary(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_shipping_with_multiple_items(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_cart_validate_shows_totals(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_checkout_requires_shipping_info(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   WARN  Metadata found in doc-comment for method Tests\Feature\ShippingTest::test_guest_can_add_to_cart(). Metadata in doc-comments is deprecated and will no longer be supported in PHPUnit 12. Update your test code to use attributes instead.
+
+   PASS  Tests\Unit\CartCalculationTest
+  Ô£ô subtotal calculates corrÔÇª 0.01s  
+  Ô£ô empty cart subtotal is zero
+  Ô£ô single item subtotal
+  Ô£ô large quantity calculation
+
+   PASS  Tests\Unit\GSTCalculationTest
+  Ô£ô gst at 5 percent          0.01s  
+  Ô£ô gst at 12 percent
+  Ô£ô gst at 18 percent
+  Ô£ô gst on zero subtotal
+  Ô£ô total with gst
+  Ô£ô gst rounding
+  Ô£ô mixed gst rates
+
+   PASS  Tests\Feature\APIValidationTest
+  Ô£ô success returns 200       0.55s  
+  Ô£ô not found returns 404     0.03s  
+  Ô£ô validation error returnsÔÇª 0.05s  
+  Ô£ô unauthorized returns 401  0.04s  
+  Ô£ô products pagination       0.04s  
+  Ô£ô products filtering        0.04s  
+  Ô£ô server ignores client toÔÇª 2.56s  
+  Ô£ô server rejects negativeÔÇª  0.05s  
+  Ô£ô server rejects excessiveÔÇª 0.04s  
+  Ô£ô api returns proper jsonÔÇª  0.04s  
+
+   PASS  Tests\Feature\AddressTest
+  Ô£ô user can create address   0.05s  
+  Ô£ô user can list addresses   0.03s  
+  Ô£ô user can update address   0.03s  
+  Ô£ô user can delete address   0.03s  
+  Ô£ô user can set default addÔÇª 0.03s  
+  Ô£ô cannot update other userÔÇª 0.03s  
+  Ô£ô address validation requiÔÇª 0.03s  
+  Ô£ô address validation pincoÔÇª 0.03s  
+  Ô£ô address validation phoneÔÇª 0.03s  
+  Ô£ô guest cannot manage addrÔÇª 0.02s  
+  Ô£ô first address becomes deÔÇª 0.03s  
+  Ô£ô address limit             0.03s  
+
+   PASS  Tests\Feature\AdminTest
+  Ô£ô admin can access dashboaÔÇª 0.04s  
+  Ô£ô regular user cannot acceÔÇª 0.02s  
+  Ô£ô guest cannot access admiÔÇª 0.02s  
+  Ô£ô admin can list products   0.03s  
+  Ô£ô admin can create product  0.03s  
+  Ô£ô admin can update product  0.03s  
+  Ô£ô admin can delete product  0.02s  
+  Ô£ô regular user cannot creaÔÇª 0.02s  
+  Ô£ô admin can view all orderÔÇª 0.02s  
+  Ô£ô admin can view users      0.03s  
+  Ô£ô product creation validatÔÇª 0.03s  
+  Ô£ô product duplicate sku     0.03s  
+  Ô£ô admin can toggle productÔÇª 0.03s  
+  Ô£ô admin can update stock    0.03s  
+
+   PASS  Tests\Feature\AuthTest
+  Ô£ô user can register with vÔÇª 0.05s  
+  Ô£ô cannot register with dupÔÇª 0.03s  
+  Ô£ô cannot register with weaÔÇª 0.03s  
+  Ô£ô cannot register with invÔÇª 0.02s  
+  Ô£ô user can login with valiÔÇª 0.03s  
+  Ô£ô cannot login with wrongÔÇª  0.03s  
+  Ô£ô cannot login with nonexiÔÇª 0.02s  
+  Ô£ô user can logout           0.03s  
+  Ô£ô protected route requiresÔÇª 0.03s  
+  Ô£ô authenticated user can aÔÇª 0.02s  
+  Ô£ô login rate limiting       0.05s  
+  Ô£ô get current user profile  0.02s  
+  Ô£ô update user profile       0.02s  
+
+   FAIL  Tests\Feature\CMSTest
+  Ô£ô about page accessible     0.06s  
+  Ô£ô contact page accessible   0.02s  
+  Ô¿» contact form validation   0.03s  
+  Ô¿» contact form submission   0.02s  
+  Ô£ô terms page accessible     0.03s  
+  Ô£ô privacy page accessible   0.03s  
+  Ô£ô faq page accessible       0.03s  
+
+   PASS  Tests\Feature\CartTest
+  Ô£ô add item to cart success  0.04s  
+  Ô£ô update cart item quantitÔÇª 0.04s  
+  Ô£ô remove item from cart     0.04s  
+  Ô£ô add multiple products toÔÇª 0.04s  
+  Ô£ô cart persists across reqÔÇª 0.03s  
+  Ô£ô cannot add out of stockÔÇª  0.03s  
+  Ô£ô cannot add more than stoÔÇª 0.03s  
+  Ô£ô clear cart                0.03s  
+  Ô£ô authenticated user cart   0.03s  
+  Ô£ô add item invalid productÔÇª 0.02s  
+  Ô£ô add item exceeds max quaÔÇª 0.02s  
+  Ô£ô add item negative quantiÔÇª 0.02s  
+
+   PASS  Tests\Feature\CheckoutTest
+  Ô£ô checkout init with validÔÇª 4.18s  
+  Ô£ô checkout init with emptyÔÇª 0.04s  
+  Ô£ô checkout requires shippiÔÇª 0.03s  
+  Ô£ô guest cannot checkout     1.29s  
+  Ô£ô checkout validates stock  0.04s  
+  Ô£ô checkout init is idempotÔÇª 1.99s  
+  Ô£ô checkout subtotal calculÔÇª 0.04s  
+  Ô£ô checkout gst calculation  0.03s  
+  Ô£ô checkout total calculatiÔÇª 0.04s  
+  Ô£ô checkout validates email  0.04s  
+  Ô£ô checkout validates pincoÔÇª 2.13s  
+
+   FAIL  Tests\Feature\CouponTest
+  Ô¿» coupon rejected below miÔÇª 0.04s  
+  Ô¿» coupon applied above minÔÇª 0.03s  
+  Ô¿» expired coupon rejected   0.04s  
+  Ô¿» remove coupon reverts toÔÇª 0.03s  
+  Ô¿» coupon valid when min caÔÇª 0.03s  
+  Ô¿» coupon usage limit reachÔÇª 0.03s  
+  Ô¿» coupon stacking not alloÔÇª 0.04s  
+
+   PASS  Tests\Feature\FullCheckoutFlowTest
+  Ô£ô guest add to cart and veÔÇª 0.05s  
+  Ô£ô logged in user payment sÔÇª 0.09s  
+  Ô£ô cannot checkout more thaÔÇª 0.04s  
+
+   PASS  Tests\Feature\OrderTest
+  Ô£ô user can view order list  0.04s  
+  Ô£ô user can view order detaÔÇª 0.03s  
+  Ô£ô order contains correct iÔÇª 0.03s  
+  Ô£ô order totals are correct  0.03s  
+  Ô£ô cannot view other usersÔÇª  0.03s  
+  Ô£ô admin can view any order  0.03s  
+  Ô£ô admin can update order sÔÇª 0.03s  
+  Ô£ô invalid status transitioÔÇª 0.03s  
+  Ô£ô order has status history  0.03s  
+  Ô£ô order list pagination     0.05s  
+  Ô£ô guest cannot access ordeÔÇª 0.03s  
+
+   PASS  Tests\Feature\PaymentTest
+  Ô£ô checkout creates razorpaÔÇª 2.18s  
+  Ô£ô razorpay amount in paise  1.58s  
+  Ô£ô payment verification sucÔÇª 0.05s  
+  Ô£ô payment verification invÔÇª 0.04s  
+  Ô£ô payment verification misÔÇª 0.03s  
+  Ô£ô webhook payment captured  0.04s  
+  Ô£ô webhook payment failed    0.03s  
+  Ô£ô webhook idempotency       0.04s  
+  Ô£ô webhook invalid signaturÔÇª 0.02s  
+  Ô£ô order status updates aftÔÇª 0.05s  
+  Ô£ô stock deducted after payÔÇª 0.03s  
+  Ô£ô verify requires all fielÔÇª 0.03s  
+  Ô£ô guest cannot verify paymÔÇª 0.03s  
+
+   FAIL  Tests\Feature\RefundTest
+  Ô¿» admin can initiate fullÔÇª  0.04s  
+  Ô¿» admin can initiate partiÔÇª 0.03s  
+  Ô¿» refund blocked for unpaiÔÇª 0.03s  
+  Ô¿» user cannot initiate refÔÇª 0.03s  
+  Ô¿» refund amount exceeds orÔÇª 0.03s  
+
+   PASS  Tests\Feature\ReturnTest
+  Ô£ô return eligibility for dÔÇª 0.04s  
+  Ô£ô return not eligible forÔÇª  0.03s  
+  Ô£ô cannot check eligibilityÔÇª 0.03s  
+  Ô£ô create return request     0.03s  
+  Ô£ô list user returns         0.03s  
+  Ô£ô admin can view all returÔÇª 0.03s  
+  Ô£ô admin can approve return  0.03s  
+  Ô£ô admin can reject return   0.03s  
+  Ô£ô user cannot approve retuÔÇª 0.03s  
+  Ô£ô guest cannot access retuÔÇª 0.02s  
+  Ô£ô return not eligible afteÔÇª 0.03s  
+
+   PASS  Tests\Feature\SecurityTest
+  Ô£ô protected endpoints requÔÇª 0.04s  
+  Ô£ô sql injection prevention  0.03s  
+  Ô£ô xss prevention in registÔÇª 0.04s  
+  Ô£ô rate limiting on login    0.06s  
+  Ô£ô rate limiting on registrÔÇª 0.06s  
+  Ô£ô api does not require csrÔÇª 0.02s  
+  Ô£ô jwt token expiration      0.12s  
+  Ô£ô invalid token rejected    0.02s  
+  Ô£ô admin routes protected    0.03s  
+  Ô£ô password not exposed      0.03s  
+  Ô£ô cors headers present      0.03s  
+
+   PASS  Tests\Feature\ShippingTest
+  Ô£ô shipping cost below threÔÇª 1.88s  
+  Ô£ô free shipping above threÔÇª 1.80s  
+  Ô£ô shipping at threshold boÔÇª 1.04s  
+  Ô£ô shipping with multiple iÔÇª 1.38s  
+  Ô£ô cart validate shows totaÔÇª 0.05s  
+  Ô£ô checkout requires shippiÔÇª 0.05s  
+  Ô£ô guest can add to cart     0.04s  
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CMSTestÔÇª    
+  Empty contact form should fail validation. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CMSTest.php:54
+     50Ôûò             // Empty form - should fail validation
+     51Ôûò         ]);
+     52Ôûò 
+     53Ôûò         // Should return 422 (validation error) or 404 (not implemented)
+  Ô×£  54Ôûò         $this->assertTrue(
+     55Ôûò             in_array($response->status(), [404, 422]),
+     56Ôûò             'Empty contact form should fail validation. Got: ' . $response->status()
+     57Ôûò         );
+     58Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CMSTest.php:54
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CMSTestÔÇª    
+  Contact form submission should work or not be implemented. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CMSTest.php:72
+     68Ôûò             'message' => 'This is a test message for the contact form.',
+     69Ôûò         ]);
+     70Ôûò 
+     71Ôûò         // Should succeed or 404 if not implemented
+  Ô×£  72Ôûò         $this->assertTrue(
+     73Ôûò             in_array($response->status(), [200, 201, 404, 422]),
+     74Ôûò             'Contact form submission should work or not be implemented. Got: ' . $response->status()
+     75Ôûò         );
+     76Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CMSTest.php:72
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CouponTeÔÇª   
+  Coupon below min cart should be rejected or coupon feature may not be implemented. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:63
+     59Ôûò             'code' => 'FLAT50',
+     60Ôûò         ]);
+     61Ôûò 
+     62Ôûò         // Expected: rejected or 404 if coupon feature not implemented
+  Ô×£  63Ôûò         $this->assertTrue(
+     64Ôûò             in_array($response->status(), [404, 422, 501]),
+     65Ôûò             'Coupon below min cart should be rejected or coupon feature may not be implemented. Got: ' . $response->status()
+     66Ôûò         );
+     67Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:63
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CouponTeÔÇª   
+  Coupon should be applied or feature not implemented. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:86
+     82Ôûò             'code' => 'FLAT50',
+     83Ôûò         ]);
+     84Ôûò 
+     85Ôûò         // Expected: success or 404 if not implemented
+  Ô×£  86Ôûò         $this->assertTrue(
+     87Ôûò             in_array($response->status(), [200, 404, 422, 501]),
+     88Ôûò             'Coupon should be applied or feature not implemented. Got: ' . $response->status()
+     89Ôûò         );
+     90Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:86
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CouponTeÔÇª   
+  Expired coupon should be rejected. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:107
+    103Ôûò             'code' => 'EXPIRED10',
+    104Ôûò         ]);
+    105Ôûò 
+    106Ôûò         // Expected: rejected (expired) or 404 if not implemented
+  Ô×£ 107Ôûò         $this->assertTrue(
+    108Ôûò             in_array($response->status(), [404, 422, 501]),
+    109Ôûò             'Expired coupon should be rejected. Got: ' . $response->status()
+    110Ôûò         );
+    111Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:107
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CouponTeÔÇª   
+  Coupon removal should work or feature not implemented. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:127
+    123Ôûò         // Try to remove coupon
+    124Ôûò         $response = $this->actingAs($this->user)->deleteJson('/api/checkout/remove-coupon');
+    125Ôûò 
+    126Ôûò         // Expected: success or 404 if not implemented
+  Ô×£ 127Ôûò         $this->assertTrue(
+    128Ôûò             in_array($response->status(), [200, 404, 422, 501]),
+    129Ôûò             'Coupon removal should work or feature not implemented. Got: ' . $response->status()
+    130Ôûò         );
+    131Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:127
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CouponTeÔÇª   
+  Coupon should apply when min cart satisfied. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:149
+    145Ôûò             'code' => 'WELCOME10',
+    146Ôûò         ]);
+    147Ôûò 
+    148Ôûò         // Should work or return 404 if not implemented
+  Ô×£ 149Ôûò         $this->assertTrue(
+    150Ôûò             in_array($response->status(), [200, 404, 422, 501]),
+    151Ôûò             'Coupon should apply when min cart satisfied. Got: ' . $response->status()
+    152Ôûò         );
+    153Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:149
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CouponTeÔÇª   
+  Coupon at usage limit should be rejected. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:171
+    167Ôûò             'code' => 'LIMITEDUSE',
+    168Ôûò         ]);
+    169Ôûò 
+    170Ôûò         // Expected: rejected (limit reached) or 404 if not implemented
+  Ô×£ 171Ôûò         $this->assertTrue(
+    172Ôûò             in_array($response->status(), [404, 422, 501]),
+    173Ôûò             'Coupon at usage limit should be rejected. Got: ' . $response->status()
+    174Ôûò         );
+    175Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:171
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\CouponTeÔÇª   
+  Coupon stacking should be handled. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:198
+    194Ôûò             'code' => 'EXTRA10',
+    195Ôûò         ]);
+    196Ôûò 
+    197Ôûò         // Expected: rejected (no stacking) or 404 if not implemented
+  Ô×£ 198Ôûò         $this->assertTrue(
+    199Ôûò             in_array($response->status(), [200, 404, 422, 501]),
+    200Ôûò             'Coupon stacking should be handled. Got: ' . $response->status()
+    201Ôûò         );
+    202Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\CouponTest.php:198
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\RefundTeÔÇª   
+  Full refund should work, not be implemented, or fail gracefully. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:95
+     91Ôûò             'reason' => 'Customer requested refund',
+     92Ôûò         ]);
+     93Ôûò 
+     94Ôûò         // May succeed, get 404 (route not exists), or 422 (validation)
+  Ô×£  95Ôûò         $this->assertTrue(
+     96Ôûò             in_array($response->status(), [200, 201, 404, 422, 500, 501]),
+     97Ôûò             'Full refund should work, not be implemented, or fail gracefully. Got: ' . $response->status()
+     98Ôûò         );
+     99Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:95
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\RefundTeÔÇª   
+  Partial refund should work or not be implemented. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:114
+    110Ôûò             'reason' => 'Partial refund for returned item',
+    111Ôûò         ]);
+    112Ôûò 
+    113Ôûò         // May succeed, get 404 (route not exists), or 422 (validation)
+  Ô×£ 114Ôûò         $this->assertTrue(
+    115Ôûò             in_array($response->status(), [200, 201, 404, 422, 500, 501]),
+    116Ôûò             'Partial refund should work or not be implemented. Got: ' . $response->status()
+    117Ôûò         );
+    118Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:114
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\RefundTeÔÇª   
+  Refund on unpaid order should be rejected. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:131
+    127Ôûò             'reason' => 'Attempting refund on unpaid order',
+    128Ôûò         ]);
+    129Ôûò 
+    130Ôûò         // Should be rejected (can't refund unpaid) or 404 if not implemented
+  Ô×£ 131Ôûò         $this->assertTrue(
+    132Ôûò             in_array($response->status(), [400, 404, 422, 500, 501]),
+    133Ôûò             'Refund on unpaid order should be rejected. Got: ' . $response->status()
+    134Ôûò         );
+    135Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:131
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\RefundTeÔÇª   
+  User should not be able to initiate refund. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:148
+    144Ôûò             'reason' => 'User trying to refund',
+    145Ôûò         ]);
+    146Ôûò 
+    147Ôûò         // Should be 401/403 (unauthorized) or 404 if admin routes protected
+  Ô×£ 148Ôûò         $this->assertTrue(
+    149Ôûò             in_array($response->status(), [401, 403, 404]),
+    150Ôûò             'User should not be able to initiate refund. Got: ' . $response->status()
+    151Ôûò         );
+    152Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:148
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   FAILED  Tests\Feature\RefundTeÔÇª   
+  Refund exceeding order total should be rejected. Got: 405
+Failed asserting that false is true.
+
+  at V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:167
+    163Ôûò             'reason' => 'Refund more than order total',
+    164Ôûò         ]);
+    165Ôûò 
+    166Ôûò         // Should be rejected or 404 if not implemented
+  Ô×£ 167Ôûò         $this->assertTrue(
+    168Ôûò             in_array($response->status(), [400, 404, 422, 500, 501]),
+    169Ôûò             'Refund exceeding order total should be rejected. Got: ' . $response->status()
+    170Ôûò         );
+    171Ôûò     }
+
+  1   V:\pers\Freelance\WaferKings\WK_v2\tests\backend\Feature\RefundTest.php:167
+
+
+  Tests:    14 failed, 144 passed (318 assertions)
+  Duration: 27.62s
+

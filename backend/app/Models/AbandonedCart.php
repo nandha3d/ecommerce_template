@@ -25,12 +25,22 @@ class AbandonedCart extends Model
     ];
 
     protected $casts = [
-        'cart_value' => 'float',
+        'cart_value' => 'integer',
         'abandoned_at' => 'datetime',
         'first_reminder_sent_at' => 'datetime',
         'second_reminder_sent_at' => 'datetime',
         'recovered_at' => 'datetime',
     ];
+
+    public function getCartValueAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setCartValueAttribute($value)
+    {
+        $this->attributes['cart_value'] = (int) round($value * 100);
+    }
 
     public function cart()
     {

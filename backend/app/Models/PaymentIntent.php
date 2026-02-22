@@ -20,10 +20,20 @@ class PaymentIntent extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount' => 'integer',
         'metadata' => 'array',
         'status' => \App\Enums\PaymentIntentState::class,
     ];
+
+    public function getAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setAmountAttribute($value)
+    {
+        $this->attributes['amount'] = (int) round($value * 100);
+    }
 
     public function order()
     {

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, X } from 'lucide-react';
 
 interface Option {
@@ -18,7 +19,7 @@ interface SelectProps {
 }
 
 export const Select: React.FC<SelectProps> = ({
-    options,
+    options = [],
     value,
     onChange,
     placeholder = 'Select option',
@@ -29,26 +30,60 @@ export const Select: React.FC<SelectProps> = ({
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
+    const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
+    const triggerRef = useRef<HTMLDivElement>(null);
 
     const selectedOption = options.find(opt => opt.value === value);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(event.target as Node) &&
+                !(event.target as Element).closest('.custom-select-portal')
+            ) {
                 setIsOpen(false);
             }
         };
+
+        // Update dropdown position on scroll/resize
+        const updatePosition = () => {
+            if (isOpen && triggerRef.current) {
+                const rect = triggerRef.current.getBoundingClientRect();
+                setDropdownStyle({
+                    position: 'fixed',
+                    top: `${rect.bottom + 4}px`,
+                    left: `${rect.left}px`,
+                    width: `${rect.width}px`,
+                    maxHeight: '200px',
+                    zIndex: 9999,
+                });
+            }
+        };
+
+        if (isOpen) {
+            updatePosition();
+            window.addEventListener('scroll', updatePosition, true);
+            window.addEventListener('resize', updatePosition);
+        }
+
         document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            window.removeEventListener('scroll', updatePosition, true);
+            window.removeEventListener('resize', updatePosition);
+        };
+    }, [isOpen]);
 
     return (
         <div className={`custom-select-container ${className}`} ref={containerRef} style={style}>
             {label && <label className="label">{label}</label>}
             <div
+                ref={triggerRef}
                 className={`custom-select-trigger ${isOpen ? 'open' : ''}`}
+                onClick={() => setIsOpen(!isOpen)}
             >
-                <span onClick={() => setIsOpen(!isOpen)} style={{ flex: 1 }}>
+                <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -67,13 +102,22 @@ export const Select: React.FC<SelectProps> = ({
                     <ChevronDown
                         size={18}
                         className={`chevron ${isOpen ? 'rotated' : ''}`}
-                        onClick={() => setIsOpen(!isOpen)}
                     />
                 </div>
             </div>
 
-            {isOpen && (
-                <div className="custom-select-options">
+            {isOpen && createPortal(
+                <div
+                    className="custom-select-options custom-select-portal"
+                    style={{
+                        ...dropdownStyle,
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border-strong)',
+                        borderRadius: '6px',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                        overflowY: 'auto'
+                    }}
+                >
                     {options.map(option => (
                         <div
                             key={option.value}
@@ -82,14 +126,20 @@ export const Select: React.FC<SelectProps> = ({
                                 onChange(option.value);
                                 setIsOpen(false);
                             }}
+                            style={{ padding: '8px 12px', cursor: 'pointer', fontSize: '0.9rem' }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-surface-hover)'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = option.value === value ? 'var(--primary-light)' : 'transparent'}
                         >
                             {option.label}
                         </div>
                     ))}
                     {options.length === 0 && (
-                        <div className="custom-select-option-empty">No options available</div>
+                        <div className="custom-select-option-empty" style={{ padding: '8px 12px', color: 'var(--text-muted)' }}>
+                            No options available
+                        </div>
                     )}
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

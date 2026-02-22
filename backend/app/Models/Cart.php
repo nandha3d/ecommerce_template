@@ -26,6 +26,64 @@ class Cart extends Model
         'total',
     ];
 
+    protected $casts = [
+        'discount' => 'integer',
+        'subtotal' => 'integer',
+        'tax_amount' => 'integer',
+        'shipping_cost' => 'integer',
+        'total' => 'integer',
+    ];
+
+    public function getDiscountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setDiscountAttribute($value)
+    {
+        $this->attributes['discount'] = (int) round($value * 100);
+    }
+
+    public function getSubtotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setSubtotalAttribute($value)
+    {
+        $this->attributes['subtotal'] = (int) round($value * 100);
+    }
+
+    public function getTaxAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTaxAmountAttribute($value)
+    {
+        $this->attributes['tax_amount'] = (int) round($value * 100);
+    }
+
+    public function getShippingCostAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setShippingCostAttribute($value)
+    {
+        $this->attributes['shipping_cost'] = (int) round($value * 100);
+    }
+
+    public function getTotalAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setTotalAttribute($value)
+    {
+        $this->attributes['total'] = (int) round($value * 100);
+    }
+
     protected $attributes = [
         'status' => 'active',
         'currency_code' => 'USD',
@@ -73,6 +131,14 @@ class Cart extends Model
     public function getItemCountAttribute(): int
     {
         return $this->items->sum('quantity');
+    }
+
+    /**
+     * Get the associated abandoned cart record.
+     */
+    public function abandonedCart(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(AbandonedCart::class);
     }
 
 

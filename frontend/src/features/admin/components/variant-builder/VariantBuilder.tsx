@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, RefreshCw, AlertCircle } from 'lucide-react';
+import { Plus, RefreshCw, AlertCircle, Layers, X } from 'lucide-react';
+import { Button } from '../../../../components/ui/Button';
 import { adminService } from '../../../../services/adminService';
 import type {
     GeneratedVariant,
@@ -20,14 +21,44 @@ interface VariantBuilderProps {
     baseSku: string;
     onGenerate?: (variants: GeneratedVariant[]) => void;
     initialVariants?: GeneratedVariant[];
+    onImageUpload: (file: File) => Promise<string>;
 }
 
-export const VariantBuilder: React.FC<VariantBuilderProps> = ({
+class VariantBuilderErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean, error: Error | null }> {
+    constructor(props: { children: React.ReactNode }) {
+        super(props);
+        this.state = { hasError: false, error: null };
+    }
+
+    static getDerivedStateFromError(error: Error) {
+        return { hasError: true, error };
+    }
+
+    componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+        console.error("VariantBuilder Crash:", error, errorInfo);
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return (
+                <div className="p-4 border border-red-500 bg-red-50 text-red-700 rounded">
+                    <h3 className="font-bold">Variant Builder Error</h3>
+                    <p className="text-sm">{this.state.error?.message}</p>
+                </div>
+            );
+        }
+
+        return this.props.children;
+    }
+}
+
+const VariantBuilderContent: React.FC<VariantBuilderProps> = ({
     productId,
     productName,
     baseSku,
     onGenerate,
-    initialVariants = []
+    initialVariants = [],
+    onImageUpload
 }) => {
     // API Queries
     const { data: configData, isLoading: isConfigLoading, error: configError } = useQuery({
@@ -42,15 +73,42 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
 
     // State
     const [variants, setVariants] = useState<GeneratedVariant[]>([]);
-    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-    const [collapsedCards, setCollapsedCards] = useState<Set<string>>(new Set());
+    const [selectedIds, setSelectedIds] = useState<Set<string | number>>(new Set());
+    const [collapsedCards, setCollapsedCards] = useState<Set<string | number>>(new Set());
     const [showDuplicateModal, setShowDuplicateModal] = useState<number | null>(null);
+    const [showMatrixModal, setShowMatrixModal] = useState(false);
 
     // Matrix Generation State
     const [matrixSelection, setMatrixSelection] = useState<Record<string, string[]>>({});
     const [isGenerating, setIsGenerating] = useState(false);
 
-    const builderConfig = configData?.data?.data as BuilderConfig;
+    // Default config to prevent crashes
+    const DEFAULT_CONFIG: BuilderConfig = {
+        maxImagesPerVariant: 5,
+        maxDuplicateCount: 10,
+        allowedImageFormats: ['image/jpeg', 'image/png', 'image/webp'],
+        maxImageSizeBytes: 5242880,
+        skuFormat: '{baseSku}-{attributeCodes}',
+        titleFormat: '{productName} - {attributes}',
+        validationRules: {
+            priceMinimum: 0,
+            stockMinimum: 0,
+            weightMinimum: 0,
+            dimensionsRequired: false
+        },
+        fieldLabels: {
+            cost: 'Cost',
+            price: 'Price',
+            salePrice: 'Sale Price',
+            stock: 'Stock',
+            weight: 'Weight',
+            length: 'Length',
+            breadth: 'Width',
+            height: 'Height'
+        }
+    };
+
+    const builderConfig = (configData?.data?.data as BuilderConfig) || DEFAULT_CONFIG;
     const availableAttributes = (attributesData?.data?.data || []) as AttributeConfig[];
 
     // Defensive mapping for initialVariants
@@ -64,6 +122,7 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
 
                 return {
                     ...v,
+                    id: String(v.id),
                     // Map backend fields to frontend if missing (robustness)
                     sku: v.sku || '',
                     price: v.price || '0',
@@ -76,7 +135,12 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
                     breadth,
                     height,
                     dimensions: { length, breadth, height },
-                    attributes: v.attributes || [],
+                    attributes: Array.isArray(v.attributes)
+                        ? v.attributes
+                        : Object.entries(v.attributes || {}).map(([name, value]) => ({
+                            name,
+                            value: String(value)
+                        })),
                     images: v.images || []
                 };
             });
@@ -124,6 +188,17 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
         setIsGenerating(true);
 
         // Cartesian product
+        // Helper to find IDs
+        const findAttributeData = (attrName: string, value: string) => {
+            const attr = availableAttributes.find(a => a.name === attrName);
+            if (!attr) return {};
+            const option = attr.options.find(o => o.value === value);
+            return {
+                attribute_id: attr.id,
+                option_id: option?.id
+            };
+        };
+
         const generate = (index: number, currentCombo: VariantAttribute[]): any[] => {
             if (index === selectedArrays.length) {
                 const sku = generateSKU(currentCombo);
@@ -148,7 +223,12 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
             const [attrName, values] = selectedArrays[index];
             let results: any[] = [];
             for (const val of values) {
-                results = results.concat(generate(index + 1, [...currentCombo, { name: attrName, value: val }]));
+                const idData = findAttributeData(attrName, val);
+                results = results.concat(generate(index + 1, [...currentCombo, {
+                    name: attrName,
+                    value: val,
+                    ...idData
+                }]));
             }
             return results;
         };
@@ -190,7 +270,7 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
     const generateSKU = (attributes: VariantAttribute[]): string => {
         const attributeCodes = attributes
             .filter(attr => attr.value)
-            .map(attr => attr.value)
+            .map(attr => String(attr.value))
             .join('-');
 
         return builderConfig.skuFormat
@@ -201,7 +281,7 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
     const generateTitle = (attributes: VariantAttribute[]): string => {
         const attributeValues = attributes
             .filter(attr => attr.value)
-            .map(attr => attr.value)
+            .map(attr => String(attr.value))
             .join(' - ');
 
         return builderConfig.titleFormat
@@ -242,7 +322,7 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
         const vid = variant.id.toString();
         if (!vid.startsWith('manual-') && !vid.startsWith('temp-') && !vid.startsWith('dup-')) {
             try {
-                await adminService.bulkDeleteVariants([parseInt(variant.id)]);
+                await adminService.bulkDeleteVariants([parseInt(String(variant.id))]);
             } catch (err) {
                 console.error("Delete failed", err);
             }
@@ -274,14 +354,14 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
     };
 
     // Selection Handlers
-    const toggleSelect = (id: string) => {
+    const toggleSelect = (id: string | number) => {
         const next = new Set(selectedIds);
         if (next.has(id)) next.delete(id);
         else next.add(id);
         setSelectedIds(next);
     };
 
-    const toggleCollapse = (id: string) => {
+    const toggleCollapse = (id: string | number) => {
         const next = new Set(collapsedCards);
         if (next.has(id)) next.delete(id);
         else next.add(id);
@@ -300,21 +380,21 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
         if (realIds.length > 0) {
             await adminService.bulkDeleteVariants(realIds);
         }
-        const updated = variants.filter(v => !selectedIds.has(v.id));
+        const updated = variants.filter(v => !selectedIds.has(String(v.id)));
         setVariants(updated);
         setSelectedIds(new Set());
         onGenerate?.(updated);
     };
 
     const bulkUpdatePrice = (price: string) => {
-        const updated = variants.map(v => selectedIds.has(v.id) ? { ...v, price } : v);
+        const updated = variants.map(v => selectedIds.has(String(v.id)) ? { ...v, price } : v);
         setVariants(updated);
         setSelectedIds(new Set());
         onGenerate?.(updated);
     };
 
     const bulkUpdateStock = (stock: number) => {
-        const updated = variants.map(v => selectedIds.has(v.id) ? { ...v, stock_quantity: stock } : v);
+        const updated = variants.map(v => selectedIds.has(String(v.id)) ? { ...v, stock_quantity: stock } : v);
         setVariants(updated);
         setSelectedIds(new Set());
         onGenerate?.(updated);
@@ -322,46 +402,7 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
 
     return (
         <div className="variant-builder">
-            {/* Matrix Creator Section */}
-            <div className="matrix-creator">
-                <div className="matrix-header">
-                    <div className="header-info">
-                        <h2 className="text-xl font-bold">Variation Matrix</h2>
-                        <span>Select attribute values to generate combinations</span>
-                    </div>
-                    <button
-                        onClick={generateMatrix}
-                        disabled={Object.values(matrixSelection).flat().length === 0 || isGenerating}
-                        className="btn-primary"
-                    >
-                        {isGenerating ? <RefreshCw className="vb-spin" /> : <Plus size={18} />}
-                        Generate Matrix
-                    </button>
-                </div>
-
-                <div className="matrix-grid">
-                    {availableAttributes.map(attr => (
-                        <div key={attr.id} className="matrix-attr-card">
-                            <div className="matrix-attr-header">
-                                <span>{attr.name}</span>
-                                <span className="text-primary">{matrixSelection[attr.name]?.length || 0} selected</span>
-                            </div>
-                            <div className="flex-wrap" style={{ display: 'flex', gap: '4px', marginTop: '8px' }}>
-                                {attr.options.map(opt => (
-                                    <button
-                                        key={opt.id}
-                                        onClick={() => toggleMatrixValue(attr.name, opt.value)}
-                                        className={`btn-tag ${matrixSelection[attr.name]?.includes(opt.value) ? 'active' : ''}`}
-                                    >
-                                        {opt.value}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
+            {/* Header with Generate Variation + Add Single Variant buttons */}
             <div className="variant-builder-header">
                 <div className="header-info">
                     <h2 className="text-xl font-bold">Active Variants</h2>
@@ -372,12 +413,12 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
                     <BulkActionsBar
                         selectedCount={selectedIds.size}
                         onActivate={() => {
-                            const updated = variants.map(v => selectedIds.has(v.id) ? { ...v, is_active: true } : v);
+                            const updated = variants.map(v => selectedIds.has(String(v.id)) ? { ...v, is_active: true } : v);
                             setVariants(updated);
                             onGenerate?.(updated);
                         }}
                         onDeactivate={() => {
-                            const updated = variants.map(v => selectedIds.has(v.id) ? { ...v, is_active: false } : v);
+                            const updated = variants.map(v => selectedIds.has(String(v.id)) ? { ...v, is_active: false } : v);
                             setVariants(updated);
                             onGenerate?.(updated);
                         }}
@@ -389,12 +430,24 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
                     />
                 )}
 
-                <button
-                    onClick={addManualVariant}
-                    className="btn btn-primary btn-sm"
-                >
-                    <Plus size={16} /> Add Single Variant
-                </button>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<Layers size={16} />}
+                        onClick={() => setShowMatrixModal(true)}
+                    >
+                        Generate Variation
+                    </Button>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        leftIcon={<Plus size={16} />}
+                        onClick={addManualVariant}
+                    >
+                        Add Single Variant
+                    </Button>
+                </div>
             </div>
 
             <div className="variant-list">
@@ -415,7 +468,22 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
                         onDelete={() => deleteVariant(i)}
                         onDuplicate={() => setShowDuplicateModal(i)}
                         onToggleStatus={() => updateVariant(i, 'is_active', !v.is_active)}
-                        onImageUpload={() => { }} // Placeholder per user spec
+                        onImageUpload={async (e, slot) => {
+                            if (e.target.files && e.target.files[0]) {
+                                try {
+                                    const file = e.target.files[0];
+                                    const url = await onImageUpload(file);
+                                    const updated = [...variants];
+                                    if (!updated[i].images) updated[i].images = [];
+                                    updated[i].images[slot] = url;
+                                    setVariants(updated);
+                                    onGenerate?.(updated);
+                                } catch (err) {
+                                    console.error("Upload failed", err);
+                                    // Optionally show toast here if we had access to it
+                                }
+                            }
+                        }}
                         onRemoveImage={(slot) => {
                             const updated = [...variants];
                             updated[i].images.splice(slot, 1);
@@ -426,13 +494,83 @@ export const VariantBuilder: React.FC<VariantBuilderProps> = ({
                 ))}
             </div>
 
-            {showDuplicateModal !== null && (
-                <DuplicateModal
-                    maxCount={builderConfig.maxDuplicateCount}
-                    onConfirm={executeDuplicate}
-                    onCancel={() => setShowDuplicateModal(null)}
-                />
-            )}
-        </div>
+            {
+                showDuplicateModal !== null && (
+                    <DuplicateModal
+                        maxCount={builderConfig.maxDuplicateCount}
+                        onConfirm={executeDuplicate}
+                        onCancel={() => setShowDuplicateModal(null)}
+                    />
+                )
+            }
+
+            {/* Variation Matrix Modal */}
+            {
+                showMatrixModal && (
+                    <div className="vb-modal-overlay" onClick={() => setShowMatrixModal(false)}>
+                        <div className="vb-modal-content" onClick={(e) => e.stopPropagation()}>
+                            <div className="vb-modal-header">
+                                <div>
+                                    <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0 }}>Generate Variations</h2>
+                                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '4px 0 0' }}>
+                                        Select attribute values to generate combinations
+                                    </p>
+                                </div>
+                                <Button variant="ghost" size="sm" onClick={() => setShowMatrixModal(false)}>
+                                    <X size={18} />
+                                </Button>
+                            </div>
+
+                            <div className="vb-modal-body">
+                                <div className="matrix-grid">
+                                    {availableAttributes.map(attr => (
+                                        <div key={attr.id} className="matrix-attr-card">
+                                            <div className="matrix-attr-header">
+                                                <span style={{ fontWeight: 600 }}>{attr.name}</span>
+                                                <span className="text-primary" style={{ fontSize: '0.8rem' }}>
+                                                    {matrixSelection[attr.name]?.length || 0} selected
+                                                </span>
+                                            </div>
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
+                                                {attr.options.map(opt => (
+                                                    <button
+                                                        key={opt.id}
+                                                        onClick={() => toggleMatrixValue(attr.name, opt.value)}
+                                                        className={`vb-tag-btn ${matrixSelection[attr.name]?.includes(opt.value) ? 'active' : ''}`}
+                                                    >
+                                                        {opt.value}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="vb-modal-footer">
+                                <Button variant="ghost" size="sm" onClick={() => setShowMatrixModal(false)}>
+                                    Cancel
+                                </Button>
+                                <Button
+                                    variant="primary"
+                                    size="sm"
+                                    leftIcon={isGenerating ? <RefreshCw className="vb-spin" size={16} /> : <Layers size={16} />}
+                                    disabled={Object.values(matrixSelection).flat().length === 0 || isGenerating}
+                                    onClick={() => { generateMatrix(); setShowMatrixModal(false); }}
+                                >
+                                    Generate {Object.values(matrixSelection).flat().length > 0 ? `(${Object.values(matrixSelection).reduce((acc, vals) => acc * (vals.length || 1), 1)} combos)` : ''}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        </div >
     );
 };
+
+export const VariantBuilder: React.FC<VariantBuilderProps> = (props) => (
+    <VariantBuilderErrorBoundary>
+        <VariantBuilderContent {...props} />
+    </VariantBuilderErrorBoundary>
+);

@@ -1,0 +1,154 @@
+<?php
+/**
+ * WaferKings - Production Setup Script
+ * 
+ * IMPORTANT: Delete this file immediately after use!
+ * 
+ * This script helps run Laravel commands on shared hosting
+ * where SSH access may be limited.
+ * 
+ * Usage: https://yourdomain.com/setup.php?action=migrate&key=YOUR_SECRET_KEY
+ */
+
+// ===================================================
+// SECURITY: Set a secret key to access this script
+// ===================================================
+$SECRET_KEY = 'CHANGE_THIS_TO_A_RANDOM_STRING_123';
+
+// Verify secret key
+if (!isset($_GET['key']) || $_GET['key'] !== $SECRET_KEY) {
+    http_response_code(403);
+    die('Access denied. Invalid key.');
+}
+
+// Set execution time limit
+set_time_limit(300);
+ini_set('memory_limit', '256M');
+
+// Bootstrap Laravel
+require __DIR__ . '/vendor/autoload.php';
+$app = require_once __DIR__ . '/bootstrap/app.php';
+$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+
+$action = $_GET['action'] ?? 'status';
+
+echo "<!DOCTYPE html><html><head><title>WaferKings Setup</title>";
+echo "<style>body{font-family:monospace;padding:20px;background:#1a1a2e;color:#eee;}";
+echo "pre{background:#16213e;padding:15px;border-radius:5px;overflow-x:auto;}";
+echo ".success{color:#0f0;}.error{color:#f44;}.warning{color:#ff0;}</style></head><body>";
+echo "<h1>🍪 WaferKings Production Setup</h1>";
+echo "<p>Action: <strong>{$action}</strong></p>";
+echo "<pre>";
+
+try {
+    switch ($action) {
+        case 'status':
+            echo "<span class='success'>✓ Laravel is running</span>\n";
+            echo "PHP Version: " . PHP_VERSION . "\n";
+            echo "Laravel Version: " . app()->version() . "\n";
+            echo "Environment: " . app()->environment() . "\n";
+            echo "Debug Mode: " . (config('app.debug') ? 'ON (⚠️ should be OFF)' : 'OFF ✓') . "\n";
+            echo "\nAvailable Actions:\n";
+            echo "- ?action=migrate&key=... (Run database migrations)\n";
+            echo "- ?action=seed&key=... (Seed database)\n";
+            echo "- ?action=admin&key=... (Create admin user)\n";
+            echo "- ?action=optimize&key=... (Cache config/routes/views)\n";
+            echo "- ?action=clear&key=... (Clear all caches)\n";
+            echo "- ?action=storage&key=... (Create storage link)\n";
+            echo "- ?action=key&key=... (Generate APP_KEY)\n";
+            echo "- ?action=jwt&key=... (Generate JWT_SECRET)\n";
+            break;
+
+        case 'migrate':
+            echo "Running migrations...\n\n";
+            $kernel->call('migrate', ['--force' => true]);
+            echo $kernel->output();
+            echo "\n<span class='success'>✓ Migrations complete</span>";
+            break;
+
+        case 'seed':
+            echo "Seeding database...\n\n";
+            $kernel->call('db:seed', ['--force' => true]);
+            echo $kernel->output();
+            echo "\n<span class='success'>✓ Seeding complete</span>";
+            break;
+
+        case 'admin':
+            echo "Creating admin user...\n\n";
+            $kernel->call('db:seed', ['--class' => 'AdminUserSeeder', '--force' => true]);
+            echo $kernel->output();
+            echo "\n<span class='success'>✓ Admin user created</span>";
+            break;
+
+        case 'optimize':
+            echo "Optimizing for production...\n\n";
+            $kernel->call('config:cache');
+            echo $kernel->output();
+            $kernel->call('route:cache');
+            echo $kernel->output();
+            $kernel->call('view:cache');
+            echo $kernel->output();
+            $kernel->call('event:cache');
+            echo $kernel->output();
+            echo "\n<span class='success'>✓ Optimization complete</span>";
+            break;
+
+        case 'clear':
+            echo "Clearing caches...\n\n";
+            $kernel->call('optimize:clear');
+            echo $kernel->output();
+            echo "\n<span class='success'>✓ Caches cleared</span>";
+            break;
+
+        case 'storage':
+            echo "Creating storage link...\n\n";
+            $kernel->call('storage:link');
+            echo $kernel->output();
+            echo "\n<span class='success'>✓ Storage link created</span>";
+            break;
+
+        case 'key':
+            echo "Generating APP_KEY...\n\n";
+            $kernel->call('key:generate', ['--show' => true]);
+            $key = trim($kernel->output());
+            echo "Your APP_KEY: <strong>{$key}</strong>\n";
+            echo "\n<span class='warning'>⚠️ Add this to your .env file</span>";
+            break;
+
+        case 'jwt':
+            echo "Generating JWT_SECRET...\n\n";
+            $kernel->call('jwt:secret', ['--show' => true, '--force' => true]);
+            echo $kernel->output();
+            echo "\n<span class='warning'>⚠️ Add this to your .env file</span>";
+            break;
+
+        case 'test-db':
+            echo "Testing database connection...\n\n";
+            try {
+                DB::connection()->getPdo();
+                echo "<span class='success'>✓ Database connected successfully</span>\n";
+                echo "Database: " . DB::connection()->getDatabaseName();
+            } catch (\Exception $e) {
+                echo "<span class='error'>✗ Database connection failed</span>\n";
+                echo $e->getMessage();
+            }
+            break;
+
+        case 'queue-work':
+            echo "Processing queue jobs...\n\n";
+            $kernel->call('queue:work', ['--stop-when-empty' => true, '--max-time' => 30]);
+            echo $kernel->output();
+            echo "\n<span class='success'>✓ Queue processed</span>";
+            break;
+
+        default:
+            echo "<span class='error'>Unknown action: {$action}</span>";
+    }
+} catch (\Exception $e) {
+    echo "<span class='error'>Error: " . $e->getMessage() . "</span>\n";
+    echo "\nStack trace:\n" . $e->getTraceAsString();
+}
+
+echo "</pre>";
+echo "<hr><p><span class='warning'>⚠️ DELETE THIS FILE after you're done setting up!</span></p>";
+echo "</body></html>";

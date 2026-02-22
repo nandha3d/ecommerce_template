@@ -6,8 +6,9 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import {
     ArrowLeft,
     Save,
-    Plus,
     Trash2,
+    X,
+    Plus,
     Image as ImageIcon,
     Type,
     Layers,
@@ -20,7 +21,9 @@ import {
     Settings,
     Globe
 } from 'lucide-react';
-import { VariantBuilder } from '../components/variant-builder';
+import { VariantBuilder } from '../components/variant-builder/VariantBuilder';
+import { BrandCreateModal } from '../components/modals/BrandCreateModal';
+import { CategoryFormModal } from '../components/modals/CategoryFormModal';
 import { Button } from '../../../components/ui/Button';
 import { toast } from 'react-hot-toast';
 
@@ -132,15 +135,21 @@ const ProductCreate: React.FC = () => {
     }, [productData, reset]);
 
     // Fetch categories and brands
-    useQuery({
+    const { data: categoriesData } = useQuery({
         queryKey: ['admin-categories'],
         queryFn: adminService.getCategories,
     });
 
-    useQuery({
+    const { data: brandsData } = useQuery({
         queryKey: ['admin-brands'],
         queryFn: adminService.getBrands,
     });
+
+    const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
+    const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+
+    const categories = categoriesData?.data?.data || [];
+    const brands = brandsData?.data?.data || [];
 
     useQuery({
         queryKey: ['admin-attributes'],
@@ -151,15 +160,166 @@ const ProductCreate: React.FC = () => {
     const baseSku = watch('sku');
     const currentVariants = watch('variants');
 
+    // Helper to get full image URL
+    const getFullImageUrl = (path: string) => {
+        if (!path) return '';
+        if (path.startsWith('http')) return path;
+        const info = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+        // Extract base URL (e.g. http://localhost:8000)
+        try {
+            const url = new URL(info);
+            return `${url.protocol}//${url.host}${path}`;
+        } catch (e) {
+            return `http://localhost:8000${path}`;
+        }
+    };
+
+    // Image Upload Handlers
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            const formData = new FormData();
+            formData.append('image', file);
+            try {
+                const res = await adminService.uploadImage(formData);
+                // Fix attempting to access url from different possible nesting levels
+                let url = res.data?.data?.url || res.data?.url || res.data?.data?.[0]?.url;
+
+                if (!url) {
+                    console.error('Could not find URL in response', res.data);
+                    toast.error('Upload successful but URL missing');
+                    return;
+                }
+
+                // Ensure absolute URL
+                url = getFullImageUrl(url);
+
+                const currentImages = watch('images') || [];
+                setValue('images', [...currentImages, url]);
+                toast.success('Image uploaded successfully');
+            } catch (error: any) {
+                console.error('Upload failed', error);
+                const errorMessage = error.response?.data?.message || error.message || 'Failed to upload image';
+                toast.error(errorMessage);
+            }
+        }
+    };
+
+    const handleVariantImageUpload = async (file: File): Promise<string> => {
+        const formData = new FormData();
+        formData.append('image', file);
+        try {
+            const res = await adminService.uploadImage(formData);
+            let url = res.data?.data?.url || res.data?.url || res.data?.data?.[0]?.url;
+            if (!url) {
+                console.error('Could not find URL in response', res.data);
+                throw new Error('URL missing in response');
+            }
+            // Ensure absolute URL
+            return getFullImageUrl(url);
+        } catch (e) {
+            console.error(e);
+            throw e;
+        }
+    };
+
     const mutation = useMutation({
-        mutationFn: (data: any) => id ? adminService.updateProduct(id, data) : adminService.createProduct(data),
-        onSuccess: () => {
-            toast.success(`Product ${id ? 'updated' : 'created'} successfully!`);
+        mutationFn: async (data: any) => {
+            // Clean data before submission
+            const cleanData = {
+                ...data,
+                // Convert string numbers to actual numbers
+                price: parseFloat(data.price) || 0,
+                sale_price: data.sale_price ? parseFloat(data.sale_price) : null,
+                cost_price: data.cost_price ? parseFloat(data.cost_price) : null,
+                stock_quantity: parseInt(data.stock_quantity) || 0,
+                stock_threshold: parseInt(data.stock_threshold) || 10,
+                weight: data.weight ? parseFloat(data.weight) : null,
+                length: data.length ? parseFloat(data.length) : null,
+                breadth: data.breadth ? parseFloat(data.breadth) : null,
+                height: data.height ? parseFloat(data.height) : null,
+
+                // Ensure slug is generated if empty
+                slug: data.slug || null, // Let backend handle generation
+
+                // Clean empty arrays
+                category_ids: data.category_ids?.filter(Boolean) || [],
+                tags: data.tags?.filter(Boolean) || [],
+                images: data.images?.filter(Boolean) || [],
+
+                // Fix Validation: Variants IDs must be integer or null and numbers sanitization
+                variants: data.variants?.map((v: any) => {
+                    const vid = String(v.id);
+
+                    // Sanitize numeric fields
+                    const sanitized = {
+                        ...v,
+                        price: parseFloat(v.price) || 0,
+                        sale_price: v.sale_price ? parseFloat(v.sale_price) : null,
+                        cost_price: v.cost_price ? parseFloat(v.cost_price) : null,
+                        stock_quantity: parseInt(v.stock_quantity) || 0,
+                        stock_threshold: parseInt(v.stock_threshold) || 10,
+                        weight: v.weight ? parseFloat(v.weight) : null,
+                        length: v.dimensions?.length ? parseFloat(v.dimensions.length) : null,
+                        breadth: v.dimensions?.breadth ? parseFloat(v.dimensions.breadth) : null,
+                        height: v.dimensions?.height ? parseFloat(v.dimensions.height) : null,
+                        attributes: Array.isArray(v.attributes)
+                            ? v.attributes.reduce((acc: any, attr: any) => {
+                                if (attr.name) acc[attr.name] = attr.value;
+                                return acc;
+                            }, {})
+                            : (v.attributes || {}),
+                    };
+
+                    // If ID is temporary/manual string, strip it so backend treats as new
+                    if (vid.startsWith('manual-') || vid.startsWith('temp-') || vid.startsWith('dup-')) {
+                        const { id, ...rest } = sanitized;
+                        return rest;
+                    }
+                    return sanitized;
+                }) || [],
+
+                // Fix Validation: Specifications must be valid
+                specifications: data.specifications?.filter((s: any) => s.section && s.section.trim() !== '') || [],
+
+                // Fix Validation: Addon Groups options must be array
+                addon_groups: data.addon_groups?.map((g: any) => ({
+                    ...g,
+                    options: g.options || []
+                })) || [],
+
+                // Ensure boolean values
+                is_active: Boolean(data.is_active),
+                is_featured: Boolean(data.is_featured),
+                is_new: Boolean(data.is_new),
+                is_bestseller: Boolean(data.is_bestseller),
+                is_digital: Boolean(data.is_digital),
+                is_downloadable: Boolean(data.is_downloadable),
+                is_returnable: Boolean(data.is_returnable),
+            };
+
+            if (id) {
+                return adminService.updateProduct(id, cleanData);
+            }
+            return adminService.createProduct(cleanData);
+        },
+        onSuccess: (response) => {
             queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+            toast.success(id ? 'Product updated successfully' : 'Product created successfully');
             navigate('/admin/products');
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.message || 'Something went wrong');
+            console.error('Submission failed from mutation:', error);
+            const errorMessage = error.response?.data?.message || error.message || 'Failed to create product';
+
+            if (error.response?.data?.errors) {
+                const validationErrors = Object.entries(error.response.data.errors)
+                    .map(([field, messages]) => `${field}: ${(messages as string[]).join(', ')}`)
+                    .join('\n');
+                toast.error(`Validation Failed:\n${validationErrors}`, { duration: 6000 });
+            } else {
+                toast.error(errorMessage);
+            }
         }
     });
 
@@ -211,138 +371,191 @@ const ProductCreate: React.FC = () => {
                 <form onSubmit={handleSubmit(onSubmit)}>
                     {activeStep === 0 && (
                         <div className="product-form-step">
-                            {/* Product Identification */}
-                            <div className="form-section">
-                                <h3 className="section-title">Product Identification</h3>
-                                <div className="form-grid">
-                                    <div className="form-group">
-                                        <label>Product Name*</label>
-                                        <input
-                                            {...register('name', { required: true, maxLength: 255 })}
-                                            className="form-input"
-                                            placeholder="Enter product name"
-                                        />
-                                        {errors.name && <span className="error-text">Name is required (max 255)</span>}
+                            <div className="product-form-layout">
+                                {/* ── Main Content (Left) ── */}
+                                <div className="pf-main">
+                                    {/* Product Identification */}
+                                    <div className="form-section">
+                                        <h3 className="section-title">Product Identification</h3>
+                                        <div className="form-grid-3">
+                                            <div className="form-group">
+                                                <label>Product Name*</label>
+                                                <input
+                                                    {...register('name', { required: true, maxLength: 255 })}
+                                                    className="form-input"
+                                                    placeholder="Enter product name"
+                                                />
+                                                {errors.name && <span className="error-text">Name is required (max 255)</span>}
+                                            </div>
+                                            <div className="form-group">
+                                                <label>SKU (Base)*</label>
+                                                <input
+                                                    {...register('sku', { required: true })}
+                                                    className="form-input"
+                                                    placeholder="e.g. WHEY-PRO-001"
+                                                />
+                                                {errors.sku && <span className="error-text">SKU is required</span>}
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Slug (URL)*</label>
+                                                <input
+                                                    {...register('slug', { required: true })}
+                                                    className="form-input"
+                                                    placeholder="product-url-slug"
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="form-group">
-                                        <label>SKU (Base)*</label>
-                                        <input
-                                            {...register('sku', { required: true })}
-                                            className="form-input"
-                                            placeholder="e.g. WHEY-PRO-001"
-                                        />
-                                        {errors.sku && <span className="error-text">SKU is required</span>}
+
+                                    {/* Descriptions */}
+                                    <div className="form-section">
+                                        <h3 className="section-title">Descriptions</h3>
+                                        <div className="form-group" style={{ marginBottom: 'var(--space-md)' }}>
+                                            <label>Short Description (Max 500)</label>
+                                            <textarea
+                                                {...register('short_description', { maxLength: 500 })}
+                                                rows={2}
+                                                className="form-input resize-none"
+                                                placeholder="Enter brief summary..."
+                                            ></textarea>
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Full Description</label>
+                                            <textarea
+                                                {...register('description')}
+                                                rows={5}
+                                                className="form-input"
+                                                placeholder="Enter detailed description..."
+                                            ></textarea>
+                                        </div>
                                     </div>
-                                    <div className="form-group">
-                                        <label>Slug (URL)*</label>
-                                        <input
-                                            {...register('slug', { required: true })}
-                                            className="form-input"
-                                            placeholder="product-url-slug"
-                                        />
+
+                                    {/* Pricing */}
+                                    <div className="form-section">
+                                        <h3 className="section-title">Pricing</h3>
+                                        <div className="form-grid-3">
+                                            <div className="form-group">
+                                                <label>Base Price*</label>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    {...register('price', { required: true, min: 0 })}
+                                                    className="form-input"
+                                                    placeholder="0.00"
+                                                />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Sale Price</label>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    {...register('sale_price', { min: 0 })}
+                                                    className="form-input"
+                                                    placeholder="0.00"
+                                                />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Cost Price</label>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    {...register('cost_price', { min: 0 })}
+                                                    className="form-input"
+                                                    placeholder="0.00"
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="form-group">
-                                        <label>Brand</label>
+
+                                    {/* Shipping & Dimensions */}
+                                    <div className="form-section">
+                                        <h3 className="section-title">Shipping & Dimensions</h3>
+                                        <div className="form-grid-4">
+                                            <div className="form-group">
+                                                <label>Weight</label>
+                                                <input type="number" step="0.01" {...register('weight')} className="form-input" placeholder="kg/lbs" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Length</label>
+                                                <input type="number" step="0.01" {...register('length')} className="form-input" placeholder="cm/in" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Width</label>
+                                                <input type="number" step="0.01" {...register('breadth')} className="form-input" placeholder="cm/in" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Height</label>
+                                                <input type="number" step="0.01" {...register('height')} className="form-input" placeholder="cm/in" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* ── Sidebar (Right) ── */}
+                                <div className="pf-sidebar">
+                                    {/* Status */}
+                                    <div className="form-section">
+                                        <h3 className="section-title">Status</h3>
+                                        <div className="sidebar-checkbox-grid">
+                                            <label className="checkbox-item"><input type="checkbox" {...register('is_active')} /> Active</label>
+                                            <label className="checkbox-item"><input type="checkbox" {...register('is_featured')} /> Featured</label>
+                                            <label className="checkbox-item"><input type="checkbox" {...register('is_bestseller')} /> Bestseller</label>
+                                            <label className="checkbox-item"><input type="checkbox" {...register('is_new')} /> New Arrival</label>
+                                        </div>
+                                    </div>
+
+                                    {/* Brand */}
+                                    <div className="form-section">
+                                        <div className="flex-between mb-2">
+                                            <h3 className="section-title mb-0">Brand</h3>
+                                            <Button type="button" variant="ghost" size="sm" onClick={() => setIsBrandModalOpen(true)} className="text-primary hover:text-primary-hover p-0 h-auto">
+                                                <Plus size={14} className="mr-1" /> Add New
+                                            </Button>
+                                        </div>
                                         <select {...register('brand_id')} className="form-input">
                                             <option value="">Select Brand</option>
-                                            {/* Options would be dynamic in real app */}
+                                            {brands.map((brand: any) => (
+                                                <option key={brand.id} value={brand.id}>{brand.name}</option>
+                                            ))}
                                         </select>
                                     </div>
-                                </div>
-                            </div>
 
-                            {/* Descriptions */}
-                            <div className="form-section">
-                                <h3 className="section-title">Descriptions</h3>
-                                <div className="form-group mb-4">
-                                    <label>Short Description (Quick Preview - Max 500)</label>
-                                    <textarea
-                                        {...register('short_description', { maxLength: 500 })}
-                                        rows={2}
-                                        className="form-input resize-none"
-                                        placeholder="Enter brief summary..."
-                                    ></textarea>
-                                </div>
-                                <div className="form-group">
-                                    <label>Full Description (Rich Text)</label>
-                                    <textarea
-                                        {...register('description')}
-                                        rows={6}
-                                        className="form-input"
-                                        placeholder="Enter detailed description..."
-                                    ></textarea>
-                                </div>
-                            </div>
+                                    {/* Category */}
+                                    <div className="form-section">
+                                        <div className="flex-between mb-2">
+                                            <h3 className="section-title mb-0">Category</h3>
+                                            <Button type="button" variant="ghost" size="sm" onClick={() => setIsCategoryModalOpen(true)} className="text-primary hover:text-primary-hover p-0 h-auto">
+                                                <Plus size={14} className="mr-1" /> Add New
+                                            </Button>
+                                        </div>
+                                        <div className="card" style={{ maxHeight: '150px', overflowY: 'auto', padding: 'var(--space-sm)', background: 'var(--bg-sidebar)', border: '1px solid var(--border)' }}>
+                                            {categories.map((cat: any) => (
+                                                <label key={cat.id} className="checkbox-item" style={{ marginBottom: 'var(--space-xs)', display: 'flex', alignItems: 'center', cursor: 'pointer', padding: '4px 8px', borderRadius: '4px' }}>
+                                                    <input
+                                                        type="checkbox"
+                                                        value={cat.id}
+                                                        checked={(watch('category_ids') || []).some((id: any) => String(id) === String(cat.id))}
+                                                        onChange={(e) => {
+                                                            const current = watch('category_ids') || [];
+                                                            const val = cat.id;
+                                                            if (e.target.checked) {
+                                                                setValue('category_ids', [...current, val]);
+                                                            } else {
+                                                                setValue('category_ids', current.filter((id: any) => String(id) !== String(val)));
+                                                            }
+                                                        }}
+                                                    />
+                                                    <span style={{ marginLeft: '10px', fontSize: '0.9rem' }}>{cat.name}</span>
+                                                </label>
+                                            ))}
+                                            {categories.length === 0 && <span className="text-muted p-2" style={{ fontSize: '0.85rem' }}>No categories found</span>}
+                                        </div>
+                                    </div>
 
-                            {/* Pricing */}
-                            <div className="form-section">
-                                <h3 className="section-title">Pricing</h3>
-                                <div className="form-grid-3">
-                                    <div className="form-group">
-                                        <label>Base Price ($)*</label>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            {...register('price', { required: true, min: 0 })}
-                                            className="form-input"
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Sale Price ($)</label>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            {...register('sale_price', { min: 0 })}
-                                            className="form-input"
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Cost Price ($)</label>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            {...register('cost_price', { min: 0 })}
-                                            className="form-input"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Shipping & Dimensions */}
-                            <div className="form-section">
-                                <h3 className="section-title">Shipping & Dimensions</h3>
-                                <div className="form-grid-4">
-                                    <div className="form-group">
-                                        <label>Weight</label>
-                                        <input type="number" step="0.01" {...register('weight')} className="form-input" placeholder="kg/lbs" />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Length</label>
-                                        <input type="number" step="0.01" {...register('length')} className="form-input" placeholder="cm/in" />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Breadth/Width</label>
-                                        <input type="number" step="0.01" {...register('breadth')} className="form-input" placeholder="cm/in" />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Height</label>
-                                        <input type="number" step="0.01" {...register('height')} className="form-input" placeholder="cm/in" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Status & Inventory */}
-                            <div className="form-section">
-                                <h3 className="section-title">Status & Inventory</h3>
-                                <div className="form-grid">
-                                    <div className="checkbox-group grid-2">
-                                        <label className="checkbox-item"><input type="checkbox" {...register('is_featured')} /> Featured</label>
-                                        <label className="checkbox-item"><input type="checkbox" {...register('is_bestseller')} /> Bestseller</label>
-                                        <label className="checkbox-item"><input type="checkbox" {...register('is_new')} /> New Arrival</label>
-                                        <label className="checkbox-item"><input type="checkbox" {...register('is_active')} /> Active</label>
-                                    </div>
-                                    <div className="form-grid-2">
-                                        <div className="form-group">
+                                    {/* Inventory */}
+                                    <div className="form-section">
+                                        <h3 className="section-title">Inventory</h3>
+                                        <div className="form-group" style={{ marginBottom: 'var(--space-md)' }}>
                                             <label>Stock Quantity</label>
                                             <input type="number" {...register('stock_quantity')} className="form-input" />
                                         </div>
@@ -363,7 +576,51 @@ const ProductCreate: React.FC = () => {
                                 <div className="media-upload-zone card" style={{ height: '200px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed var(--border-strong)', background: 'hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.02)' }}>
                                     <ImageIcon size={48} className="text-muted" />
                                     <p className="mt-2 text-muted">Drag and drop images here, or browse files</p>
-                                    <Button type="button" variant="secondary" className="mt-4">Choose Files</Button>
+                                    <div style={{ position: 'relative' }}>
+                                        <Button type="button" variant="secondary" className="mt-4" onClick={() => document.getElementById('main-image-upload')?.click()}>
+                                            Choose Files
+                                        </Button>
+                                        <input
+                                            id="main-image-upload"
+                                            type="file"
+                                            hidden
+                                            onChange={handleImageUpload}
+                                            accept="image/*"
+                                        />
+                                    </div>
+                                    <div style={{ marginTop: 'var(--space-md)', display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap', justifyContent: 'center' }}>
+                                        {(watch('images') || []).map((img: string, i: number) => (
+                                            <div key={i} style={{ position: 'relative', width: '80px', height: '80px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
+                                                <img src={img} alt={`Product ${i}`} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
+                                                <button
+                                                    type="button"
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '-8px',
+                                                        right: '-8px',
+                                                        backgroundColor: 'var(--error)',
+                                                        color: 'white',
+                                                        borderRadius: '50%',
+                                                        width: '20px',
+                                                        height: '20px',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        border: '2px solid var(--bg-surface)',
+                                                        cursor: 'pointer',
+                                                        boxShadow: 'var(--shadow-sm)',
+                                                        zIndex: 2
+                                                    }}
+                                                    onClick={() => {
+                                                        const current = watch('images') || [];
+                                                        setValue('images', current.filter((_, idx) => idx !== i));
+                                                    }}
+                                                >
+                                                    <X size={12} />
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                                 <div className="form-group mt-6">
                                     <label>Product Video (YouTube/Vimeo URL)</label>
@@ -387,6 +644,7 @@ const ProductCreate: React.FC = () => {
                                     baseSku={baseSku || 'SKU'}
                                     initialVariants={currentVariants}
                                     onGenerate={(variants) => setValue('variants', variants)}
+                                    onImageUpload={handleVariantImageUpload}
                                 />
                             </div>
                         </div>
@@ -434,8 +692,61 @@ const ProductCreate: React.FC = () => {
                                                     <Trash2 size={18} />
                                                 </Button>
                                             </div>
-                                            <div className="text-right">
-                                                <p className="text-muted" style={{ fontSize: '0.8rem' }}>Add options in individual product settings after creation</p>
+                                            <div style={{ marginTop: 'var(--space-sm)', padding: 'var(--space-sm)', background: 'var(--bg-sidebar)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
+                                                <div className="flex-between mb-2" style={{ borderBottom: '1px solid var(--border)', paddingBottom: 'var(--space-xs)' }}>
+                                                    <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Options</label>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => {
+                                                            const current = watch(`addon_groups.${index}.options`) || [];
+                                                            setValue(`addon_groups.${index}.options`, [...current, { name: '', price: 0 }]);
+                                                        }}
+                                                        style={{ height: 'auto', padding: '2px 8px', fontSize: '0.75rem' }}
+                                                        leftIcon={<Plus size={12} />}
+                                                    >
+                                                        Add Option
+                                                    </Button>
+                                                </div>
+                                                <div className="flex-column" style={{ gap: 'var(--space-xs)' }}>
+                                                    {(watch(`addon_groups.${index}.options`) || []).map((_: any, optIndex: number) => (
+                                                        <div key={optIndex} style={{ display: 'grid', gridTemplateColumns: '1fr 120px auto', gap: 'var(--space-sm)', alignItems: 'center' }}>
+                                                            <input
+                                                                {...register(`addon_groups.${index}.options.${optIndex}.name`)}
+                                                                className="form-input"
+                                                                placeholder="Option Name (e.g. Cheese)"
+                                                                style={{ padding: '6px 10px', fontSize: '0.85rem' }}
+                                                            />
+                                                            <div style={{ position: 'relative' }}>
+                                                                <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>$</span>
+                                                                <input
+                                                                    type="number"
+                                                                    step="0.01"
+                                                                    {...register(`addon_groups.${index}.options.${optIndex}.price`)}
+                                                                    className="form-input"
+                                                                    placeholder="0.00"
+                                                                    style={{ padding: '6px 10px 6px 20px', fontSize: '0.85rem' }}
+                                                                />
+                                                            </div>
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={() => {
+                                                                    const current = watch(`addon_groups.${index}.options`) || [];
+                                                                    setValue(`addon_groups.${index}.options`, current.filter((_: any, idx: number) => idx !== optIndex));
+                                                                }}
+                                                                style={{ color: 'var(--error)', padding: '6px' }}
+                                                            >
+                                                                <Trash2 size={14} />
+                                                            </Button>
+                                                        </div>
+                                                    ))}
+                                                    {(watch(`addon_groups.${index}.options`) || []).length === 0 && (
+                                                        <p className="text-muted text-center py-2" style={{ fontSize: '0.8rem' }}>No options added yet</p>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
                                     ))}
@@ -523,9 +834,57 @@ const ProductCreate: React.FC = () => {
                                                 </Button>
                                             </div>
 
-                                            <p className="text-muted px-4 py-4 text-center" style={{ fontSize: '0.85rem' }}>
-                                                Add properties to this section after saving the basic structure.
-                                            </p>
+                                            <div style={{ padding: 'var(--space-sm)', background: 'var(--bg-sidebar)', borderRadius: 'var(--radius-sm)', marginTop: 'var(--space-xs)' }}>
+                                                <div className="flex-between mb-2" style={{ borderBottom: '1px solid var(--border)', paddingBottom: 'var(--space-xs)' }}>
+                                                    <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Properties</label>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => {
+                                                            const current = watch(`specifications.${index}.properties`) || [];
+                                                            setValue(`specifications.${index}.properties`, [...current, { key: '', value: '' }]);
+                                                        }}
+                                                        style={{ height: 'auto', padding: '2px 8px', fontSize: '0.75rem' }}
+                                                        leftIcon={<Plus size={12} />}
+                                                    >
+                                                        Add Property
+                                                    </Button>
+                                                </div>
+                                                <div className="flex-column" style={{ gap: 'var(--space-xs)' }}>
+                                                    {(watch(`specifications.${index}.properties`) || []).map((_: any, propIndex: number) => (
+                                                        <div key={propIndex} style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr auto', gap: 'var(--space-sm)', alignItems: 'center' }}>
+                                                            <input
+                                                                {...register(`specifications.${index}.properties.${propIndex}.key`)}
+                                                                className="form-input"
+                                                                placeholder="Property (e.g. Weight)"
+                                                                style={{ padding: '6px 10px', fontSize: '0.85rem' }}
+                                                            />
+                                                            <input
+                                                                {...register(`specifications.${index}.properties.${propIndex}.value`)}
+                                                                className="form-input"
+                                                                placeholder="Value (e.g. 500g)"
+                                                                style={{ padding: '6px 10px', fontSize: '0.85rem' }}
+                                                            />
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={() => {
+                                                                    const current = watch(`specifications.${index}.properties`) || [];
+                                                                    setValue(`specifications.${index}.properties`, current.filter((_: any, idx: number) => idx !== propIndex));
+                                                                }}
+                                                                style={{ color: 'var(--error)', padding: '6px' }}
+                                                            >
+                                                                <Trash2 size={14} />
+                                                            </Button>
+                                                        </div>
+                                                    ))}
+                                                    {(watch(`specifications.${index}.properties`) || []).length === 0 && (
+                                                        <p className="text-muted text-center py-2" style={{ fontSize: '0.8rem' }}>No properties added yet</p>
+                                                    )}
+                                                </div>
+                                            </div>
                                         </div>
                                     ))}
                                     {specificationFields.length === 0 && (
@@ -609,6 +968,23 @@ const ProductCreate: React.FC = () => {
                     </div>
                 </form>
             </div>
+            {/* Modals */}
+            <BrandCreateModal
+                isOpen={isBrandModalOpen}
+                onClose={() => setIsBrandModalOpen(false)}
+                onSuccess={(newBrand) => {
+                    setValue('brand_id', newBrand.id); // Auto-select created brand
+                }}
+            />
+            <CategoryFormModal
+                isOpen={isCategoryModalOpen}
+                onClose={() => setIsCategoryModalOpen(false)}
+                onSuccess={(newCategory) => {
+                    // Append new category to current selection
+                    const current = watch('category_ids') || [];
+                    setValue('category_ids', [...current, newCategory.id]);
+                }}
+            />
         </div>
     );
 };

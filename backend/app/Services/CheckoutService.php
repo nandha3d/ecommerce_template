@@ -124,10 +124,10 @@ class CheckoutService
         // 3. Return authoritative data in structure FE expects
         $currency = \App\Models\Currency::where('is_base', true)->firstOr(function () {
             $code = config('pricing.default_currency_code', 'INR');
-            $symbols = ['INR' => '₹', 'USD' => '$', 'EUR' => '€', 'GBP' => '£'];
+            $symbol = config('pricing.default_currency_symbol', '₹');
             return new \App\Models\Currency([
                 'code' => $code,
-                'symbol' => $symbols[$code] ?? $code,
+                'symbol' => $symbol,
                 'decimal_places' => 2,
             ]);
         });

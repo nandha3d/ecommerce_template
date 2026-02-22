@@ -20,8 +20,18 @@ class ProductAttributeOption extends Model
     ];
 
     protected $casts = [
-        'price_modifier' => 'decimal:2',
+        'price_modifier' => 'integer',
     ];
+
+    public function getPriceModifierAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setPriceModifierAttribute($value)
+    {
+        $this->attributes['price_modifier'] = (int) round($value * 100);
+    }
 
     protected $appends = ['swatch_value'];
 

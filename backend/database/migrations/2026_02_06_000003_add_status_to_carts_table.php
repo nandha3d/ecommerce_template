@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('carts', function (Blueprint $table) {
             if (!Schema::hasColumn('carts', 'status')) {
-                $table->enum('status', ['active', 'locked', 'checked_out', 'abandoned'])->default('active')->after('user_id');
+                $table->enum('status', ['active', 'checkout', 'completed', 'expired', 'abandoned'])->default('active')->after('user_id');
             }
         });
     }

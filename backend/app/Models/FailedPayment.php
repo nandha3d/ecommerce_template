@@ -31,13 +31,23 @@ class FailedPayment extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount' => 'integer',
         'recovery_attempts' => 'integer',
         'last_recovery_email_at' => 'datetime',
         'recovered_at' => 'datetime',
         'recovery_token_expires_at' => 'datetime',
         'metadata' => 'array',
     ];
+
+    public function getAmountAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setAmountAttribute($value)
+    {
+        $this->attributes['amount'] = (int) round($value * 100);
+    }
 
     // Scopes
     public function scopePendingRecovery($query)

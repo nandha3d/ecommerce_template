@@ -1,7 +1,8 @@
 import React from 'react';
 import {
-    Check, X, Copy, Trash2, ChevronDown, ChevronUp, Plus
+    Copy, Trash2, ChevronDown, ChevronUp, Plus, X
 } from 'lucide-react';
+import { Button } from '../../../../components/ui/Button';
 import type {
     GeneratedVariant,
     BuilderConfig,
@@ -48,10 +49,10 @@ const VariantCard: React.FC<VariantCardProps> = ({
 }) => {
     // Defensive checks for legacy data
     const dimensions = variant.dimensions || { length: '0', breadth: '0', height: '0' };
-    const attributes = variant.attributes || [];
+    const attributes = Array.isArray(variant.attributes) ? variant.attributes : [];
 
     return (
-        <div className={`variant-card ${variant.enabled ? '' : 'inactive'} ${isSelected ? 'selected' : ''}`}>
+        <div className={`variant-card ${variant.is_active ? '' : 'inactive'} ${isSelected ? 'selected' : ''}`}>
             {/* Header: ID, Title, Status, Actions */}
             <div className="variant-card-header">
                 <div className="header-left">
@@ -69,23 +70,23 @@ const VariantCard: React.FC<VariantCardProps> = ({
                     </div>
                 </div>
                 <div className="header-right">
-                    <label className="switch" title={variant.enabled ? 'Active' : 'Inactive'} style={{ transform: 'scale(0.8)' }}>
+                    <label className="switch" title={variant.is_active ? 'Active' : 'Inactive'} style={{ transform: 'scale(0.8)' }}>
                         <input
                             type="checkbox"
-                            checked={variant.enabled}
+                            checked={variant.is_active}
                             onChange={onToggleStatus}
                         />
                         <span className="slider"></span>
                     </label>
-                    <button onClick={onDuplicate} className="btn-ghost btn-sm" title="Duplicate">
-                        <Copy size={16} />
-                    </button>
-                    <button onClick={onDelete} className="btn-ghost btn-sm text-error" title="Delete">
-                        <Trash2 size={16} />
-                    </button>
-                    <button onClick={onToggleCollapse} className="btn-ghost btn-sm">
-                        {isCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-                    </button>
+                    <Button variant="ghost" size="sm" onClick={onDuplicate} title="Duplicate">
+                        <Copy size={14} />
+                    </Button>
+                    <Button variant="danger" size="sm" onClick={onDelete} title="Delete">
+                        <Trash2 size={14} />
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={onToggleCollapse}>
+                        {isCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                    </Button>
                 </div>
             </div>
 
@@ -152,8 +153,8 @@ const VariantCard: React.FC<VariantCardProps> = ({
                             <span className="vb-label-compact">{config.fieldLabels.stock}</span>
                             <input
                                 type="number"
-                                value={variant.stock}
-                                onChange={(e) => onUpdate('stock', parseInt(e.target.value) || 0)}
+                                value={variant.stock_quantity}
+                                onChange={(e) => onUpdate('stock_quantity', parseInt(e.target.value) || 0)}
                                 className="input vb-input-shipping"
                             />
                         </div>
@@ -207,8 +208,7 @@ const VariantCard: React.FC<VariantCardProps> = ({
                                             <img src={variant.images[slotIdx]} alt={`Slot ${slotIdx + 1}`} />
                                             <button
                                                 onClick={() => onRemoveImage(slotIdx)}
-                                                className="absolute -top-1 -right-1"
-                                                style={{ background: 'var(--error)', color: 'white', borderRadius: '50%', width: '12px', height: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', padding: 0 }}
+                                                style={{ position: 'absolute', top: '-4px', right: '-4px', background: 'var(--error)', color: 'white', borderRadius: '50%', width: '14px', height: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', padding: 0, cursor: 'pointer' }}
                                             >
                                                 <X size={8} />
                                             </button>

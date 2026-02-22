@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="backend/vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         executionOrder="depends,defects"
+         requireCoverageMetadata="false"
+         beStrictAboutCoverageMetadata="true"
+         beStrictAboutOutputDuringTests="true"
+         failOnRisky="true"
+         failOnWarning="true">
+    <testsuites>
+        <testsuite name="Backend Feature">
+            <directory>tests/Backend/Feature</directory>
+        </testsuite>
+        <testsuite name="Backend Unit">
+            <directory>tests/Backend/Unit</directory>
+        </testsuite>
+        <testsuite name="Cart">
+            <directory>tests/Backend/Feature/Cart</directory>
+        </testsuite>
+        <testsuite name="Checkout">
+            <directory>tests/Backend/Feature/Checkout</directory>
+        </testsuite>
+        <testsuite name="Payment">
+            <directory>tests/Backend/Feature/Payment</directory>
+        </testsuite>
+        <testsuite name="Auth">
+            <directory>tests/Backend/Feature/Auth</directory>
+        </testsuite>
+        <testsuite name="Order">
+            <directory>tests/Backend/Feature/Order</directory>
+        </testsuite>
+        <testsuite name="Admin">
+            <directory>tests/Backend/Feature/Admin</directory>
+        </testsuite>
+        <testsuite name="Security">
+            <directory>tests/Backend/Feature/Security</directory>
+        </testsuite>
+        <testsuite name="Returns">
+            <directory>tests/Backend/Feature/Returns</directory>
+        </testsuite>
+        <testsuite name="Shipping">
+            <directory>tests/Backend/Feature/Shipping</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_DEBUG" value="true"/>
+        <env name="APP_KEY" value="base64:test-key-for-unit-testing-only="/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_DRIVER" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="JWT_SECRET" value="test-jwt-secret-key-for-testing-only"/>
+        <env name="RAZORPAY_KEY_ID" value="rzp_test_key"/>
+        <env name="RAZORPAY_KEY_SECRET" value="rzp_test_secret"/>
+    </php>
+    <source>
+        <include>
+            <directory>backend/app</directory>
+        </include>
+    </source>
+</phpunit>

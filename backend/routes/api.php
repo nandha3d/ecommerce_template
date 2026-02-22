@@ -14,6 +14,10 @@ use App\Http\Controllers\Api\PriceOfferController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\CustomizationController;
 use App\Http\Controllers\Api\LicenseController;
+use App\Http\Controllers\Api\PageController;
+use App\Http\Controllers\Api\CustomerReturnController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\ShippingWebhookController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,6 +29,15 @@ use App\Http\Controllers\Api\LicenseController;
 | be assigned to the "api" middleware group.
 |
 */
+
+
+// Basic connectivity check
+Route::get('/ping', function() { 
+    \Log::info('Ping hit');
+    return response()->json(['ping' => 'pong', 'time' => now()]); 
+});
+
+
 
 Route::get('/test-attributes', function () {
     try {
@@ -41,6 +54,8 @@ Route::get('/test-attributes', function () {
 
 // API Version 1
 Route::prefix('v1')->group(function () {
+    \Illuminate\Support\Facades\Log::info('API Request', ['path' => request()->path(), 'method' => request()->method()]);
+
 
     // ============================================
     // Globalization Context
@@ -91,11 +106,19 @@ Route::prefix('v1')->group(function () {
         Route::get('/{id}/related', [ProductController::class, 'related']);
     });
 
+    // Page Routes (Public)
+    Route::get('/pages', [PageController::class, 'index']);
+    Route::get('/pages/{slug}', [PageController::class, 'show']);
+
     // ============================================
     // System Config Route (Public)
     // ============================================
     Route::get('/system/config', [SystemController::class, 'getConfig']);
     Route::get('/configuration/variant-builder', [SystemController::class, 'getVariantBuilderConfig']);
+
+
+    // Abandoned Cart Recovery (Public)
+    Route::get('/cart/recover', [\App\Http\Controllers\Api\AbandonedCartController::class, 'recover']);
 
     // ============================================
     // Cart Routes (Guest + Authenticated)
@@ -123,6 +146,16 @@ Route::prefix('v1')->group(function () {
             ->middleware('rate.limit:coupon');
     });
 
+
+    // Checkout Routes (Authenticated) - Strict Throttle
+    Route::middleware(['auth:api', 'throttle:checkout'])->prefix('checkout')->group(function () {
+        Route::get('/shipping-rates/{addressId}', [\App\Http\Controllers\Api\CheckoutController::class, 'getShippingRates']);
+        Route::post('/initiate', [\App\Http\Controllers\Api\CheckoutController::class, 'initiate']);
+    });
+
+    // Order Tracking (Public)
+    Route::get('/track/{orderNumber}', [\App\Http\Controllers\Api\TrackOrderController::class, 'track']);
+
     // Order Routes (Authenticated) - Medium Rate Limiting (10 per minute)
     Route::middleware(['auth:api', 'throttle:checkout'])->prefix('orders')->group(function () {
         // Validation Endpoint (Phase 1)
@@ -133,7 +166,17 @@ Route::prefix('v1')->group(function () {
         Route::get('/{id}', [OrderController::class, 'show']);
         Route::get('/number/{orderNumber}', [OrderController::class, 'showByNumber']);
         Route::post('/{id}/cancel', [OrderController::class, 'cancel']);
+        
+        // Return Request (Customer)
+        Route::get('/{id}/returns', [CustomerReturnController::class, 'index']);
+        Route::post('/{id}/returns', [CustomerReturnController::class, 'store']);
+        
+        // Invoices (Customer)
+        Route::get('/{id}/invoice', [InvoiceController::class, 'download']);
     });
+
+    // Return Track (Customer)
+    Route::middleware('auth:api')->get('/returns/{returnRequest}', [CustomerReturnController::class, 'show']);
 
     // ============================================
     // Address Routes (Authenticated)
@@ -256,10 +299,34 @@ Route::prefix('v1')->group(function () {
         Route::put('/{slug}/config', [ModuleController::class, 'updateConfig']);
         
         // Shipping Specific Routes
+        Route::get('/shipping/carriers', [\App\Http\Controllers\Api\ShippingController::class, 'carriers']);
         Route::post('/shipping/shiprocket/config', [\App\Http\Controllers\Api\ShippingController::class, 'updateConfig']);
         Route::get('/shipping/shiprocket/test', [\App\Http\Controllers\Api\ShippingController::class, 'testConnection']);
         Route::post('/shipping/shiprocket/orders', [\App\Http\Controllers\Api\ShippingController::class, 'createShipment']);
+
+        // General Shipping (Admin)
+        Route::get('/shipping/warehouses', [\App\Http\Controllers\Api\Admin\ShippingController::class, 'indexWarehouses']);
+        Route::post('/shipping/warehouses', [\App\Http\Controllers\Api\Admin\ShippingController::class, 'storeWarehouse']);
+        Route::post('/shipping/rates', [\App\Http\Controllers\Api\Admin\ShippingController::class, 'calculateRates']);
+        Route::post('/shipping/shipments', [\App\Http\Controllers\Api\Admin\ShippingController::class, 'createShipment']);
+        Route::get('/shipping/shipments/{shipment}/track', [\App\Http\Controllers\Api\Admin\ShippingController::class, 'trackShipment']);
+        Route::post('/shipping/shipments/{shipment}/cancel', [\App\Http\Controllers\Api\Admin\ShippingController::class, 'cancelShipment']);
+
+        // Return Management (Admin)
+        Route::get('/returns', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'index']);
+        Route::get('/returns/{returnRequest}', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'show']);
+        Route::post('/returns/{returnRequest}/status', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'updateStatus']);
+        Route::post('/returns/{returnRequest}/refund', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'processRefund']);
+
+        // Page Management (Admin)
+        Route::apiResource('pages', \App\Http\Controllers\Api\Admin\AdminPageController::class);
+
+        // Abandoned Cart Management (Admin)
+        Route::get('/abandoned-carts', [\App\Http\Controllers\Api\Admin\FraudController::class, 'abandonedCarts']);
     });
+
+    // Webhooks (Public with signature verification in controller)
+    Route::post('/webhooks/shipping/{carrier}', [ShippingWebhookController::class, 'handle']);
 
     // ============================================
     // Product Variants Routes
@@ -455,6 +522,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/search/suggestions', [App\Http\Controllers\Api\SearchController::class, 'suggestions']);
 
 });
+
 
 
 

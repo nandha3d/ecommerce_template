@@ -22,12 +22,14 @@ import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/ui/Select';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
+import { useGlobalization } from '../../../context/GlobalizationContext';
 
 const UserDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'activity' | 'security' | 'analytics'>('profile');
+    const { formatPrice } = useGlobalization();
 
     const { data: userResponse, isLoading } = useQuery({
         queryKey: ['admin-user', id],
@@ -130,7 +132,7 @@ const UserDetail: React.FC = () => {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
                             <div className="flex-between">
                                 <span style={{ color: 'var(--text-secondary)' }}>Total Spent</span>
-                                <span style={{ fontWeight: 700 }}>${user.total_spent || '0.00'}</span>
+                                <span style={{ fontWeight: 700 }}>{formatPrice(parseFloat(user.total_spent) || 0)}</span>
                             </div>
                             <div className="flex-between">
                                 <span style={{ color: 'var(--text-secondary)' }}>Total Orders</span>
@@ -240,7 +242,7 @@ const UserDetail: React.FC = () => {
                                                     </div>
                                                     <div style={{ textAlign: 'right' }}>
                                                         <span className="badge badge-info">{order.status.toUpperCase()}</span>
-                                                        <div style={{ marginTop: '4px', fontWeight: 800, fontSize: '1.1rem' }}>${(order.total / 100).toFixed(2)}</div>
+                                                        <div style={{ marginTop: '4px', fontWeight: 800, fontSize: '1.1rem' }}>{formatPrice(order.total / 100)}</div>
                                                     </div>
                                                 </div>
                                                 <div style={{ padding: 'var(--space-md)' }}>
@@ -265,7 +267,7 @@ const UserDetail: React.FC = () => {
                                                                         </div>
                                                                     </td>
                                                                     <td style={{ padding: '12px 0', textAlign: 'center' }}>x{item.quantity}</td>
-                                                                    <td style={{ padding: '12px 0', textAlign: 'right', fontWeight: 600 }}>${(item.unit_price / 100).toFixed(2)}</td>
+                                                                    <td style={{ padding: '12px 0', textAlign: 'right', fontWeight: 600 }}>{formatPrice(item.unit_price / 100)}</td>
                                                                 </tr>
                                                             ))}
                                                         </tbody>

@@ -44,6 +44,8 @@ return [
         'Origin',
         'X-Cart-Session',
         'X-CSRF-Token',
+        'X-Currency',
+        'X-Timezone',
     ],
 
     /*

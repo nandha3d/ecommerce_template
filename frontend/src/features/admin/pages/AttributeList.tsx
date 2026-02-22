@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminService } from '../../../services/adminService';
 import {
     Plus,
@@ -8,13 +8,17 @@ import {
     Loader2,
     Settings2,
     CheckCircle2,
-    XCircle
+    XCircle,
+    Info
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
+import { AttributeFormModal } from '../components/modals/AttributeFormModal';
+import { toast } from 'react-hot-toast';
 
 const AttributeList: React.FC = () => {
     const queryClient = useQueryClient();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedAttribute, setSelectedAttribute] = useState<any>(null);
 
     const { data, isLoading } = useQuery({
         queryKey: ['admin-attributes'],
@@ -23,86 +27,127 @@ const AttributeList: React.FC = () => {
 
     const attributes: any[] = data?.data?.data || [];
 
-    // Avoid unused warning
-    console.log(queryClient);
+    const deleteMutation = useMutation({
+        mutationFn: adminService.deleteAttribute,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['admin-attributes'] });
+            toast.success('Attribute deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete attribute');
+        }
+    });
+
+    const handleEdit = (attr: any) => {
+        setSelectedAttribute(attr);
+        setIsModalOpen(true);
+    };
+
+    const handleDelete = (id: number) => {
+        if (window.confirm('Are you sure you want to delete this attribute? This will remove it from all products and variants.')) {
+            deleteMutation.mutate(id);
+        }
+    };
+
+    const handleAddNew = () => {
+        setSelectedAttribute(null);
+        setIsModalOpen(true);
+    };
 
     return (
         <div>
-            <div className="flex-between" style={{ marginBottom: 'var(--space-lg)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+            <div className="flex-between mb-6">
+                <div className="flex items-center gap-3">
                     <Settings2 size={24} color="var(--primary)" />
-                    <h1>Product Attributes</h1>
+                    <div>
+                        <h1 className="text-2xl font-bold text-text-main">Product Attributes</h1>
+                        <p className="text-text-muted">Manage global variants like Size, Color, and Material</p>
+                    </div>
                 </div>
-                <Button onClick={() => setIsModalOpen(true)} leftIcon={<Plus size={18} />}>
+                <Button onClick={handleAddNew} leftIcon={<Plus size={18} />}>
                     Add Attribute
                 </Button>
             </div>
 
-            <div className="card" style={{ padding: 0 }}>
+            <div className="card mb-6 bg-primary/5 border-primary/20 flex items-start gap-3 p-4">
+                <Info size={20} className="text-primary mt-0.5" />
+                <p className="text-sm text-text-secondary">
+                    Attributes are used to create product variants. Each attribute can have multiple options (swatches) with individual price modifiers.
+                </p>
+            </div>
+
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 {isLoading ? (
-                    <div className="flex-center" style={{ padding: 'var(--space-xl)' }}>
+                    <div className="flex-center p-12">
                         <Loader2 className="animate-spin" size={32} color="var(--primary)" />
                     </div>
                 ) : (
-                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
                             <tr style={{ backgroundColor: 'var(--bg-main)', borderBottom: '1px solid var(--border)' }}>
-                                <th style={{ padding: 'var(--space-md)' }}>Attribute Name</th>
-                                <th>Slug</th>
-                                <th>Type</th>
-                                <th>Options</th>
-                                <th>Status</th>
+                                <th style={{ padding: 'var(--space-md)', textAlign: 'left' }}>Attribute Name</th>
+                                <th style={{ padding: 'var(--space-md)', textAlign: 'left' }}>Slug</th>
+                                <th style={{ padding: 'var(--space-md)', textAlign: 'left' }}>Type</th>
+                                <th style={{ padding: 'var(--space-md)', textAlign: 'left' }}>Options</th>
+                                <th style={{ padding: 'var(--space-md)', textAlign: 'left' }}>Status</th>
                                 <th style={{ padding: 'var(--space-md)', textAlign: 'right' }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {attributes.map((attr: any) => (
+                            {attributes.length > 0 ? attributes.map((attr: any) => (
                                 <tr key={attr.id} style={{ borderBottom: '1px solid var(--border)' }}>
                                     <td style={{ padding: 'var(--space-md)', fontWeight: 500 }}>{attr.name}</td>
-                                    <td style={{ fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{attr.slug}</td>
-                                    <td>
-                                        <span style={{
-                                            padding: '2px 8px',
-                                            borderRadius: 'var(--radius-sm)',
-                                            fontSize: '0.8rem',
-                                            backgroundColor: 'var(--bg-main)',
-                                            border: '1px solid var(--border)'
-                                        }}>
+                                    <td style={{ padding: 'var(--space-md)', fontFamily: 'monospace', color: 'var(--text-muted)', fontSize: '0.85rem' }}>{attr.slug}</td>
+                                    <td style={{ padding: 'var(--space-md)' }}>
+                                        <span className="badge badge-outline capitalize">
                                             {attr.type}
                                         </span>
                                     </td>
-                                    <td>{attr.options_count} options</td>
-                                    <td>
-                                        {attr.is_active ?
-                                            <CheckCircle2 size={18} color="var(--success)" /> :
-                                            <XCircle size={18} color="var(--text-muted)" />
-                                        }
+                                    <td style={{ padding: 'var(--space-md)' }}>
+                                        <div className="flex items-center gap-1">
+                                            <span className="font-semibold">{attr.options_count}</span>
+                                            <span className="text-text-muted text-xs">options</span>
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: 'var(--space-md)' }}>
+                                        {attr.is_active ? (
+                                            <div className="flex items-center gap-1 text-success text-sm">
+                                                <CheckCircle2 size={16} /> Active
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center gap-1 text-text-muted text-sm">
+                                                <XCircle size={16} /> Inactive
+                                            </div>
+                                        )}
                                     </td>
                                     <td style={{ padding: 'var(--space-md)', textAlign: 'right' }}>
-                                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-xs)' }}>
-                                            <Button variant="ghost" size="sm" title="Edit"><Edit size={16} /></Button>
-                                            <Button variant="ghost" size="sm" title="Delete" style={{ color: 'var(--error)' }}><Trash2 size={16} /></Button>
+                                        <div className="flex justify-end gap-2">
+                                            <Button variant="ghost" size="sm" onClick={() => handleEdit(attr)}>
+                                                <Edit size={16} />
+                                            </Button>
+                                            <Button variant="ghost" size="sm" style={{ color: 'var(--error)' }} onClick={() => handleDelete(attr.id)}>
+                                                <Trash2 size={16} />
+                                            </Button>
                                         </div>
                                     </td>
                                 </tr>
-                            ))}
+                            )) : (
+                                <tr>
+                                    <td colSpan={6} style={{ padding: 'var(--space-xl)', textAlign: 'center', color: 'var(--text-muted)' }}>
+                                        No attributes found.
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 )}
             </div>
 
-            {isModalOpen && (
-                <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <div className="card" style={{ width: '500px', backgroundColor: 'var(--bg-surface)' }}>
-                        <h3>Add New Attribute</h3>
-                        <p style={{ marginTop: 'var(--space-md)', color: 'var(--text-secondary)' }}>This would be a complex form to add attributes and their swatch options.</p>
-                        <div className="flex-between" style={{ marginTop: 'var(--space-xl)' }}>
-                            <Button variant="ghost" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                            <Button onClick={() => setIsModalOpen(false)}>Create</Button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <AttributeFormModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                initialData={selectedAttribute}
+            />
         </div>
     );
 };

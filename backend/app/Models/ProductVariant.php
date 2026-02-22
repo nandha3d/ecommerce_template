@@ -94,6 +94,36 @@ class ProductVariant extends Model
         return $this->belongsTo(\Core\Product\Models\Product::class);
     }
 
+    public function getPriceAttribute($value)
+    {
+        return $value / 100;
+    }
+
+    public function setPriceAttribute($value)
+    {
+        $this->attributes['price'] = (int) round($value * 100);
+    }
+
+    public function getSalePriceAttribute($value)
+    {
+        return $value ? ($value / 100) : null;
+    }
+
+    public function setSalePriceAttribute($value)
+    {
+        $this->attributes['sale_price'] = $value ? (int) round($value * 100) : null;
+    }
+
+    public function getCostPriceAttribute($value)
+    {
+        return $value ? ($value / 100) : null;
+    }
+
+    public function setCostPriceAttribute($value)
+    {
+        $this->attributes['cost_price'] = $value ? (int) round($value * 100) : null;
+    }
+
     /**
      * Get the effective price (sale price if set, otherwise regular)
      */

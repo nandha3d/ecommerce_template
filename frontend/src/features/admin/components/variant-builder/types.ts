@@ -5,6 +5,8 @@ export interface VariantDimensions {
 }
 
 export interface VariantAttribute {
+    attribute_id?: number;
+    option_id?: number;
     name: string;
     value: string;
 }
