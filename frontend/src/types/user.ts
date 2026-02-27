@@ -1,4 +1,4 @@
-export type UserRole = 'customer' | 'admin' | 'super_admin';
+export type UserRole = 'customer' | 'admin' | 'super_admin' | 'store_manager';
 
 export interface User {
     id: number;
@@ -23,6 +23,7 @@ export interface User {
     password_changed_at?: string;
     created_at: string;
     updated_at: string;
+    modules?: string[];
 
     // Virtual relations
     orders_count?: number;

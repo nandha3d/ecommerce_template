@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../../store';
 import { adminService } from '../../../services/adminService';
 import {
     ChevronLeft,
@@ -16,7 +18,8 @@ import {
     CheckCircle2,
     XCircle,
     User,
-    TrendingUp
+    TrendingUp,
+    Box
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/ui/Select';
@@ -28,8 +31,9 @@ const UserDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'activity' | 'security' | 'analytics'>('profile');
+    const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'activity' | 'security' | 'analytics' | 'modules'>('profile');
     const { formatPrice } = useGlobalization();
+    const currentUser = useSelector((state: RootState) => state.auth.user);
 
     const { data: userResponse, isLoading } = useQuery({
         queryKey: ['admin-user', id],
@@ -59,14 +63,58 @@ const UserDetail: React.FC = () => {
         }
     });
 
+    const updateModulesMutation = useMutation({
+        mutationFn: (modules: string[]) => adminService.updateUser(id!, { modules }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['admin-user', id] });
+            toast.success('Module permissions updated');
+        }
+    });
+
     const user = userResponse?.data?.data;
     const activities = activityResponse?.data?.data?.data || [];
 
     const roleOptions = [
         { value: 'customer', label: 'Customer' },
-        { value: 'admin', label: 'Admin' },
-        { value: 'super_admin', label: 'Super Admin' }
+        { value: 'admin', label: 'Admin', hidden: currentUser?.role !== 'super_admin' },
+        { value: 'super_admin', label: 'Super Admin', hidden: currentUser?.role !== 'super_admin' },
+        { value: 'store_manager', label: 'Store Manager' }
+    ].filter(r => !r.hidden);
+
+    const availableModules = [
+        { id: 'dashboard', name: 'Dashboard' },
+        { id: 'analytics', name: 'Analytics' },
+        { id: 'products', name: 'Products' },
+        { id: 'categories', name: 'Categories' },
+        { id: 'brands', name: 'Brands' },
+        { id: 'bundles', name: 'Bundles' },
+        { id: 'inventory', name: 'Inventory' },
+        { id: 'attributes', name: 'Attributes' },
+        { id: 'pricing', name: 'Pricing' },
+        { id: 'orders', name: 'Orders' },
+        { id: 'returns', name: 'Returns' },
+        { id: 'abandoned-carts', name: 'Abandoned Carts' },
+        { id: 'reviews', name: 'Reviews' },
+        { id: 'customers', name: 'Customers' },
+        { id: 'marketing', name: 'Marketing' },
+        { id: 'users', name: 'User Management' },
+        { id: 'globalization', name: 'Globalization' },
+        { id: 'pages', name: 'CMS Pages' },
+        { id: 'modules', name: 'Modules' },
+        { id: 'security', name: 'Security' },
+        { id: 'settings', name: 'Settings' },
     ];
+
+    const canManageModules = currentUser?.role === 'super_admin' ||
+        (currentUser?.role === 'admin' && (user?.role === 'store_manager' || user?.role === 'customer'));
+
+    const handleToggleModule = (moduleId: string) => {
+        const currentModules = user?.modules || [];
+        const newModules = currentModules.includes(moduleId)
+            ? currentModules.filter((m: string) => m !== moduleId)
+            : [...currentModules, moduleId];
+        updateModulesMutation.mutate(newModules);
+    };
 
     if (isLoading) return <div className="flex-center" style={{ height: '400px' }}>Loading...</div>;
     if (!user) return <div className="flex-center" style={{ height: '400px' }}>User not found</div>;
@@ -91,12 +139,16 @@ const UserDetail: React.FC = () => {
                                 type="checkbox"
                                 checked={user.is_active}
                                 onChange={() => toggleStatusMutation.mutate()}
-                                disabled={toggleStatusMutation.isPending}
+                                disabled={toggleStatusMutation.isPending || (currentUser?.role !== 'super_admin' && (user?.role === 'admin' || user?.role === 'super_admin'))}
                             />
                             <span className="slider"></span>
                         </label>
                     </div>
-                    <Button variant="ghost" style={{ color: 'var(--error)' }}>
+                    <Button
+                        variant="ghost"
+                        style={{ color: 'var(--error)' }}
+                        disabled={currentUser?.role !== 'super_admin' && (user?.role === 'admin' || user?.role === 'super_admin')}
+                    >
                         Delete User
                     </Button>
                 </div>
@@ -150,8 +202,9 @@ const UserDetail: React.FC = () => {
                             { id: 'profile', icon: User },
                             { id: 'analytics', icon: TrendingUp },
                             { id: 'activity', icon: Activity },
+                            { id: 'modules', icon: Box, hidden: !canManageModules || user?.role === 'customer' },
                             { id: 'security', icon: Shield }
-                        ].map(tab => {
+                        ].filter(t => !t.hidden).map(tab => {
                             const isActive = activeTab === tab.id || (activeTab === 'orders' && tab.id === 'analytics');
                             return (
                                 <button
@@ -198,6 +251,7 @@ const UserDetail: React.FC = () => {
                                         value={user.role}
                                         onChange={(val) => updateRoleMutation.mutate(val)}
                                         style={{ width: '100%' }}
+                                        disabled={!canManageModules && currentUser?.role !== 'super_admin'}
                                     />
                                 </div>
 
@@ -339,6 +393,77 @@ const UserDetail: React.FC = () => {
                                 </div>
                             </div>
                         )}
+
+                        {activeTab === 'modules' && (
+                            <div className="flex-column" style={{ gap: 'var(--space-xl)' }}>
+                                <div className="flex-between">
+                                    <div>
+                                        <h3>Module Permissions</h3>
+                                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Enable or disable specific sidebar modules for this user.</p>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() => updateModulesMutation.mutate(availableModules.map(m => m.id))}
+                                        >
+                                            Enable All
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() => updateModulesMutation.mutate([])}
+                                        >
+                                            Disable All (Role Default)
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                <div style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                                    gap: 'var(--space-md)',
+                                    padding: 'var(--space-md)',
+                                    backgroundColor: 'var(--bg-main)',
+                                    borderRadius: 'var(--radius-md)'
+                                }}>
+                                    {availableModules.map((mod) => (
+                                        <label key={mod.id} style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 'var(--space-sm)',
+                                            padding: 'var(--space-sm)',
+                                            cursor: 'pointer',
+                                            borderRadius: 'var(--radius-sm)',
+                                            transition: 'var(--transition)',
+                                            backgroundColor: (user?.modules || []).includes(mod.id) ? 'hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.1)' : 'transparent'
+                                        }}>
+                                            <input
+                                                type="checkbox"
+                                                checked={(user?.modules || []).includes(mod.id)}
+                                                onChange={() => handleToggleModule(mod.id)}
+                                                disabled={updateModulesMutation.isPending}
+                                            />
+                                            <span style={{ fontSize: '0.9rem', fontWeight: (user?.modules || []).includes(mod.id) ? 600 : 400 }}>{mod.name}</span>
+                                        </label>
+                                    ))}
+                                </div>
+
+                                <div style={{
+                                    padding: 'var(--space-md)',
+                                    backgroundColor: 'hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.05)',
+                                    borderRadius: 'var(--radius-md)',
+                                    border: '1px solid var(--primary)',
+                                    display: 'flex',
+                                    gap: 'var(--space-sm)'
+                                }}>
+                                    <Shield size={20} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+                                    <p style={{ fontSize: '0.85rem' }}>
+                                        <strong>Note:</strong> Module specific permissions override role defaults. If no modules are selected, the user will have access to all modules permitted by their role. Only Super Admins can manage these permissions for all users, and Admins can manage them for Store Admins.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -347,3 +472,4 @@ const UserDetail: React.FC = () => {
 };
 
 export default UserDetail;
+

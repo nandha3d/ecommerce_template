@@ -217,17 +217,22 @@
 .attributes-group {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     /* Increased gap for better spacing */
     flex: 1;
-    flex-wrap: wrap;
-    /* Allow wrapping if too many attributes */
+    display: flex;
+    flex-wrap: nowrap;
+    /* Prevent wrapping to keep row alignment clean */
+    overflow-x: auto;
+    /* Allow scrolling if too many */
+    padding-bottom: 4px;
 }
 
 /* Shared Compact Controls */
 .vb-select-custom {
-    width: auto !important;
-    min-width: 100px;
+    width: 140px !important;
+    /* Fixed width to prevent squishing */
+    min-width: 120px;
     position: relative;
 }
 

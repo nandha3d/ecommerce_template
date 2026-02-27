@@ -50,7 +50,7 @@ class OrderPolicy
      */
     public function delete(User $user, Order $order): bool
     {
-        return $user->isAdmin();
+        return in_array($user->role, ['admin', 'super_admin']);
     }
 
     /**
@@ -73,7 +73,7 @@ class OrderPolicy
      */
     public function restore(User $user, Order $order): bool
     {
-        return $user->isAdmin();
+        return in_array($user->role, ['admin', 'super_admin']);
     }
 
     /**

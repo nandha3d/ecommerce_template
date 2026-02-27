@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { useGlobalization } from '../../context/GlobalizationContext';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState, AppDispatch } from '../../store';
+import { fetchProfile } from '../../store/authSlice';
 import {
     LayoutDashboard,
     Package,
@@ -34,30 +37,53 @@ const AdminLayout: React.FC = () => {
     const { site } = useGlobalization();
     const { theme, toggleTheme } = useTheme();
     const location = useLocation();
+    const user = useSelector((state: RootState) => state.auth.user);
+    const dispatch = useDispatch<AppDispatch>();
 
-    const menuItems = [
-        { name: 'Dashboard', icon: LayoutDashboard, path: '/admin/dashboard' },
-        { name: 'Analytics', icon: BarChart3, path: '/admin/analytics' },
-        { name: 'Products', icon: Package, path: '/admin/products' },
-        { name: 'Categories', icon: Folder, path: '/admin/categories' },
-        { name: 'Brands', icon: Award, path: '/admin/brands' },
-        { name: 'Bundles', icon: Package, path: '/admin/bundles' },
-        { name: 'Inventory', icon: Layers, path: '/admin/inventory' },
-        { name: 'Attributes', icon: Settings, path: '/admin/attributes' },
-        { name: 'Pricing', icon: DollarSign, path: '/admin/pricing' },
-        { name: 'Orders', icon: ShoppingCart, path: '/admin/orders' },
-        { name: 'Returns', icon: RotateCcw, path: '/admin/returns' },
-        { name: 'Abandoned Carts', icon: Bell, path: '/admin/abandoned-carts' },
-        { name: 'Reviews', icon: MessageSquare, path: '/admin/reviews' },
-        { name: 'Customers', icon: Users, path: '/admin/customers' },
-        { name: 'Marketing', icon: Percent, path: '/admin/marketing' },
-        { name: 'User Management', icon: Users, path: '/admin/users' },
-        { name: 'Globalization', icon: Globe, path: '/admin/globalization' },
-        { name: 'CMS Pages', icon: FileText, path: '/admin/pages' },
-        { name: 'Modules', icon: Box, path: '/admin/modules' },
-        { name: 'Security', icon: ShieldCheck, path: '/admin/security' },
-        { name: 'Settings', icon: Settings, path: '/admin/settings' },
+    useEffect(() => {
+        const token = localStorage.getItem('auth_token');
+        if (token && !user) {
+            dispatch(fetchProfile());
+        }
+    }, [dispatch, user]);
+
+    const allMenuItems = [
+        { id: 'dashboard', name: 'Dashboard', icon: LayoutDashboard, path: '/admin/dashboard', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'analytics', name: 'Analytics', icon: BarChart3, path: '/admin/analytics', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'products', name: 'Products', icon: Package, path: '/admin/products', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'categories', name: 'Categories', icon: Folder, path: '/admin/categories', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'brands', name: 'Brands', icon: Award, path: '/admin/brands', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'bundles', name: 'Bundles', icon: Package, path: '/admin/bundles', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'inventory', name: 'Inventory', icon: Layers, path: '/admin/inventory', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'attributes', name: 'Attributes', icon: Settings, path: '/admin/attributes', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'pricing', name: 'Pricing', icon: DollarSign, path: '/admin/pricing', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'orders', name: 'Orders', icon: ShoppingCart, path: '/admin/orders', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'returns', name: 'Returns', icon: RotateCcw, path: '/admin/returns', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'abandoned-carts', name: 'Abandoned Carts', icon: Bell, path: '/admin/abandoned-carts', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'reviews', name: 'Reviews', icon: MessageSquare, path: '/admin/reviews', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'customers', name: 'Customers', icon: Users, path: '/admin/customers', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'marketing', name: 'Marketing', icon: Percent, path: '/admin/marketing', roles: ['super_admin', 'admin', 'store_manager'] },
+        { id: 'users', name: 'User Management', icon: Users, path: '/admin/users', roles: ['super_admin', 'admin'] },
+        { id: 'globalization', name: 'Globalization', icon: Globe, path: '/admin/globalization', roles: ['super_admin'] },
+        { id: 'pages', name: 'CMS Pages', icon: FileText, path: '/admin/pages', roles: ['super_admin', 'admin'] },
+        { id: 'modules', name: 'Modules', icon: Box, path: '/admin/modules', roles: ['super_admin', 'admin'] },
+        { id: 'security', name: 'Security', icon: ShieldCheck, path: '/admin/security', roles: ['super_admin'] },
+        { id: 'settings', name: 'Settings', icon: Settings, path: '/admin/settings', roles: ['super_admin'] },
     ];
+
+    const menuItems = allMenuItems.filter(item => {
+        // Super Admins see everything
+        if (user?.role === 'super_admin') return true;
+
+        // If specific modules are assigned TO THIS USER explicitly, override standard role checks for visibility
+        if (user?.modules && user.modules.includes(item.id)) {
+            return true;
+        }
+
+        // Otherwise, fall back to standard role-based visibility
+        const roleAllowed = item.roles.includes(user?.role || '');
+        return roleAllowed;
+    });
 
     const handleLogout = () => {
         localStorage.removeItem('auth_token');
@@ -192,7 +218,7 @@ const AdminLayout: React.FC = () => {
 
                         <div className="user-profile flex-center" style={{ gap: 'var(--space-sm)' }}>
                             <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--primary)', color: 'var(--text-on-primary)' }} className="flex-center">A</div>
-                            <span style={{ fontWeight: 500 }}>Admin User</span>
+                            <span style={{ fontWeight: 500 }}>{user?.name || 'Admin User'}</span>
                         </div>
                     </div>
                 </header>

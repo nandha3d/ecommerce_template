@@ -161,11 +161,33 @@ class ProductService
         $existingIds = [];
         
         foreach ($images as $index => $imageData) {
-            if (isset($imageData['id'])) {
-                // Update existing image
-                $image = ProductImage::find($imageData['id']);
-                if ($image && $image->product_id === $product->id) {
-                    $image->update([
+            if (is_string($imageData)) {
+                // Handle image URL as string
+                $image = ProductImage::create([
+                    'product_id' => $product->id,
+                    'url' => $imageData,
+                    'alt_text' => null,
+                    'is_primary' => $index === 0,
+                    'sort_order' => $index,
+                ]);
+                $existingIds[] = $image->id;
+            } elseif (is_array($imageData)) {
+                if (isset($imageData['id'])) {
+                    // Update existing image
+                    $image = ProductImage::find($imageData['id']);
+                    if ($image && $image->product_id === $product->id) {
+                        $image->update([
+                            'url' => $imageData['url'],
+                            'alt_text' => $imageData['alt_text'] ?? null,
+                            'is_primary' => $imageData['is_primary'] ?? false,
+                            'sort_order' => $index,
+                        ]);
+                        $existingIds[] = $image->id;
+                    }
+                } elseif (isset($imageData['url'])) {
+                    // Create new image from array
+                    $image = ProductImage::create([
+                        'product_id' => $product->id,
                         'url' => $imageData['url'],
                         'alt_text' => $imageData['alt_text'] ?? null,
                         'is_primary' => $imageData['is_primary'] ?? false,
@@ -173,16 +195,6 @@ class ProductService
                     ]);
                     $existingIds[] = $image->id;
                 }
-            } else {
-                // Create new image
-                $image = ProductImage::create([
-                    'product_id' => $product->id,
-                    'url' => $imageData['url'],
-                    'alt_text' => $imageData['alt_text'] ?? null,
-                    'is_primary' => $imageData['is_primary'] ?? false,
-                    'sort_order' => $index,
-                ]);
-                $existingIds[] = $image->id;
             }
         }
         

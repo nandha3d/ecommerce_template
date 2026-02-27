@@ -241,51 +241,64 @@ Route::prefix('v1')->group(function () {
     // ============================================
     Route::middleware(['auth:api', 'admin'])->prefix('admin')->group(function () {
         // Products Management
-        Route::apiResource('products', \App\Http\Controllers\Api\Admin\ProductController::class);
-
-        // Coupons Management
-        Route::apiResource('coupons', \App\Http\Controllers\Api\Admin\CouponController::class);
-
-        // Refund Management
-        Route::get('/refunds', [\App\Http\Controllers\Api\Admin\RefundController::class, 'index']);
-        Route::post('/refunds/{id}/approve', [\App\Http\Controllers\Api\Admin\RefundController::class, 'approve']);
-        Route::post('/refunds/{id}/reject', [\App\Http\Controllers\Api\Admin\RefundController::class, 'reject']);
-
-        // Review Management
-        Route::get('/reviews', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'index']);
-        Route::post('/reviews/{id}/approve', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'approve']);
-        Route::post('/reviews/{id}/reject', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'reject']);
-        Route::delete('/reviews/{id}', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'destroy']);
-
-        // System Settings
-        Route::get('/settings/system', [\App\Http\Controllers\Api\Admin\SystemSettingController::class, 'index']);
-        Route::post('/settings/system', [\App\Http\Controllers\Api\Admin\SystemSettingController::class, 'update']);
-        Route::apiResource('settings/taxes', \App\Http\Controllers\Api\Admin\TaxAdminController::class);
-
-        // Globalization Admin — Currencies
-        Route::prefix('currencies')->group(function () {
-            Route::get('/', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'index']);
-            Route::post('/', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'store']);
-            Route::post('/{id}/toggle', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'toggleActive']);
-            Route::post('/{id}/default', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'setDefault']);
-            Route::put('/{id}', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'update']);
-            Route::delete('/{id}', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'destroy']);
+        Route::middleware('module:products')->group(function () {
+            Route::apiResource('products', \App\Http\Controllers\Admin\ProductController::class);
         });
 
-        // Globalization Admin — Timezones
-        Route::prefix('timezones')->group(function () {
-            Route::get('/', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'index']);
-            Route::get('/identifiers', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'validIdentifiers']);
-            Route::post('/', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'store']);
-            Route::post('/{id}/toggle', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'toggleActive']);
-            Route::post('/{id}/default', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'setDefault']);
-            Route::put('/{id}', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'update']);
-            Route::delete('/{id}', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'destroy']);
+        // Coupons Management
+        Route::middleware('module:marketing')->group(function () {
+            Route::apiResource('coupons', \App\Http\Controllers\Api\Admin\CouponController::class);
+        });
+
+        // Refund Management
+        Route::middleware('module:returns')->group(function () {
+            Route::get('/refunds', [\App\Http\Controllers\Api\Admin\RefundController::class, 'index']);
+            Route::post('/refunds/{id}/approve', [\App\Http\Controllers\Api\Admin\RefundController::class, 'approve']);
+            Route::post('/refunds/{id}/reject', [\App\Http\Controllers\Api\Admin\RefundController::class, 'reject']);
+        });
+
+        // Review Management
+        Route::middleware('module:reviews')->group(function () {
+            Route::get('/reviews', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'index']);
+            Route::post('/reviews/{id}/approve', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'approve']);
+            Route::post('/reviews/{id}/reject', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'reject']);
+            Route::delete('/reviews/{id}', [\App\Http\Controllers\Api\Admin\ReviewAdminController::class, 'destroy']);
+        });
+
+        // System Settings - Super Admin only
+        Route::middleware('role:super_admin')->group(function () {
+            Route::get('/settings/system', [\App\Http\Controllers\Api\Admin\SystemSettingController::class, 'index']);
+            Route::post('/settings/system', [\App\Http\Controllers\Api\Admin\SystemSettingController::class, 'update']);
+            Route::apiResource('settings/taxes', \App\Http\Controllers\Api\Admin\TaxAdminController::class);
+        });
+
+        // Globalization Admin — Currencies & Timezones
+        Route::middleware('module:globalization')->group(function () {
+            Route::prefix('currencies')->group(function () {
+                Route::get('/', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'index']);
+                Route::post('/', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'store']);
+                Route::post('/{id}/toggle', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'toggleActive']);
+                Route::post('/{id}/default', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'setDefault']);
+                Route::put('/{id}', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'update']);
+                Route::delete('/{id}', [App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'destroy']);
+            });
+
+            Route::prefix('timezones')->group(function () {
+                Route::get('/', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'index']);
+                Route::get('/identifiers', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'validIdentifiers']);
+                Route::post('/', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'store']);
+                Route::post('/{id}/toggle', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'toggleActive']);
+                Route::post('/{id}/default', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'setDefault']);
+                Route::put('/{id}', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'update']);
+                Route::delete('/{id}', [App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'destroy']);
+            });
         });
 
         // Settings — Read-only for admin settings page
-        Route::get('settings/currencies', [\App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'index']);
-        Route::get('settings/timezones', [\App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'index']);
+        Route::middleware('module:settings')->group(function () {
+            Route::get('settings/currencies', [\App\Http\Controllers\Api\Admin\CurrencyAdminController::class, 'index']);
+            Route::get('settings/timezones', [\App\Http\Controllers\Api\Admin\TimezoneAdminController::class, 'index']);
+        });
     });
 
     // ============================================
@@ -313,16 +326,22 @@ Route::prefix('v1')->group(function () {
         Route::post('/shipping/shipments/{shipment}/cancel', [\App\Http\Controllers\Api\Admin\ShippingController::class, 'cancelShipment']);
 
         // Return Management (Admin)
-        Route::get('/returns', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'index']);
-        Route::get('/returns/{returnRequest}', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'show']);
-        Route::post('/returns/{returnRequest}/status', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'updateStatus']);
-        Route::post('/returns/{returnRequest}/refund', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'processRefund']);
+        Route::middleware('module:returns')->group(function () {
+            Route::get('/returns', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'index']);
+            Route::get('/returns/{returnRequest}', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'show']);
+            Route::post('/returns/{returnRequest}/status', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'updateStatus']);
+            Route::post('/returns/{returnRequest}/refund', [\App\Http\Controllers\Api\Admin\AdminReturnManagementController::class, 'processRefund']);
+        });
 
         // Page Management (Admin)
-        Route::apiResource('pages', \App\Http\Controllers\Api\Admin\AdminPageController::class);
+        Route::middleware('module:pages')->group(function () {
+            Route::apiResource('pages', \App\Http\Controllers\Api\Admin\AdminPageController::class);
+        });
 
         // Abandoned Cart Management (Admin)
-        Route::get('/abandoned-carts', [\App\Http\Controllers\Api\Admin\FraudController::class, 'abandonedCarts']);
+        Route::middleware('module:abandoned-carts')->group(function () {
+            Route::get('/abandoned-carts', [\App\Http\Controllers\Api\Admin\FraudController::class, 'abandonedCarts']);
+        });
     });
 
     // Webhooks (Public with signature verification in controller)
@@ -379,7 +398,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/bundles', [BundleController::class, 'active']);
     Route::get('/bundles/{id}', [BundleController::class, 'show']);
     
-    Route::middleware(['auth:api', 'admin'])->prefix('admin/bundles')->group(function () {
+    Route::middleware(['auth:api', 'admin', 'module:pricing'])->prefix('admin/bundles')->group(function () {
         Route::get('/', [BundleController::class, 'index']);
         Route::post('/', [BundleController::class, 'store']);
         Route::put('/{id}', [BundleController::class, 'update']);
@@ -392,7 +411,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/offers', [PriceOfferController::class, 'active']);
     Route::post('/offers/calculate', [PriceOfferController::class, 'calculate']);
     
-    Route::middleware(['auth:api', 'admin'])->prefix('admin/offers')->group(function () {
+    Route::middleware(['auth:api', 'admin', 'module:pricing'])->prefix('admin/offers')->group(function () {
         Route::get('/', [PriceOfferController::class, 'index']);
         Route::get('/{id}', [PriceOfferController::class, 'show']);
         Route::post('/', [PriceOfferController::class, 'store']);
@@ -415,9 +434,9 @@ Route::prefix('v1')->group(function () {
     });
     
     Route::middleware(['auth:api', 'admin'])->prefix('admin/payment')->group(function () {
-        Route::get('/gateways', [PaymentController::class, 'index']);
-        Route::put('/gateways/{id}', [PaymentController::class, 'updateGateway']);
-        Route::get('/orders/{orderId}/transactions', [PaymentController::class, 'transactions']);
+        Route::get('/gateways', [PaymentController::class, 'index'])->middleware('module:settings');
+        Route::put('/gateways/{id}', [PaymentController::class, 'updateGateway'])->middleware('module:settings');
+        Route::get('/orders/{orderId}/transactions', [PaymentController::class, 'transactions'])->middleware('module:orders');
     });
 
     // ============================================
@@ -431,7 +450,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('/{id}', [CustomizationController::class, 'destroy']);
     });
     
-    Route::middleware(['auth:api', 'admin'])->prefix('admin/customizations')->group(function () {
+    Route::middleware(['auth:api', 'admin', 'module:products'])->prefix('admin/customizations')->group(function () {
         Route::get('/', [CustomizationController::class, 'adminIndex']);
         Route::post('/{id}/approve', [CustomizationController::class, 'approve']);
         Route::post('/{id}/reject', [CustomizationController::class, 'reject']);
@@ -441,12 +460,14 @@ Route::prefix('v1')->group(function () {
     // Admin Product Management Routes
     // ============================================
     Route::middleware(['auth:api', 'admin'])->prefix('admin')->group(function () {
-        Route::get('/products', [\App\Http\Controllers\Admin\ProductController::class, 'index']);
-        Route::post('/products', [\App\Http\Controllers\Admin\ProductController::class, 'store']);
-        Route::get('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'show']);
-        Route::put('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'update']);
-        Route::delete('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy']);
-        Route::post('/products/bulk', [\App\Http\Controllers\Admin\ProductController::class, 'bulk']);
+        Route::middleware('module:products')->group(function () {
+            Route::get('/products', [\App\Http\Controllers\Admin\ProductController::class, 'index']);
+            Route::post('/products', [\App\Http\Controllers\Admin\ProductController::class, 'store']);
+            Route::get('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'show']);
+            Route::put('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'update']);
+            Route::delete('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy']);
+            Route::post('/products/bulk', [\App\Http\Controllers\Admin\ProductController::class, 'bulk']);
+        });
 
         // Image Upload
         Route::post('/upload/images', [\App\Http\Controllers\Admin\ImageUploadController::class, 'upload']);
@@ -454,10 +475,12 @@ Route::prefix('v1')->group(function () {
         Route::delete('/upload/image', [\App\Http\Controllers\Admin\ImageUploadController::class, 'delete']);
 
         // Categories
-        Route::apiResource('categories', \App\Http\Controllers\Admin\CategoryController::class);
+        Route::middleware('module:categories')->group(function () {
+            Route::apiResource('categories', \App\Http\Controllers\Admin\CategoryController::class);
+        });
 
-        // User Management
-        Route::prefix('users')->group(function () {
+        // User Management - Super Admin & Admin
+        Route::middleware(['role:super_admin,admin', 'module:users'])->prefix('users')->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\UserController::class, 'index']);
             Route::post('/', [\App\Http\Controllers\Admin\UserController::class, 'store']);
             Route::get('/{id}', [\App\Http\Controllers\Admin\UserController::class, 'show']);
@@ -470,33 +493,40 @@ Route::prefix('v1')->group(function () {
         });
 
         // Brands
-        Route::get('/brands', function () {
-            return response()->json([
-                'success' => true,
-                'data' => \App\Models\Brand::orderBy('name')->get(),
-            ]);
+        Route::middleware('module:brands')->group(function () {
+            Route::get('/brands', function () {
+                return response()->json([
+                    'success' => true,
+                    'data' => \App\Models\Brand::orderBy('name')->get(),
+                ]);
+            });
         });
 
         // Attributes (Global variant attributes with swatches)
-        Route::get('/attributes', [\App\Http\Controllers\Admin\AttributeController::class, 'index']);
-        Route::get('/attributes/types', [\App\Http\Controllers\Admin\AttributeController::class, 'types']);
-        Route::post('/attributes', [\App\Http\Controllers\Admin\AttributeController::class, 'store']);
-        Route::get('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'show']);
-        Route::put('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'update']);
-        Route::delete('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'destroy']);
+        Route::middleware('module:attributes')->group(function () {
+            Route::get('/attributes', [\App\Http\Controllers\Admin\AttributeController::class, 'index']);
+            Route::get('/attributes/types', [\App\Http\Controllers\Admin\AttributeController::class, 'types']);
+            Route::post('/attributes', [\App\Http\Controllers\Admin\AttributeController::class, 'store']);
+            Route::get('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'show']);
+            Route::put('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'update']);
+            Route::delete('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'destroy']);
+        });
 
         // ============================================
         // Analytics Routes
         // ============================================
-        Route::get('/analytics/dashboard', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'dashboard']);
-        Route::get('/analytics/variant-performance', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'variantPerformance']);
-        Route::get('/analytics/attribute-analysis', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'attributeAnalysis']);
+        Route::get('/analytics/dashboard', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'dashboard'])->middleware('module:analytics,dashboard');
+        
+        Route::middleware('module:analytics')->group(function () {
+            Route::get('/analytics/variant-performance', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'variantPerformance']);
+            Route::get('/analytics/attribute-analysis', [\App\Http\Controllers\Api\Admin\AnalyticsController::class, 'attributeAnalysis']);
+        });
 
 
         // ============================================
         // Fraud Detection Routes
         // ============================================
-        Route::prefix('fraud')->group(function () {
+        Route::middleware('module:security')->prefix('fraud')->group(function () {
             Route::get('/dashboard', [\App\Http\Controllers\Api\Admin\FraudController::class, 'dashboard']);
             Route::get('/checks', [\App\Http\Controllers\Api\Admin\FraudController::class, 'checks']);
             Route::get('/blocked', [\App\Http\Controllers\Api\Admin\FraudController::class, 'blockedEntities']);
@@ -507,9 +537,9 @@ Route::prefix('v1')->group(function () {
         });
 
         // ============================================
-        // Theme Settings Routes
+        // Theme Settings Routes - Super Admin only
         // ============================================
-        Route::prefix('theme')->group(function () {
+        Route::middleware('role:super_admin')->prefix('theme')->group(function () {
             Route::get('/', [\App\Http\Controllers\Api\Admin\ThemeSettingsController::class, 'index']);
             Route::put('/', [\App\Http\Controllers\Api\Admin\ThemeSettingsController::class, 'update']);
             Route::post('/reset', [\App\Http\Controllers\Api\Admin\ThemeSettingsController::class, 'reset']);

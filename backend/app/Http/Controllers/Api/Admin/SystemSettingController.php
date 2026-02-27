@@ -42,14 +42,30 @@ class SystemSettingController extends Controller
         try {
             DB::beginTransaction();
 
-            foreach ($request->settings as $key => $value) {
-                // Determine type based on value or existing setting
-                // For simplicity, we assume string for now or infer
+            $settings = $request->input('settings');
+            
+            \Log::info('Updating system settings', ['count' => count($settings), 'keys' => array_keys($settings)]);
+
+            foreach ($settings as $key => $value) {
+                // Ensure key is a string
+                $key = (string)$key;
                 
-                SystemSetting::updateOrCreate(
-                    ['key' => $key],
-                    ['value' => $value]
-                );
+                // Determine a basic group if the setting doesn't exist yet
+                $group = 'general';
+                if (str_starts_with($key, 'site.')) $group = 'general';
+                elseif (str_starts_with($key, 'store.')) $group = 'general';
+                elseif (str_starts_with($key, 'inventory.')) $group = 'inventory';
+                
+                $setting = SystemSetting::where('key', $key)->first();
+                if ($setting) {
+                    $setting->update(['value' => $value]);
+                } else {
+                    SystemSetting::create([
+                        'key' => $key,
+                        'value' => $value,
+                        'group' => $group
+                    ]);
+                }
             }
 
             DB::commit();

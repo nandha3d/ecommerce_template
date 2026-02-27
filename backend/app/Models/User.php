@@ -33,6 +33,7 @@ class User extends Authenticatable implements JWTSubject
         'last_login_ip',
         'password_changed_at',
         'email_verified_at',
+        'modules',
     ];
 
     protected $hidden = [
@@ -43,6 +44,7 @@ class User extends Authenticatable implements JWTSubject
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'modules' => 'array',
     ];
 
     /**
@@ -105,11 +107,27 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
-     * Check if user is admin.
+     * Check if user is an admin of any kind.
      */
     public function isAdmin(): bool
     {
-        return in_array($this->role, ['admin', 'super_admin']);
+        return in_array($this->role, ['admin', 'super_admin', 'store_manager']);
+    }
+
+    /**
+     * Check if user is specifically a super admin.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    /**
+     * Check if user is specifically a store manager.
+     */
+    public function isStoreManager(): bool
+    {
+        return $this->role === 'store_manager';
     }
 
     /**

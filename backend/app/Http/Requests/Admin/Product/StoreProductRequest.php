@@ -64,16 +64,16 @@ class StoreProductRequest extends FormRequest
             'has_customization' => 'boolean',
             'customization_fields' => 'nullable|array',
             'custom_tabs' => 'nullable|array',
-            'custom_tabs.*.title' => 'required_with:custom_tabs|string|max:100',
-            'custom_tabs.*.content' => 'required_with:custom_tabs|string',
+            'custom_tabs.*.title' => 'required|string|max:100',
+            'custom_tabs.*.content' => 'required|string',
 
             'image_layout' => 'nullable|in:horizontal,vertical',
             'addon_groups' => 'nullable|array',
-            'addon_groups.*.name' => 'required_with:addon_groups|string|max:100',
+            'addon_groups.*.name' => 'required|string|max:100',
             'addon_groups.*.options' => 'nullable|array', // Allow empty options on creation
 
             'specifications' => 'nullable|array',
-            'specifications.*.section' => 'required_with:specifications|string|max:255',
+            'specifications.*.section' => 'required|string|max:255',
             'specifications.*.properties' => 'nullable|array',
             'specifications.*.properties.*.key' => 'required|string|max:100',
             'specifications.*.properties.*.value' => 'required|string|max:255',
@@ -85,8 +85,8 @@ class StoreProductRequest extends FormRequest
             // VARIANTS VALIDATION (Detailed)
             'variants' => 'nullable|array',
             'variants.*.id' => 'nullable|integer|exists:product_variants,id',
-            'variants.*.sku' => 'required_with:variants|string|distinct|max:100',
-            'variants.*.price' => 'required_with:variants|numeric|min:0',
+            'variants.*.sku' => 'required|string|max:100',
+            'variants.*.price' => 'required|numeric|min:0',
             'variants.*.sale_price' => 'nullable|numeric|min:0',
             'variants.*.cost_price' => 'nullable|numeric|min:0',
             'variants.*.stock' => 'nullable|integer|min:0',

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../../store';
 import { adminService } from '../../../services/adminService';
 import {
     Plus,
@@ -27,6 +29,13 @@ import { Button } from '../../../components/ui/Button';
 import { toast } from 'react-hot-toast';
 import { useGlobalization } from '../../../context/GlobalizationContext';
 
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:8000';
+function resolveImg(url: string | undefined): string | null {
+    if (!url) return null;
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 const ProductList: React.FC = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -38,6 +47,8 @@ const ProductList: React.FC = () => {
     const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
     const [showFilters, setShowFilters] = useState(false);
     const { formatPrice } = useGlobalization();
+    const user = useSelector((state: RootState) => state.auth.user);
+    const isStoreAdmin = user?.role === 'store_admin';
 
     const { data, isLoading, error } = useQuery({
         queryKey: ['admin-products', page, search, statusFilter, categoryFilter],
@@ -111,64 +122,68 @@ const ProductList: React.FC = () => {
             <div className="flex-between" style={{ marginBottom: 'var(--space-lg)' }}>
                 <h1>Product Management</h1>
                 <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                    <input
-                        type="file"
-                        id="import-csv"
-                        accept=".csv"
-                        style={{ display: 'none' }}
-                        onChange={async (e) => {
-                            if (e.target.files?.[0]) {
-                                const file = e.target.files[0];
-                                const formData = new FormData();
-                                formData.append('file', file);
-                                const toastId = toast.loading('Importing products...');
-                                try {
-                                    await adminService.importProducts(formData);
-                                    toast.success('Import started successfully', { id: toastId });
-                                } catch (err) {
-                                    toast.error('Import failed', { id: toastId });
-                                }
-                                e.target.value = '';
-                            }
-                        }}
-                    />
-                    <Button
-                        variant="ghost"
-                        style={{ border: '1px solid var(--border)' }}
-                        onClick={() => document.getElementById('import-csv')?.click()}
-                        leftIcon={<Upload size={18} />}
-                    >
-                        Import
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        style={{ border: '1px solid var(--border)' }}
-                        onClick={async () => {
-                            const toastId = toast.loading('Exporting products...');
-                            try {
-                                const response = await adminService.exportProducts();
-                                const url = window.URL.createObjectURL(new Blob([response.data]));
-                                const link = document.createElement('a');
-                                link.href = url;
-                                link.setAttribute('download', 'products_export.csv');
-                                document.body.appendChild(link);
-                                link.click();
-                                link.remove();
-                                toast.success('Export downloaded', { id: toastId });
-                            } catch (err) {
-                                toast.error('Export failed', { id: toastId });
-                            }
-                        }}
-                        leftIcon={<Download size={18} />}
-                    >
-                        Export
-                    </Button>
-                    <Button
-                        onClick={() => navigate('/admin/products/create')}
-                        leftIcon={<Plus size={18} />}
-                    >
-                        Add Product
-                    </Button>
+                    {!isStoreAdmin && (
+                        <>
+                            <input
+                                type="file"
+                                id="import-csv"
+                                accept=".csv"
+                                style={{ display: 'none' }}
+                                onChange={async (e) => {
+                                    if (e.target.files?.[0]) {
+                                        const file = e.target.files[0];
+                                        const formData = new FormData();
+                                        formData.append('file', file);
+                                        const toastId = toast.loading('Importing products...');
+                                        try {
+                                            await adminService.importProducts(formData);
+                                            toast.success('Import started successfully', { id: toastId });
+                                        } catch (err) {
+                                            toast.error('Import failed', { id: toastId });
+                                        }
+                                        e.target.value = '';
+                                    }
+                                }}
+                            />
+                            <Button
+                                variant="ghost"
+                                style={{ border: '1px solid var(--border)' }}
+                                onClick={() => document.getElementById('import-csv')?.click()}
+                                leftIcon={<Upload size={18} />}
+                            >
+                                Import
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                style={{ border: '1px solid var(--border)' }}
+                                onClick={async () => {
+                                    const toastId = toast.loading('Exporting products...');
+                                    try {
+                                        const response = await adminService.exportProducts();
+                                        const url = window.URL.createObjectURL(new Blob([response.data]));
+                                        const link = document.createElement('a');
+                                        link.href = url;
+                                        link.setAttribute('download', 'products_export.csv');
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        link.remove();
+                                        toast.success('Export downloaded', { id: toastId });
+                                    } catch (err) {
+                                        toast.error('Export failed', { id: toastId });
+                                    }
+                                }}
+                                leftIcon={<Download size={18} />}
+                            >
+                                Export
+                            </Button>
+                            <Button
+                                onClick={() => navigate('/admin/products/create')}
+                                leftIcon={<Plus size={18} />}
+                            >
+                                Add Product
+                            </Button>
+                        </>
+                    )}
                 </div>
             </div>
 
@@ -223,7 +238,7 @@ const ProductList: React.FC = () => {
             </div>
 
             {/* Bulk Actions Bar */}
-            {selectedIds.length > 0 && (
+            {selectedIds.length > 0 && !isStoreAdmin && (
                 <div className="card" style={{
                     marginBottom: 'var(--space-md)',
                     padding: 'var(--space-sm) var(--space-md)',
@@ -292,8 +307,8 @@ const ProductList: React.FC = () => {
                                     <td style={{ padding: 'var(--space-md)' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
                                             <div style={{ width: '40px', height: '40px', backgroundColor: 'var(--bg-main)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', flexShrink: 0 }}>
-                                                {product.images?.[0] ?
-                                                    <img src={product.images[0].url || product.images[0]} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> :
+                                                {resolveImg(product.images?.[0]?.url || product.images?.[0]) ?
+                                                    <img src={resolveImg(product.images?.[0]?.url || product.images?.[0])!} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} /> :
                                                     <div className="flex-center" style={{ height: '100%' }}><Package size={20} color="var(--text-muted)" /></div>
                                                 }
                                             </div>
@@ -342,34 +357,38 @@ const ProductList: React.FC = () => {
                                             <Button variant="ghost" size="sm" title="View in Shop" onClick={() => window.open(`/products/${product.slug}`, '_blank')}>
                                                 <ExternalLink size={16} />
                                             </Button>
-                                            <Button variant="ghost" size="sm" title="Edit" onClick={() => navigate(`/admin/products/${product.id}/edit`)}>
-                                                <Edit size={16} />
-                                            </Button>
-                                            {deleteConfirm === product.id ? (
-                                                <div style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        style={{ color: 'var(--error)', fontSize: '0.75rem' }}
-                                                        onClick={() => deleteMutation.mutate(product.id)}
-                                                        isLoading={deleteMutation.isPending}
-                                                    >
-                                                        Confirm
+                                            {!isStoreAdmin && (
+                                                <>
+                                                    <Button variant="ghost" size="sm" title="Edit" onClick={() => navigate(`/admin/products/${product.id}/edit`)}>
+                                                        <Edit size={16} />
                                                     </Button>
-                                                    <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(null)}>
-                                                        <X size={14} />
-                                                    </Button>
-                                                </div>
-                                            ) : (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    title="Delete"
-                                                    style={{ color: 'var(--error)' }}
-                                                    onClick={() => setDeleteConfirm(product.id)}
-                                                >
-                                                    <Trash2 size={16} />
-                                                </Button>
+                                                    {deleteConfirm === product.id ? (
+                                                        <div style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                style={{ color: 'var(--error)', fontSize: '0.75rem' }}
+                                                                onClick={() => deleteMutation.mutate(product.id)}
+                                                                isLoading={deleteMutation.isPending}
+                                                            >
+                                                                Confirm
+                                                            </Button>
+                                                            <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(null)}>
+                                                                <X size={14} />
+                                                            </Button>
+                                                        </div>
+                                                    ) : (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            title="Delete"
+                                                            style={{ color: 'var(--error)' }}
+                                                            onClick={() => setDeleteConfirm(product.id)}
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </Button>
+                                                    )}
+                                                </>
                                             )}
                                         </div>
                                     </td>

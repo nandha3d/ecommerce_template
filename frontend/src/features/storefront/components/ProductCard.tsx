@@ -5,6 +5,14 @@ import { useGlobalization } from '../../../context/GlobalizationContext';
 // import { useDispatch } from 'react-redux';
 // import { addToCart } from '../../../store/cartSlice';
 
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:8000';
+
+function resolveImageUrl(url: string | undefined): string | null {
+    if (!url) return null;
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 interface ProductCardProps {
     product: any;
     className?: string;
@@ -24,11 +32,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, className = '', show
     return (
         <div className={`card product-card ${className}`} style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ height: '300px', backgroundColor: 'var(--bg-main)', position: 'relative' }}>
-                {product.images?.[0] ? (
+                {resolveImageUrl(product.images?.[0]?.url || product.images?.[0]) ? (
                     <img
-                        src={product.images[0].url}
+                        src={resolveImageUrl(product.images?.[0]?.url || product.images?.[0])!}
                         alt={product.name}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                     />
                 ) : (
                     <div className="flex-center" style={{ height: '100%' }}>

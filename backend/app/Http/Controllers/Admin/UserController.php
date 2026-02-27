@@ -51,7 +51,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
-            'role' => ['required', Rule::in(['customer', 'admin', 'super_admin'])],
+            'role' => ['required', Rule::in(['customer', 'admin', 'super_admin', 'store_manager'])],
             'first_name' => 'nullable|string|max:255',
             'last_name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
@@ -61,10 +61,18 @@ class UserController extends Controller
             'state' => 'nullable|string|max:100',
             'postal_code' => 'nullable|string|max:20',
             'country' => 'nullable|string|max:100',
+            'modules' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
             return $this->error('Validation error', 'VALIDATION_ERROR', 422, $validator->errors());
+        }
+
+        // Restriction: Only super_admin can create super_admin or admin roles
+        if ($request->role === 'super_admin' || $request->role === 'admin') {
+            if (auth()->user()->role !== 'super_admin') {
+                return $this->error('Only Super Admins can create administrative accounts', 'FORBIDDEN', 403);
+            }
         }
 
         $user = User::create([
@@ -76,6 +84,7 @@ class UserController extends Controller
             'last_name' => $request->last_name,
             'phone' => $request->phone,
             'avatar' => $request->avatar,
+            'modules' => $request->modules,
             'is_active' => true,
         ]);
 
@@ -118,15 +127,41 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|string|max:255',
             'email' => ['sometimes', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'role' => ['sometimes', Rule::in(['customer', 'admin', 'super_admin'])],
+            'role' => ['sometimes', Rule::in(['customer', 'admin', 'super_admin', 'store_manager'])],
             'first_name' => 'nullable|string|max:255',
             'last_name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
             'avatar' => 'nullable|string|max:2048',
+            'modules' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
             return $this->error('Validation error', 'VALIDATION_ERROR', 422, $validator->errors());
+        }
+
+        // Restriction: Only super_admin can manage other super_admins or admins
+        if ($user->role === 'super_admin' || $user->role === 'admin') {
+            if (auth()->user()->role !== 'super_admin' && auth()->id() !== $user->id) {
+                return $this->error('You do not have permission to manage this account', 'FORBIDDEN', 403);
+            }
+        }
+
+        // Restriction: Only Super Admins and Admins can manage Store Managers or Customers
+        // Non-super_admin cannot manage or create other Admins/Super Admins
+        if (auth()->user()->role !== 'super_admin') {
+             // If trying to edit/manage an Admin or Super Admin
+             if ($user->role === 'admin' || $user->role === 'super_admin') {
+                 if (auth()->id() !== $user->id) {
+                     return $this->error('Admins cannot manage other Admin accounts', 'FORBIDDEN', 403);
+                 }
+             }
+        }
+
+        // Restriction: Prevent non-super_admin from elevating roles
+        if ($request->has('role') && ($request->role === 'super_admin' || $request->role === 'admin')) {
+            if (auth()->user()->role !== 'super_admin') {
+                return $this->error('Only Super Admins can assign administrative roles', 'FORBIDDEN', 403);
+            }
         }
 
         $user->update($request->all());
@@ -144,6 +179,13 @@ class UserController extends Controller
         // Prevent deleting yourself
         if (auth()->id() == $user->id) {
             return $this->error('You cannot delete your own account', 'FORBIDDEN', 403);
+        }
+
+        // Restriction: Only super_admin can delete other administrative accounts
+        if ($user->role === 'super_admin' || $user->role === 'admin') {
+            if (auth()->user()->role !== 'super_admin') {
+                return $this->error('Only Super Admins can delete administrative accounts', 'FORBIDDEN', 403);
+            }
         }
 
         $user->delete();
@@ -172,8 +214,15 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         
         $request->validate([
-            'role' => ['required', Rule::in(['customer', 'admin', 'super_admin'])]
+            'role' => ['required', Rule::in(['customer', 'admin', 'super_admin', 'store_manager'])]
         ]);
+
+        // Restriction: Only super_admin can assign administrative roles
+        if ($request->role === 'super_admin' || $request->role === 'admin' || $user->role === 'super_admin' || $user->role === 'admin') {
+            if (auth()->user()->role !== 'super_admin') {
+                return $this->error('Only Super Admins can manage administrative roles', 'FORBIDDEN', 403);
+            }
+        }
 
         $user->role = $request->role;
         $user->save();
@@ -191,6 +240,13 @@ class UserController extends Controller
         $request->validate([
             'password' => 'required|string|min:8'
         ]);
+
+        // Restriction: Only super_admin can reset administrative passwords
+        if ($user->role === 'super_admin' || $user->role === 'admin') {
+            if (auth()->user()->role !== 'super_admin' && auth()->id() !== $user->id) {
+                return $this->error('You do not have permission to reset this password', 'FORBIDDEN', 403);
+            }
+        }
 
         $user->password = Hash::make($request->password);
         $user->password_changed_at = now();

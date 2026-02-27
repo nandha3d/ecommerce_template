@@ -28,7 +28,11 @@ class CartServiceProvider extends ServiceProvider
         });
         
         // Bind PricingEngineService
-        $this->app->singleton(\App\Services\Cart\PricingEngineService::class);
+        $this->app->singleton(\App\Services\Cart\PricingEngineService::class, function ($app) {
+            return new \App\Services\Cart\PricingEngineService(
+                $app->make(\App\Domain\Pricing\PricingEngine::class)
+            );
+        });
         
         // Bind TaxCalculationService
         $this->app->singleton(\App\Services\Cart\TaxCalculationService::class, function ($app) {

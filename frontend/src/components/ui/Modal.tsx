@@ -10,15 +10,15 @@ interface ModalProps {
     maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
 }
 
-const maxWidthClasses = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    '2xl': 'max-w-2xl',
-    '3xl': 'max-w-3xl',
-    '4xl': 'max-w-4xl',
-    '5xl': 'max-w-5xl',
+const maxWidthValues = {
+    sm: '384px',
+    md: '448px',
+    lg: '512px',
+    xl: '576px',
+    '2xl': '672px',
+    '3xl': '768px',
+    '4xl': '896px',
+    '5xl': '1024px',
 };
 
 export const Modal: React.FC<ModalProps> = ({
@@ -44,7 +44,8 @@ export const Modal: React.FC<ModalProps> = ({
     return createPortal(
         <div className="fixed inset-0 z-[var(--z-modal,100)] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
             <div
-                className={`bg-surface w-full ${maxWidthClasses[maxWidth]} rounded-2xl shadow-2xl border border-border flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200`}
+                className="bg-surface w-full rounded-2xl shadow-2xl border border-border flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
+                style={{ maxWidth: maxWidthValues[maxWidth] }}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}

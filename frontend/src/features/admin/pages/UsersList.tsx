@@ -36,6 +36,7 @@ const UsersList: React.FC = () => {
         { value: '', label: 'All Roles' },
         { value: 'customer', label: 'Customer' },
         { value: 'admin', label: 'Admin' },
+        { value: 'store_manager', label: 'Store Manager' },
         { value: 'super_admin', label: 'Super Admin' }
     ];
 
@@ -82,6 +83,8 @@ const UsersList: React.FC = () => {
                 return <span className="badge badge-error"><Shield size={12} style={{ marginRight: '4px' }} /> Super Admin</span>;
             case 'admin':
                 return <span className="badge badge-info"><Shield size={12} style={{ marginRight: '4px' }} /> Admin</span>;
+            case 'store_manager':
+                return <span className="badge badge-warning"><Shield size={12} style={{ marginRight: '4px' }} /> Store Manager</span>;
             default:
                 return <span className="badge" style={{ backgroundColor: 'var(--bg-main)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>Customer</span>;
         }

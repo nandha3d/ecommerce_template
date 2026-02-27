@@ -1,4 +1,5 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
+import authService from '../services/authService';
 
 interface User {
     id: number;
@@ -7,6 +8,7 @@ interface User {
     role: string;
     phone?: string;
     avatar?: string;
+    modules?: string[];
 }
 
 interface AuthState {
@@ -22,6 +24,18 @@ const initialState: AuthState = {
     isAuthenticated: !!localStorage.getItem('auth_token'),
     loading: false,
 };
+
+export const fetchProfile = createAsyncThunk(
+    'auth/fetchProfile',
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await authService.getProfile();
+            return response.data.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.message || 'Failed to fetch profile');
+        }
+    }
+);
 
 const authSlice = createSlice({
     name: 'auth',
@@ -46,6 +60,23 @@ const authSlice = createSlice({
         setLoading: (state, action: PayloadAction<boolean>) => {
             state.loading = action.payload;
         },
+    },
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchProfile.pending, (state) => {
+                state.loading = true;
+            })
+            .addCase(fetchProfile.fulfilled, (state, action) => {
+                state.user = action.payload;
+                state.isAuthenticated = true;
+                state.loading = false;
+            })
+            .addCase(fetchProfile.rejected, (state) => {
+                state.user = null;
+                state.isAuthenticated = false;
+                state.loading = false;
+                localStorage.removeItem('auth_token');
+            });
     },
 });
 

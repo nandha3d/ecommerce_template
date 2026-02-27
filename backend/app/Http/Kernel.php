@@ -52,6 +52,7 @@ class Kernel extends HttpKernel
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        'role' => \App\Http\Middleware\RoleMiddleware::class,
         'license' => \App\Http\Middleware\ValidLicenseMiddleware::class,
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
@@ -60,5 +61,6 @@ class Kernel extends HttpKernel
         'rate.limit' => \App\Http\Middleware\RateLimiter::class,
         'cache' => \App\Http\Middleware\CacheHeaders::class,
         'cart.owner' => \App\Http\Middleware\EnsureCartOwnership::class,
+        'module' => \App\Http\Middleware\ModuleMiddleware::class,
     ];
 }

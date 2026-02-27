@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 
 // Auth Guards (static import for route guards)
 import { ProtectedRoute, GuestRoute } from './features/storefront/components/AuthGuard';
+import ModuleGuard from './features/admin/components/ModuleGuard';
 
 // Layouts
 const AdminLayout = React.lazy(() => import('./features/admin/AdminLayout'));
@@ -94,32 +95,39 @@ const App: React.FC = () => {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="products" element={<ProductList />} />
-            <Route path="products/create" element={<ProductCreate />} />
-            <Route path="products/:id/edit" element={<ProductCreate />} />
-            <Route path="categories" element={<CategoryManagement />} />
-            <Route path="brands" element={<BrandManagement />} />
-            <Route path="bundles" element={<BundleManagement />} />
-            <Route path="attributes" element={<AttributeList />} />
-            <Route path="orders" element={<OrderList />} />
-            <Route path="orders/:id" element={<OrderDetail />} />
-            <Route path="returns" element={<ReturnManagement />} />
-            <Route path="abandoned-carts" element={<AbandonedCartDashboard />} />
-            <Route path="pages" element={<CMSPages />} />
-            <Route path="reviews" element={<ReviewModeration />} />
-            <Route path="customers" element={<CustomerList />} />
-            <Route path="customers/:id" element={<CustomerProfile />} />
-            <Route path="users" element={<UsersList />} />
-            <Route path="users/create" element={<UserCreate />} />
-            <Route path="users/:id" element={<UserDetail />} />
-            <Route path="marketing" element={<CouponManagement />} />
-            <Route path="analytics" element={<AnalyticsPage />} />
-            <Route path="pricing" element={<PricingPage />} />
-            <Route path="globalization" element={<GlobalizationPage />} />
-            <Route path="modules" element={<ModulesPage />} />
-            <Route path="security" element={<SecurityPage />} />
-            <Route path="settings" element={<Settings />} />
-            <Route path="inventory" element={<InventoryManagement />} />
+
+            <Route path="products" element={<ModuleGuard module="products"><ProductList /></ModuleGuard>} />
+            <Route path="products/create" element={<ModuleGuard module="products"><ProductCreate /></ModuleGuard>} />
+            <Route path="products/:id/edit" element={<ModuleGuard module="products"><ProductCreate /></ModuleGuard>} />
+
+            <Route path="categories" element={<ModuleGuard module="categories"><CategoryManagement /></ModuleGuard>} />
+            <Route path="brands" element={<ModuleGuard module="brands"><BrandManagement /></ModuleGuard>} />
+            <Route path="bundles" element={<ModuleGuard module="bundles"><BundleManagement /></ModuleGuard>} />
+            <Route path="attributes" element={<ModuleGuard module="attributes"><AttributeList /></ModuleGuard>} />
+
+            <Route path="orders" element={<ModuleGuard module="orders"><OrderList /></ModuleGuard>} />
+            <Route path="orders/:id" element={<ModuleGuard module="orders"><OrderDetail /></ModuleGuard>} />
+
+            <Route path="returns" element={<ModuleGuard module="returns"><ReturnManagement /></ModuleGuard>} />
+            <Route path="abandoned-carts" element={<ModuleGuard module="abandoned-carts"><AbandonedCartDashboard /></ModuleGuard>} />
+            <Route path="pages" element={<ModuleGuard module="pages"><CMSPages /></ModuleGuard>} />
+            <Route path="reviews" element={<ModuleGuard module="reviews"><ReviewModeration /></ModuleGuard>} />
+
+            <Route path="customers" element={<ModuleGuard module="customers"><CustomerList /></ModuleGuard>} />
+            <Route path="customers/:id" element={<ModuleGuard module="customers"><CustomerProfile /></ModuleGuard>} />
+
+            <Route path="users" element={<ModuleGuard module="users"><UsersList /></ModuleGuard>} />
+            <Route path="users/create" element={<ModuleGuard module="users"><UserCreate /></ModuleGuard>} />
+            <Route path="users/:id" element={<ModuleGuard module="users"><UserDetail /></ModuleGuard>} />
+
+            <Route path="marketing" element={<ModuleGuard module="marketing"><CouponManagement /></ModuleGuard>} />
+            <Route path="analytics" element={<ModuleGuard module="analytics"><AnalyticsPage /></ModuleGuard>} />
+            <Route path="pricing" element={<ModuleGuard module="pricing"><PricingPage /></ModuleGuard>} />
+            <Route path="globalization" element={<ModuleGuard module="globalization"><GlobalizationPage /></ModuleGuard>} />
+            <Route path="modules" element={<ModuleGuard module="modules"><ModulesPage /></ModuleGuard>} />
+            <Route path="security" element={<ModuleGuard module="security"><SecurityPage /></ModuleGuard>} />
+            <Route path="settings" element={<ModuleGuard module="settings"><Settings /></ModuleGuard>} />
+            <Route path="inventory" element={<ModuleGuard module="inventory"><InventoryManagement /></ModuleGuard>} />
           </Route>
 
           {/* Storefront Routes */}
@@ -171,7 +179,9 @@ const App: React.FC = () => {
         </Routes>
       </Suspense>
       <Toaster position="top-right" />
-      <CheckoutIdleWarning />
+      <Suspense fallback={null}>
+        {window.location.pathname.startsWith('/checkout') && <CheckoutIdleWarning />}
+      </Suspense>
     </BrowserRouter>
   );
 };

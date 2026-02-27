@@ -13,7 +13,7 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin();
+        return in_array($user->role, ['admin', 'super_admin']);
     }
 
     /**
@@ -22,7 +22,7 @@ class UserPolicy
      */
     public function view(User $user, User $model): bool
     {
-        return $user->id === $model->id || $user->isAdmin();
+        return $user->id === $model->id || in_array($user->role, ['admin', 'super_admin']);
     }
 
     /**
@@ -31,7 +31,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return in_array($user->role, ['admin', 'super_admin']);
     }
 
     /**
@@ -40,7 +40,7 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        return $user->id === $model->id || $user->isAdmin();
+        return $user->id === $model->id || in_array($user->role, ['admin', 'super_admin']);
     }
 
     /**
@@ -81,6 +81,6 @@ class UserPolicy
      */
     public function changePassword(User $user, User $model): bool
     {
-        return $user->id === $model->id || $user->isAdmin();
+        return $user->id === $model->id || in_array($user->role, ['admin', 'super_admin']);
     }
 }

@@ -13,6 +13,7 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        \Log::info('AdminMiddleware Hit', ['path' => $request->path()]);
         $guard = auth('api');
 
         if (!$guard->check()) {
@@ -21,7 +22,7 @@ class AdminMiddleware
 
         $user = $guard->user();
 
-        if (!in_array($user->role, ['admin', 'super_admin'])) {
+        if (!in_array($user->role, ['admin', 'super_admin', 'store_manager'])) {
             \Log::warning('Unauthorized access attempt to admin route', [
                 'user_id' => $user->id,
                 'email' => $user->email,

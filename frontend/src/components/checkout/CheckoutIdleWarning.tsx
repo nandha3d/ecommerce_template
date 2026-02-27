@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useIdleTimer } from '../../hooks/useIdleTimer';
 import { Button } from '../ui/Button';
 import { AlertTriangle, Clock } from 'lucide-react';
@@ -21,9 +22,9 @@ const CheckoutIdleWarning: React.FC = () => {
 
     if (!showWarning) return null;
 
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="bg-card w-full max-w-md rounded-2xl shadow-2xl border border-border p-8 animate-in fade-in zoom-in duration-300">
+    return createPortal(
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
+            <div className="bg-surface w-full max-w-md rounded-2xl shadow-2xl border border-border p-8 animate-in zoom-in-95 duration-300">
                 <div className="flex flex-col items-center text-center gap-6">
                     <div className="w-16 h-16 bg-warning/10 rounded-full flex items-center justify-center text-warning">
                         <Clock size={32} />
@@ -53,7 +54,8 @@ const CheckoutIdleWarning: React.FC = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 
