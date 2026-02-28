@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace Core\Cart\Services;
 
@@ -58,7 +59,7 @@ class CartService
         if ($sessionId) {
             return $this->findBySessionId($sessionId) ?? $this->cartRepository->create([
                 'session_id' => $sessionId,
-                'status' => 'active',
+                'status' => \App\Services\CartStateMachine::STATE_ACTIVE,
                 'currency_code' => $this->config->get('currency.default', 'USD'),
                 'locale' => $this->config->get('locale.default', 'en_US'),
             ]);
@@ -87,7 +88,7 @@ class CartService
         if (!$cart) {
             $cart = $this->cartRepository->create([
                 'user_id' => $userId,
-                'status' => 'active',
+                'status' => \App\Services\CartStateMachine::STATE_ACTIVE,
                 'currency_code' => $this->config->get('currency.default', 'USD'),
                 'locale' => $this->config->get('locale.default', 'en_US'),
             ]);

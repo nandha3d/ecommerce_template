@@ -32,6 +32,7 @@ import { StatsCard } from '@/components/admin/dashboard/StatsCard';
 import { RevenueChart } from '@/components/admin/dashboard/RevenueChart';
 import { RecentOrdersTable } from '@/components/admin/dashboard/RecentOrdersTable';
 import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
 import { useGlobalization } from '@/context/GlobalizationContext';
 import { analyticsService } from '@/lib/api/analytics';
 import { TimePeriod } from '@/types/analytics';
@@ -98,25 +99,17 @@ export const Dashboard: React.FC = () => {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
-                    <select
+                    <Select
                         value={selectedPeriod}
-                        onChange={(e) => setSelectedPeriod(e.target.value as TimePeriod)}
-                        style={{
-                            padding: 'var(--space-sm) var(--space-md)',
-                            border: '1px solid var(--border)',
-                            borderRadius: 'var(--radius-md)',
-                            backgroundColor: 'var(--bg-surface)',
-                            color: 'var(--text-main)',
-                            fontSize: '0.875rem',
-                            outline: 'none',
-                            cursor: 'pointer'
-                        }}
-                    >
-                        <option value={TimePeriod.LAST_7_DAYS}>Last 7 Days</option>
-                        <option value={TimePeriod.LAST_30_DAYS}>Last 30 Days</option>
-                        <option value={TimePeriod.THIS_MONTH}>This Month</option>
-                        <option value={TimePeriod.THIS_YEAR}>This Year</option>
-                    </select>
+                        onChange={(value) => setSelectedPeriod(value as TimePeriod)}
+                        options={[
+                            { value: TimePeriod.LAST_7_DAYS, label: 'Last 7 Days' },
+                            { value: TimePeriod.LAST_30_DAYS, label: 'Last 30 Days' },
+                            { value: TimePeriod.THIS_MONTH, label: 'This Month' },
+                            { value: TimePeriod.THIS_YEAR, label: 'This Year' }
+                        ]}
+                        style={{ minWidth: '160px' }}
+                    />
                     <Button variant="secondary" onClick={() => refetch()} disabled={isLoading || isRefetching} className="hide-mobile">
                         <RefreshCw size={18} className={isRefetching ? 'animate-spin' : ''} />
                     </Button>

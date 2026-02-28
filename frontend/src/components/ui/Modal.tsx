@@ -10,7 +10,7 @@ interface ModalProps {
     maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
 }
 
-const maxWidthValues = {
+const maxWidthValues: Record<string, string> = {
     sm: '384px',
     md: '448px',
     lg: '512px',
@@ -39,32 +39,93 @@ export const Modal: React.FC<ModalProps> = ({
         };
     }, [isOpen]);
 
+    // Close on Escape key
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, onClose]);
+
     if (!isOpen) return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-[var(--z-modal,100)] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+        <div
+            style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 9999,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '16px',
+                backgroundColor: 'rgba(0, 0, 0, 0.55)',
+                backdropFilter: 'blur(4px)',
+                animation: 'modalFadeIn 0.2s ease-out',
+            }}
+            onClick={onClose}
+        >
             <div
-                className="bg-surface w-full rounded-2xl shadow-2xl border border-border flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
-                style={{ maxWidth: maxWidthValues[maxWidth] }}
+                style={{
+                    background: 'var(--bg-surface, #fff)',
+                    width: '100%',
+                    maxWidth: maxWidthValues[maxWidth] || maxWidthValues.md,
+                    maxHeight: '90vh',
+                    borderRadius: 'var(--radius-xl, 16px)',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                    border: '1px solid var(--border, #e5e7eb)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    animation: 'modalZoomIn 0.2s ease-out',
+                }}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-border">
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: 'var(--space-lg, 24px)',
+                    borderBottom: '1px solid var(--border, #e5e7eb)',
+                }}>
                     {title ? (
-                        <h3 className="text-xl font-extrabold text-foreground">{title}</h3>
+                        <h3 style={{
+                            margin: 0,
+                            fontSize: '1.15rem',
+                            fontWeight: 700,
+                            color: 'var(--text-main, #111)',
+                        }}>{title}</h3>
                     ) : (
                         <div />
                     )}
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-secondary rounded-full transition-colors text-text-dim hover:text-foreground"
+                        style={{
+                            background: 'var(--bg-main, #f5f5f5)',
+                            border: '1px solid var(--border, #e5e7eb)',
+                            borderRadius: '50%',
+                            width: '32px',
+                            height: '32px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            color: 'var(--text-muted, #999)',
+                            transition: 'all 0.15s ease',
+                        }}
                     >
-                        <X size={20} />
+                        <X size={16} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="overflow-y-auto p-6 flex-1">
+                <div style={{
+                    overflowY: 'auto',
+                    padding: 'var(--space-lg, 24px)',
+                    flex: 1,
+                }}>
                     {children}
                 </div>
             </div>

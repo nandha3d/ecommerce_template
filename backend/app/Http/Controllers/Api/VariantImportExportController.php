@@ -1,9 +1,13 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProductVariant;
+use App\Services\ProductVariantService;
+use App\Http\Requests\Admin\ImportVariantRequest;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +16,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VariantImportExportController extends Controller
 {
+    use StandardizesApiResponse;
+
+    public function __construct(
+        private ProductVariantService $variantService
+    ) {}
+
     /**
      * Export variants as CSV with optional filters.
      */
@@ -76,30 +86,22 @@ class VariantImportExportController extends Controller
     }
 
     /**
-     * Import variants from CSV — validates and returns preview or commits.
-     *
-     * Step 1: POST with file + preview=true → returns parsed rows with errors
-     * Step 2: POST with file + preview=false → commits valid rows
+     * Import variants from CSV.
      */
-    public function import(Request $request): JsonResponse
+    public function import(ImportVariantRequest $request): JsonResponse
     {
-        $request->validate([
-            'file' => 'required|file|mimes:csv,txt|max:5120',
-            'preview' => 'sometimes|boolean',
-        ]);
-
         $preview = $request->boolean('preview', true);
         $file = $request->file('file');
         $handle = fopen($file->getRealPath(), 'r');
 
         if (!$handle) {
-            return response()->json(['success' => false, 'message' => 'Cannot read file.'], 400);
+            return $this->error('Cannot read file.', 'FILE_READ_ERROR', 400);
         }
 
         $headers = fgetcsv($handle);
         if (!$headers) {
             fclose($handle);
-            return response()->json(['success' => false, 'message' => 'Empty CSV file.'], 400);
+            return $this->error('Empty CSV file.', 'EMPTY_FILE', 400);
         }
 
         // Normalise headers
@@ -108,10 +110,7 @@ class VariantImportExportController extends Controller
         $missing = array_diff($requiredHeaders, $headers);
         if (!empty($missing)) {
             fclose($handle);
-            return response()->json([
-                'success' => false,
-                'message' => 'Missing required columns: ' . implode(', ', $missing),
-            ], 422);
+            return $this->error('Missing required columns: ' . implode(', ', $missing), 'MISSING_HEADERS', 422);
         }
 
         $rows = [];
@@ -145,72 +144,22 @@ class VariantImportExportController extends Controller
         }
         fclose($handle);
 
-        // Preview mode — return parsed data and errors
         if ($preview) {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'total_rows' => count($rows) + count($errors),
-                    'valid_rows' => count($rows),
-                    'error_rows' => count($errors),
-                    'errors' => $errors,
-                    'preview' => array_slice($rows, 0, 20),
-                ],
-            ]);
+            return $this->success([
+                'total_rows' => count($rows) + count($errors),
+                'valid_rows' => count($rows),
+                'error_rows' => count($errors),
+                'errors' => $errors,
+                'preview' => array_slice($rows, 0, 20),
+            ], 'Import preview generated');
         }
 
-        // Commit mode — insert/update variants
-        $created = 0;
-        $updated = 0;
+        $result = $this->variantService->processImport($rows, (int)auth()->id());
 
-        DB::transaction(function () use ($rows, &$created, &$updated) {
-            foreach ($rows as $row) {
-                $existing = ProductVariant::where('sku', $row['sku'])->first();
-
-                $data = [
-                    'price' => (int)$row['price'],
-                    'stock_quantity' => (int)$row['stock_quantity'],
-                    'sale_price' => isset($row['sale_price']) && $row['sale_price'] !== '' ? (int)$row['sale_price'] : null,
-                    'cost_price' => isset($row['cost_price']) && $row['cost_price'] !== '' ? (int)$row['cost_price'] : null,
-                    'name' => $row['name'] ?? null,
-                    'barcode' => $row['barcode'] ?? null,
-                    'manufacturer_code' => $row['manufacturer_code'] ?? null,
-                ];
-
-                if ($existing) {
-                    $existing->update($data);
-                    $updated++;
-                } elseif (isset($row['product_id'])) {
-                    ProductVariant::create(array_merge($data, [
-                        'sku' => $row['sku'],
-                        'product_id' => (int)$row['product_id'],
-                        'attributes' => json_decode($row['attributes'] ?? '{}', true) ?: [],
-                    ]));
-                    $created++;
-                }
-            }
-        });
-
-        // Log the import
-        DB::table('import_logs')->insert([
-            'filename' => $file->getClientOriginalName(),
-            'status' => 'completed',
-            'total_rows' => count($rows) + count($errors),
-            'success_count' => $created + $updated,
-            'error_count' => count($errors),
-            'user_id' => auth()->id(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => "Import complete: {$created} created, {$updated} updated, " . count($errors) . " errors.",
-            'data' => [
-                'created' => $created,
-                'updated' => $updated,
-                'errors' => $errors,
-            ],
-        ]);
+        return $this->success([
+            'created' => $result['created'],
+            'updated' => $result['updated'],
+            'errors' => $errors,
+        ], "Import complete: {$result['created']} created, {$result['updated']} updated.");
     }
 }

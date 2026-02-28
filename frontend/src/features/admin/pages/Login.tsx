@@ -5,12 +5,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, Lock, Mail } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../../../services/api';
+import authService from '../../../services/authService';
+import SEO from '../../../components/seo/SEO';
 import { Button } from '../../../components/ui/Button';
 
 const loginSchema = z.object({
     email: z.string().email('Invalid email address'),
     password: z.string().min(1, 'Password is required'),
+    remember: z.boolean().optional(),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -26,8 +28,7 @@ const Login: React.FC = () => {
     const onSubmit = async (data: LoginFormValues) => {
         setIsLoading(true);
         try {
-            // Adjust endpoint if necessary, e.g., /auth/login or /admin/login
-            const response = await api.post('/auth/login', data);
+            const response = await authService.login(data.email, data.password);
 
             // Adjusted for backend response structure
             const token = response.data.data?.tokens?.access_token;
@@ -53,6 +54,7 @@ const Login: React.FC = () => {
             position: 'relative',
             padding: 'var(--space-xl)'
         }}>
+            <SEO title="Admin Login" description="Secure access to the administration panel" />
             {/* Background glow elements */}
             <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '500px', height: '500px', background: 'var(--primary)', opacity: 0.03, filter: 'blur(120px)', borderRadius: '50%' }}></div>
             <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '600px', height: '600px', background: 'var(--primary)', opacity: 0.03, filter: 'blur(150px)', borderRadius: '50%' }}></div>

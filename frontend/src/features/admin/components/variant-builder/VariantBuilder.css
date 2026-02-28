@@ -97,15 +97,13 @@
     border-radius: var(--radius-md);
 }
 
-/* Variant Card - 2 Line Design */
 .variant-card {
     background: var(--bg-surface);
     border: 1px solid var(--primary);
-    /* Theme colored border */
     border-radius: var(--radius-lg);
     margin-bottom: var(--space-sm);
-    overflow: visible;
-    /* Prevent dropdown clipping */
+    overflow: visible !important;
+    /* Force visible for dropdowns and popups */
     transition: var(--transition);
     position: relative;
     z-index: 10;
@@ -173,14 +171,14 @@
     cursor: pointer;
 }
 
-/* Body - Condensed into exactly 2 rows */
 .variant-card-body {
     padding: 0;
     display: flex;
     flex-direction: column;
     border-bottom-left-radius: var(--radius-lg);
     border-bottom-right-radius: var(--radius-lg);
-    overflow: visible;
+    overflow: visible !important;
+    /* Force visible so dropdowns aren't clipped */
 }
 
 /* ROW 1: Attributes | SKU | Pricing */
@@ -217,23 +215,19 @@
 .attributes-group {
     display: flex;
     align-items: center;
-    gap: 12px;
-    /* Increased gap for better spacing */
+    gap: 16px;
     flex: 1;
-    display: flex;
-    flex-wrap: nowrap;
-    /* Prevent wrapping to keep row alignment clean */
-    overflow-x: auto;
-    /* Allow scrolling if too many */
+    flex-wrap: wrap;
+    /* Allow wrapping so dropdowns aren't squished */
     padding-bottom: 4px;
 }
 
-/* Shared Compact Controls */
 .vb-select-custom {
     width: 140px !important;
-    /* Fixed width to prevent squishing */
     min-width: 120px;
     position: relative;
+    z-index: 50;
+    /* Ensure dropdown sits above other elements */
 }
 
 .vb-select-custom .custom-select-trigger {
@@ -250,6 +244,9 @@
     min-width: 100% !important;
     white-space: nowrap !important;
     z-index: 9999 !important;
+    /* Max z-index for dropdown menu */
+    position: absolute;
+    /* Needs absolute position */
 }
 
 .vb-select-custom .custom-select-option {

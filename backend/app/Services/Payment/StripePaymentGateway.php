@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services\Payment;
 
@@ -34,7 +35,7 @@ class StripePaymentGateway implements PaymentGatewayInterface
         ]);
     }
 
-    public function createIntent(float $amount, string $currency, array $options = []): array
+    public function createIntent(int $amount, string $currency, array $options = []): array
     {
         try {
             $amountInSmallestUnit = $this->getAmountInSmallestUnit($amount, $currency);
@@ -68,7 +69,7 @@ class StripePaymentGateway implements PaymentGatewayInterface
         }
     }
 
-    public function charge(float $amount, string $currency, string $source, array $options = []): array
+    public function charge(int $amount, string $currency, string $source, array $options = []): array
     {
         try {
             $amountInSmallestUnit = $this->getAmountInSmallestUnit($amount, $currency);
@@ -105,7 +106,7 @@ class StripePaymentGateway implements PaymentGatewayInterface
         }
     }
 
-    public function refund(string $transactionId, ?float $amount = null): array
+    public function refund(string $transactionId, ?int $amount = null): array
     {
         try {
             $params = ['payment_intent' => $transactionId];
@@ -196,7 +197,7 @@ class StripePaymentGateway implements PaymentGatewayInterface
         return hash_equals($expectedSignature, $v1Signature);
     }
 
-    private function getAmountInSmallestUnit(float $amount, string $currency): int
+    private function getAmountInSmallestUnit(int $amount, string $currency): int
     {
         $zeroDecimalCurrencies = ['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'];
         if (in_array(strtoupper($currency), $zeroDecimalCurrencies)) {

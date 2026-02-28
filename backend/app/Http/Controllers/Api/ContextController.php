@@ -74,10 +74,10 @@ class ContextController extends Controller
             ->mapWithKeys(fn($s) => [str_replace('site.', '', $s->key) => $s->value]);
 
         $siteMetadata = array_merge([
-            'name' => config('app.name', 'Supplement Store'),
+            'name' => config('app.name', 'Shopkart'),
             'logo' => null,
             'favicon' => null,
-            'tagline' => 'Premium Healthcare Supplements',
+            'tagline' => 'Premium Online Shopping',
         ], $siteSettings->toArray());
 
         // 6. Return consolidated payload

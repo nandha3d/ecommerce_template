@@ -1,18 +1,21 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
-use Core\System\Models\SiteSetting;
+use App\Http\Requests\Admin\UpdateThemeRequest;
+use App\Services\ThemeService;
+use App\Repositories\ThemeRepositoryInterface;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\SecurityAuditService;
 
-/**
- * Theme Settings Controller
- * Manages storefront theme colors from admin panel
- */
 class ThemeSettingsController extends Controller
 {
+    use StandardizesApiResponse;
+
     /**
      * Theme keys that can be stored and are public
      */
@@ -39,63 +42,44 @@ class ThemeSettingsController extends Controller
         'theme.muted' => '#6e4a5a',
     ];
 
+    public function __construct(
+        private ThemeService $themeService,
+        private ThemeRepositoryInterface $themeRepository,
+        private SecurityAuditService $auditService
+    ) {}
+
     /**
      * Get current theme settings
      */
     public function index(): JsonResponse
     {
-        $settings = SiteSetting::whereIn('key', $this->themeKeys)
-            ->get()
-            ->mapWithKeys(fn($s) => [$s->key => $s->value]);
+        $settings = $this->themeRepository->getSettings($this->themeKeys);
 
         // Merge with defaults for any missing keys
         $theme = array_merge($this->defaults, $settings->toArray());
 
-        return response()->json([
-            'success' => true,
-            'data' => $theme,
-        ]);
+        return $this->success($theme, 'Theme settings retrieved successfully');
     }
 
     /**
      * Update theme settings
      */
-    public function update(Request $request): JsonResponse
+    public function update(UpdateThemeRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'preset_id' => 'nullable|string|max:50',
-            'primary' => 'nullable|string|regex:/^#[0-9a-fA-F]{6}$/',
-            'bg' => 'nullable|string|regex:/^#[0-9a-fA-F]{6}$/',
-            'surface' => 'nullable|string|regex:/^#[0-9a-fA-F]{6}$/',
-            'border' => 'nullable|string|regex:/^#[0-9a-fA-F]{6}$/',
-            'text' => 'nullable|string|regex:/^#[0-9a-fA-F]{6}$/',
-            'muted' => 'nullable|string|regex:/^#[0-9a-fA-F]{6}$/',
-        ]);
-
-        $updated = [];
-
-        foreach ($validated as $key => $value) {
+        $themeSettings = [];
+        foreach ($request->validated() as $key => $value) {
             if ($value !== null) {
-                $fullKey = 'theme.' . $key;
-                
-                SiteSetting::updateOrCreate(
-                    ['key' => $fullKey],
-                    [
-                        'value' => $value,
-                        'group' => 'theme',
-                        'is_public' => true,
-                    ]
-                );
-                
-                $updated[$fullKey] = $value;
+                $themeSettings['theme.' . $key] = $value;
             }
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Theme settings updated',
-            'data' => $updated,
-        ]);
+        if (empty($themeSettings)) {
+            return $this->error('No settings provided to update', 422);
+        }
+
+        $updated = $this->themeService->updateTheme($themeSettings);
+
+        return $this->success($updated, 'Theme settings updated successfully');
     }
 
     /**
@@ -103,21 +87,8 @@ class ThemeSettingsController extends Controller
      */
     public function reset(): JsonResponse
     {
-        foreach ($this->defaults as $key => $value) {
-            SiteSetting::updateOrCreate(
-                ['key' => $key],
-                [
-                    'value' => $value,
-                    'group' => 'theme',
-                    'is_public' => true,
-                ]
-            );
-        }
+        $this->themeService->resetTheme($this->defaults);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Theme reset to defaults',
-            'data' => $this->defaults,
-        ]);
+        return $this->success($this->defaults, 'Theme reset to defaults successfully');
     }
 }

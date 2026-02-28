@@ -16,6 +16,7 @@ interface SelectProps {
     className?: string;
     style?: React.CSSProperties;
     clearable?: boolean;
+    disabled?: boolean;
 }
 
 export const Select: React.FC<SelectProps> = ({
@@ -26,7 +27,8 @@ export const Select: React.FC<SelectProps> = ({
     label,
     className = '',
     style,
-    clearable = false
+    clearable = false,
+    disabled = false
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -80,8 +82,13 @@ export const Select: React.FC<SelectProps> = ({
             {label && <label className="label">{label}</label>}
             <div
                 ref={triggerRef}
-                className={`custom-select-trigger ${isOpen ? 'open' : ''}`}
-                onClick={() => setIsOpen(!isOpen)}
+                className={`custom-select-trigger ${isOpen ? 'open' : ''} ${disabled ? 'disabled' : ''}`}
+                onClick={() => !disabled && setIsOpen(!isOpen)}
+                style={{
+                    opacity: disabled ? 0.6 : 1,
+                    cursor: disabled ? 'not-allowed' : 'pointer',
+                    backgroundColor: disabled ? 'var(--bg-main)' : undefined
+                }}
             >
                 <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {selectedOption ? selectedOption.label : placeholder}

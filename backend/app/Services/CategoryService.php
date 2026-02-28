@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services;
 
@@ -8,16 +9,12 @@ use App\Models\Category;
 
 class CategoryService
 {
-    protected CategoryRepositoryInterface $categoryRepository;
-    protected MediaService $mediaService;
 
     public function __construct(
-        CategoryRepositoryInterface $categoryRepository,
-        MediaService $mediaService
-    ) {
-        $this->categoryRepository = $categoryRepository;
-        $this->mediaService = $mediaService;
-    }
+        private CategoryRepositoryInterface $categoryRepository,
+        private MediaService $mediaService,
+        private SecurityAuditService $auditService
+    ) {}
 
     public function createCategory(array $data): Category
     {
@@ -37,7 +34,10 @@ class CategoryService
         
         // However, standardising inputs to array for now.
 
-        return $this->categoryRepository->create($data);
+        // Logic here...
+        $category = $this->categoryRepository->create($data);
+        $this->auditService->log('category_create_direct', $category, ['data' => $data]);
+        return $category;
     }
 
     public function updateCategory(int $id, array $data): Category
@@ -49,7 +49,20 @@ class CategoryService
              // Let's keep slug stable unless explicitly changed.
         }
 
-        return $this->categoryRepository->update($category, $data);
+        $updated = $this->categoryRepository->update($category, $data);
+        $this->auditService->log('category_update_direct', $updated, ['id' => $id, 'data' => $data]);
+        return $updated;
+    }
+
+    public function deleteCategory(int $id): bool
+    {
+        $category = $this->categoryRepository->find($id);
+        if (!$category) {
+            return false;
+        }
+
+        $this->auditService->log('category_delete_direct', $category, ['id' => $id]);
+        return $this->categoryRepository->delete($category);
     }
 
     private function generateUniqueSlug(string $name, ?int $excludeId = null): string

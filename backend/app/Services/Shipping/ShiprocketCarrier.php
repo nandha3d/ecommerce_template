@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services\Shipping;
 
@@ -81,7 +82,7 @@ class ShiprocketCarrier implements ShippingCarrierInterface
                 'carrier' => $this->getCode(),
                 'carrier_name' => $this->getName(),
                 'service_type' => $recommendation['courier_name'],
-                'rate' => (float) $recommendation['rate'],
+                'rate' => (int) ($recommendation['rate'] * 100),
                 'estimated_days' => isset($recommendation['etd_hours']) ? (int) ($recommendation['etd_hours'] / 24) : null,
                 'currency' => 'INR',
                 'breakdown' => $recommendation

@@ -1,22 +1,28 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ReturnRequest;
 use App\Services\ReturnService;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\SecurityAuditService;
 
 class AdminReturnManagementController extends Controller
 {
-    protected ReturnService $returnService;
+    use StandardizesApiResponse;
 
-    public function __construct(ReturnService $returnService)
-    {
-        $this->returnService = $returnService;
-    }
+    public function __construct(
+        private ReturnService $returnService,
+        private SecurityAuditService $auditService
+    ) {}
 
+    /**
+     * List all return requests
+     */
     public function index(Request $request): JsonResponse
     {
         $query = ReturnRequest::with('user', 'order');
@@ -25,40 +31,78 @@ class AdminReturnManagementController extends Controller
             $query->where('status', $request->status);
         }
 
-        $returns = $query->latest()->paginate($request->get('limit', 15));
-        return response()->json($returns);
+        $perPage = (int) $request->get('limit', 15);
+        $returns = $query->latest()->paginate($perPage);
+
+        return $this->paginatedSuccess($returns, 'Return requests retrieved successfully');
     }
 
-    public function show(ReturnRequest $returnRequest): JsonResponse
+    /**
+     * Show a single return request
+     */
+    public function show($idOrReturn): JsonResponse
     {
-        return response()->json($returnRequest->load('items.orderItem.product', 'items.orderItem.variant', 'events', 'user', 'order'));
+        if ($idOrReturn instanceof ReturnRequest) {
+            $returnRequest = $idOrReturn;
+        } else {
+            $returnRequest = ReturnRequest::find((int)$idOrReturn);
+        }
+
+        if (!$returnRequest) {
+            return $this->notFound('Return request not found');
+        }
+
+        return $this->resourceSuccess(
+            $returnRequest->load('items.orderItem.product', 'items.orderItem.variant', 'events', 'user', 'order'),
+            'Return request retrieved successfully'
+        );
     }
 
-    public function updateStatus(Request $request, ReturnRequest $returnRequest): JsonResponse
+    /**
+     * Update return status
+     */
+    public function updateStatus(Request $request, int $id): JsonResponse
     {
+        $returnRequest = ReturnRequest::find($id);
+
+        if (!$returnRequest) {
+            return $this->notFound('Return request not found');
+        }
+
         $validated = $request->validate([
             'status' => 'required|string',
             'admin_notes' => 'nullable|string',
         ]);
 
         $this->returnService->updateStatus($returnRequest, $validated['status'], $validated['admin_notes'] ?? null);
+        $this->auditService->log('return_status_update', $returnRequest, ['status' => $validated['status']]);
 
-        return response()->json(['message' => 'Return status updated successfully']);
+        return $this->success([], 'Return status updated successfully');
     }
 
-    public function processRefund(Request $request, ReturnRequest $returnRequest): JsonResponse
+    /**
+     * Process refund for a return
+     */
+    public function processRefund(Request $request, int $id): JsonResponse
     {
+        $returnRequest = ReturnRequest::find($id);
+
+        if (!$returnRequest) {
+            return $this->notFound('Return request not found');
+        }
+
         $validated = $request->validate([
             'amount' => 'required|numeric|min:0',
         ]);
 
         try {
-            // Convert to internal integer (paise)
+            // Convert to internal integer (cents/paise)
             $amountInPaise = (int) round($validated['amount'] * 100);
             $this->returnService->processRefund($returnRequest, $amountInPaise);
-            return response()->json(['message' => 'Refund processed successfully']);
+            $this->auditService->log('return_refund_process', $returnRequest, ['amount' => $amountInPaise]);
+            return $this->success([], 'Refund processed successfully');
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 400);
+            return $this->error($e->getMessage(), 400);
         }
     }
 }

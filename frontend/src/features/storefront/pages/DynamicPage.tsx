@@ -18,25 +18,25 @@ const DynamicPage: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="flex-center min-h-[400px]">
-                <Loader2 className="animate-spin text-primary" size={40} />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '400px' }}>
+                <div className="spinner" style={{ width: '80px', height: '80px', borderTopColor: 'var(--primary)' }} />
             </div>
         );
     }
 
     if (error || !page) {
         return (
-            <div className="flex-center flex-col gap-6 min-h-[400px] text-center px-4">
-                <div className="w-20 h-20 bg-error/10 rounded-full flex items-center justify-center text-error">
-                    <AlertCircle size={40} />
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '400px', gap: 'var(--space-md)' }}>
+                <div style={{ padding: 'var(--space-xl)', background: 'var(--error-bg)', borderRadius: 'var(--radius-full)' }}>
+                    <AlertCircle size={48} style={{ color: 'var(--error)' }} />
                 </div>
-                <div className="space-y-2">
-                    <h2 className="text-2xl font-bold">Page Not Found</h2>
-                    <p className="text-text-dim max-w-md mx-auto">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Page Not Found</h2>
+                    <p style={{ color: 'var(--text-muted)' }}>
                         The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
                     </p>
                 </div>
-                <Link to="/" className="btn btn-primary px-8">
+                <Link to="/" className="btn btn-primary" style={{ padding: 'var(--space-sm) var(--space-xl)' }}>
                     Return Home
                 </Link>
             </div>
@@ -44,7 +44,7 @@ const DynamicPage: React.FC = () => {
     }
 
     return (
-        <div className="animate-in fade-in duration-500">
+        <div className="animate-fade-in" style={{ animationDuration: '0.5s' }}>
             <SEO
                 title={page.meta_title || page.title}
                 description={page.meta_description}
@@ -52,33 +52,29 @@ const DynamicPage: React.FC = () => {
             />
 
             {/* Breadcrumbs or Back Link */}
-            <div className="container-custom py-6">
-                <Link to="/" className="flex items-center gap-2 text-text-dim hover:text-primary transition-colors text-sm font-medium">
+            <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'var(--space-lg) var(--space-md)' }}>
+                <Link to="/" className="btn-link" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-xs)', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
                     <ChevronLeft size={16} />
                     Back to Home
                 </Link>
             </div>
 
-            <article className={`pb-24 ${page.template === 'full-width' ? '' : 'container-custom'}`}>
+            <article style={{ paddingBottom: 'var(--space-4xl)', maxWidth: page.template === 'full-width' ? '100%' : '1200px', margin: '0 auto', padding: '0 var(--space-md)' }}>
                 {/* Header */}
-                <header className="mb-12">
-                    <h1 className="text-4xl md:text-5xl font-extrabold mb-4">{page.title}</h1>
+                <header style={{ marginBottom: 'var(--space-3xl)' }}>
+                    <h1 style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: 'var(--space-md)' }}>{page.title}</h1>
                     {page.published_at && (
-                        <p className="text-text-dim text-sm italic">
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontStyle: 'italic' }}>
                             Last updated: {new Date(page.published_at).toLocaleDateString()}
                         </p>
                     )}
-                    <div className="h-1.5 w-24 bg-primary rounded-full mt-6 shadow-sm shadow-primary/20"></div>
+                    <div style={{ height: '6px', width: '96px', background: 'var(--primary)', borderRadius: 'var(--radius-full)', marginTop: 'var(--space-lg)', boxShadow: '0 4px 6px rgba(var(--primary-h), var(--primary-s), var(--primary-l), 0.2)' }}></div>
                 </header>
 
-                {/* Content */}
+                {/* Content Area */}
                 <div
-                    className="prose prose-lg dark:prose-invert max-w-none 
-                               prose-headings:font-extrabold prose-headings:text-foreground
-                               prose-p:text-text-secondary prose-p:leading-relaxed
-                               prose-strong:text-foreground prose-strong:font-bold
-                               prose-img:rounded-2xl prose-img:shadow-xl
-                               prose-a:text-primary prose-a:no-underline hover:prose-a:underline"
+                    className="dynamic-content"
+                    style={{ lineHeight: 1.8, fontSize: '1.1rem', color: 'var(--text-secondary)' }}
                     dangerouslySetInnerHTML={{ __html: page.content }}
                 />
             </article>

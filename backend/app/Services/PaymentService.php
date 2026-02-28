@@ -1,20 +1,60 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services;
 
 use App\Contracts\PaymentGatewayInterface;
 use App\Models\Order;
 use App\Services\Payment\StripePaymentGateway;
+use App\Services\Payment\RazorpayPaymentGateway;
+use App\Services\Payment\CodPaymentGateway;
+use App\Services\PaymentStateMachine;
+use App\Services\OrderStateMachine;
+use App\Services\InvoiceService;
+use Core\Inventory\Services\InventoryService;
+use Core\Cart\Services\CartService;
+use App\Domain\Pricing\PricingEngine;
+use App\Models\PaymentIntent;
+use App\Enums\PaymentIntentState;
+use App\Enums\OrderState;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
 class PaymentService
 {
     private ConfigurationService $config;
+    private StripePaymentGateway $stripeGateway;
+    private RazorpayPaymentGateway $razorpayGateway;
+    private CodPaymentGateway $codGateway;
+    private PaymentStateMachine $paymentStateMachine;
+    private OrderStateMachine $orderStateMachine;
+    private PricingEngine $pricingEngine;
+    private InventoryService $inventoryService;
+    private InvoiceService $invoiceService;
+    private CartService $cartService;
 
-    public function __construct(ConfigurationService $config)
-    {
+    public function __construct(
+        ConfigurationService $config,
+        StripePaymentGateway $stripeGateway,
+        RazorpayPaymentGateway $razorpayGateway,
+        CodPaymentGateway $codGateway,
+        PaymentStateMachine $paymentStateMachine,
+        OrderStateMachine $orderStateMachine,
+        PricingEngine $pricingEngine,
+        InventoryService $inventoryService,
+        InvoiceService $invoiceService,
+        CartService $cartService
+    ) {
         $this->config = $config;
+        $this->stripeGateway = $stripeGateway;
+        $this->razorpayGateway = $razorpayGateway;
+        $this->codGateway = $codGateway;
+        $this->paymentStateMachine = $paymentStateMachine;
+        $this->orderStateMachine = $orderStateMachine;
+        $this->pricingEngine = $pricingEngine;
+        $this->inventoryService = $inventoryService;
+        $this->invoiceService = $invoiceService;
+        $this->cartService = $cartService;
     }
 
     public function verifyPayment(string $paymentId): bool
@@ -26,15 +66,15 @@ class PaymentService
     private function resolveGateway(string $method = 'card'): PaymentGatewayInterface
     {
         if ($method === 'razorpay') {
-            return app(\App\Services\Payment\RazorpayPaymentGateway::class);
+            return $this->razorpayGateway;
         }
 
         if ($method === 'cod') {
-            return app(\App\Services\Payment\CodPaymentGateway::class);
+            return $this->codGateway;
         }
 
         // Default to Stripe
-        return app(StripePaymentGateway::class);
+        return $this->stripeGateway;
     }
 
     public function processPayment(Order $order, string $source, string $method = 'card'): array
@@ -42,7 +82,7 @@ class PaymentService
         Log::info("Processing payment for Order #{$order->order_number}");
 
         // Rule 8.2: Only ONE intent can succeed
-        if (\App\Models\PaymentIntent::where('order_id', $order->id)->where('status', \App\Enums\PaymentIntentState::SUCCEEDED)->exists()) {
+        if (\App\Models\PaymentIntent::where('order_id', $order->id)->where('status', PaymentIntentState::SUCCEEDED)->exists()) {
             throw new \RuntimeException("Order #{$order->order_number} is already paid.");
         }
 
@@ -52,7 +92,7 @@ class PaymentService
             'order_id' => $order->id,
             'amount' => $order->total,
             'currency' => $order->currency ?? 'USD',
-            'status' => \App\Enums\PaymentIntentState::CREATED,
+            'status' => PaymentIntentState::CREATED,
             'payment_method' => $method,
             'metadata' => ['order_id' => $order->id],
         ]);
@@ -76,7 +116,7 @@ class PaymentService
         $intent = \App\Models\PaymentIntent::create([
             'amount' => $session->total,
             'currency' => $session->currency,
-            'status' => \App\Enums\PaymentIntentState::CREATED,
+            'status' => PaymentIntentState::CREATED,
             'payment_method' => $method,
             'metadata' => array_merge([
                 'checkout_session_id' => $session->id,
@@ -118,7 +158,7 @@ class PaymentService
             'order_id' => $order->id,
             'amount' => $order->total,
             'currency' => $order->currency,
-            'status' => \App\Enums\PaymentIntentState::CREATED,
+            'status' => PaymentIntentState::CREATED,
             'payment_method' => $method,
             'gateway_id' => $gatewayIntent['transaction_id'],
             'metadata' => [
@@ -184,11 +224,9 @@ class PaymentService
 
     private function executeCharge(\App\Models\PaymentIntent $intent, string $source, string $description): array
     {
-        $stateMachine = app(\App\Services\PaymentStateMachine::class);
-
         try {
             // Updated to Processing
-            $stateMachine->transition($intent, \App\Enums\PaymentIntentState::PROCESSING);
+            $this->paymentStateMachine->transition($intent, PaymentIntentState::PROCESSING);
 
             $gateway = $this->resolveGateway($intent->payment_method);
 
@@ -207,19 +245,19 @@ class PaymentService
             if ($response['success']) {
                 $intent->gateway_id = $response['transaction_id'];
                 $intent->metadata = array_merge($intent->metadata ?? [], ['raw_response' => $response]);
-                $stateMachine->transition($intent, \App\Enums\PaymentIntentState::SUCCEEDED);
+                $this->paymentStateMachine->transition($intent, PaymentIntentState::SUCCEEDED);
 
                 return ['success' => true, 'transaction_id' => $response['transaction_id']];
             } else {
                 $intent->metadata = array_merge($intent->metadata ?? [], ['error_message' => $response['message'] ?? 'Unknown']);
-                $stateMachine->transition($intent, \App\Enums\PaymentIntentState::FAILED);
+                $this->paymentStateMachine->transition($intent, PaymentIntentState::FAILED);
 
                 Log::error("Payment failed: " . ($response['message'] ?? 'Unknown error'));
                 return ['success' => false, 'message' => $response['message'] ?? 'Payment failed'];
             }
         } catch (\Exception $e) {
             $intent->metadata = array_merge($intent->metadata ?? [], ['exception' => $e->getMessage()]);
-            $stateMachine->transition($intent, \App\Enums\PaymentIntentState::FAILED);
+            $this->paymentStateMachine->transition($intent, PaymentIntentState::FAILED);
             throw $e;
         }
     }
@@ -237,8 +275,6 @@ class PaymentService
         try {
             // 🔥 CRITICAL: Re-calculate price to prevent tampering
             // We re-calculate based on the current order items to ensure they match the pricing rules
-            /** @var \App\Domain\Pricing\PricingEngine $pricingEngine */
-            $pricingEngine = app(\App\Domain\Pricing\PricingEngine::class);
             
             // Re-fetch order with items for fresh state
             $order->load(['items.variant', 'user', 'priceSnapshot']);
@@ -294,20 +330,19 @@ class PaymentService
             }
 
             // ✅ Verification passed - process payment
-            $stateMachine = app(OrderStateMachine::class);
-            $stateMachine->transition($order, \App\Enums\OrderState::PAID, [
+            $this->orderStateMachine->transition($order, OrderState::PAID, [
                 'reason' => 'Webhook: Payment Success',
                 'transaction_id' => $transactionId
             ]);
 
-            app(\Core\Inventory\Services\InventoryService::class)->commit($order);
-            app(\App\Services\InvoiceService::class)->generateInvoice($order);
+            $this->inventoryService->commit($order);
+            $this->invoiceService->generateInvoice($order);
 
             // Finalize Cart
             if ($order->cart_id) {
                 $cart = \App\Models\Cart::find($order->cart_id);
                 if ($cart) {
-                    app(\Core\Cart\Services\CartService::class)->finalizeCheckout($cart);
+                    $this->cartService->finalizeCheckout($cart);
                     $cart->items()->delete(); // Clear cart items
                 }
             }
@@ -361,8 +396,8 @@ class PaymentService
         ], $context));
 
         $order->update([
-            'status' => \App\Enums\OrderState::FRAUD_DETECTED,
-            'payment_status' => 'failed',
+            'status' => OrderState::FRAUD_DETECTED,
+            'payment_status' => PaymentIntentState::FAILED->value,
         ]);
         
         // Block user optionally?
@@ -391,12 +426,11 @@ class PaymentService
     public function handlePaymentFailure(Order $order, string $reason): void
     {
         DB::transaction(function () use ($order, $reason) {
-            $stateMachine = app(OrderStateMachine::class);
-            $stateMachine->transition($order, \App\Enums\OrderState::FAILED, [
+            $this->orderStateMachine->transition($order, OrderState::FAILED, [
                 'reason' => 'Webhook: Payment Failed - ' . $reason
             ]);
 
-            app(\Core\Inventory\Services\InventoryService::class)->release($order);
+            $this->inventoryService->release($order);
         });
     }
 

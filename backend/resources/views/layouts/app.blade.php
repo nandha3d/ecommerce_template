@@ -6,7 +6,7 @@
     
     <!-- Dynamic SEO -->
     <title>@yield('title', config('app.name') . ' - Premium Products')</title>
-    <meta name="description" content="@yield('description', 'Premium supplements for health')">
+    <meta name="description" content="@yield('description', 'Premium products for your lifestyle')">
     <link rel="canonical" href="{{ url()->current() }}">
     
     <!-- Fonts -->
@@ -109,7 +109,7 @@
                     <span class="text-xl font-bold">{{ config('app.name') }}</span>
                 </div>
                 <p class="text-gray-400 text-sm leading-relaxed">
-                    Premium scientifically-backed supplements designed to help you reach your peak performance goals faster and safer.
+                    Premium products designed to help you reach your daily goals faster and safer.
                 </p>
                 <div class="flex gap-4 pt-2">
                     <!-- Social Icons (Placeholder) -->

@@ -22,7 +22,7 @@ const initialState: AuthState = {
     user: null,
     token: localStorage.getItem('auth_token'),
     isAuthenticated: !!localStorage.getItem('auth_token'),
-    loading: false,
+    loading: !!localStorage.getItem('auth_token'),
 };
 
 export const fetchProfile = createAsyncThunk(

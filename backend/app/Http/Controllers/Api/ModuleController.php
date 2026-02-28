@@ -1,21 +1,24 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Module;
 use App\Services\ModuleManager;
+use App\Services\SecurityAuditService;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
 class ModuleController extends Controller
 {
-    protected ModuleManager $moduleManager;
+    use StandardizesApiResponse;
 
-    public function __construct(ModuleManager $moduleManager)
-    {
-        $this->moduleManager = $moduleManager;
-    }
+    public function __construct(
+        private ModuleManager $moduleManager,
+        private SecurityAuditService $auditService
+    ) {}
 
     /**
      * Get all modules
@@ -24,11 +27,10 @@ class ModuleController extends Controller
     {
         $modules = $this->moduleManager->all();
 
-        return response()->json([
-            'success' => true,
-            'data' => $modules,
+        return $this->success([
+            'modules' => $modules,
             'features' => $this->moduleManager->getFeatureFlags(),
-        ]);
+        ], 'Modules retrieved successfully');
     }
 
     /**
@@ -36,10 +38,7 @@ class ModuleController extends Controller
      */
     public function features(): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'data' => $this->moduleManager->getFeatureFlags(),
-        ]);
+        return $this->success($this->moduleManager->getFeatureFlags(), 'Features retrieved successfully');
     }
 
     /**
@@ -48,19 +47,21 @@ class ModuleController extends Controller
     public function toggle(string $slug): JsonResponse
     {
         try {
-            $this->moduleManager->toggle($slug);
+            $result = $this->moduleManager->toggle($slug);
             $module = Module::where('slug', $slug)->first();
 
-            return response()->json([
-                'success' => true,
-                'message' => $module->is_active ? 'Module enabled' : 'Module disabled',
-                'data' => $module,
-            ]);
+            if ($result['success'] ?? false) {
+                $this->auditService->log('module_toggle', $module, [
+                    'slug' => $slug,
+                    'is_active' => $result['is_active'],
+                    'updated_by' => auth()->id()
+                ]);
+                return $this->success($module, $result['message']);
+            }
+
+            return $this->error($result['message'] ?? 'Failed to toggle module', 400);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 400);
+            return $this->error($e->getMessage(), 400);
         }
     }
 
@@ -77,16 +78,15 @@ class ModuleController extends Controller
             $this->moduleManager->updateConfig($slug, $validated['config']);
             $module = Module::where('slug', $slug)->first();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Configuration updated',
-                'data' => $module,
+            $this->auditService->log('module_config_updated', $module, [
+                'slug' => $slug,
+                'updated_fields' => array_keys($validated['config']),
+                'updated_by' => auth()->id()
             ]);
+
+            return $this->success($module, 'Configuration updated successfully');
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 400);
+            return $this->error($e->getMessage(), 400);
         }
     }
 }

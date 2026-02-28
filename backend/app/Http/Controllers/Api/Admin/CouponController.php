@@ -1,69 +1,60 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreCouponRequest;
+use App\Http\Requests\Admin\UpdateCouponRequest;
+use App\Http\Resources\CouponResource;
 use App\Models\Coupon;
-use Illuminate\Http\Request;
+use App\Services\CouponService;
+use App\Services\SecurityAuditService;
+use App\Repositories\CouponRepositoryInterface;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Request;
 
 class CouponController extends Controller
 {
+    use StandardizesApiResponse;
+
+    public function __construct(
+        private CouponService $couponService,
+        private CouponRepositoryInterface $couponRepository,
+        private SecurityAuditService $auditService
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Coupon::query();
+        $perPage = (int) ($request->per_page ?? 15);
+        $filters = $request->only(['search', 'status']);
+        
+        $coupons = $this->couponRepository->getAll($filters, $perPage);
 
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where('code', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
-        }
-
-        if ($request->has('status')) {
-            if ($request->status === 'active') {
-                $query->where('is_active', true);
-            } elseif ($request->status === 'inactive') {
-                $query->where('is_active', false);
-            }
-        }
-
-        $coupons = $query->latest()->paginate($request->per_page ?? 15);
-
-        return response()->json([
-            'success' => true,
-            'data' => $coupons
-        ]);
+        return $this->success(
+            CouponResource::collection($coupons),
+            'Coupons retrieved'
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreCouponRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => 'required|string|unique:coupons,code|max:50',
-            'description' => 'nullable|string|max:255',
-            'type' => 'required|in:percentage,fixed',
-            'value' => 'required|numeric|min:0',
-            'min_order_amount' => 'nullable|numeric|min:0',
-            'usage_limit' => 'nullable|integer|min:1',
-            'max_uses_per_user' => 'nullable|integer|min:1',
-            'starts_at' => 'nullable|date',
-            'expires_at' => 'nullable|date|after_or_equal:starts_at',
-            'is_active' => 'boolean'
-        ]);
+        $coupon = $this->couponService->create($request->validated());
+        
+        $this->auditService->log('coupon_create', $coupon, ['created_by' => auth()->id()]);
 
-        $coupon = Coupon::create($validated);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Coupon created successfully',
-            'data' => $coupon
-        ], 201);
+        return $this->resourceSuccess(
+            new CouponResource($coupon),
+            'Coupon created successfully',
+            201
+        );
     }
 
     /**
@@ -71,55 +62,34 @@ class CouponController extends Controller
      */
     public function show($id): JsonResponse
     {
-        $coupon = Coupon::find($id);
+        $coupon = $this->couponRepository->find((int)$id);
 
         if (!$coupon) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Coupon not found'
-            ], 404);
+            return $this->error('Coupon not found', 404);
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => $coupon
-        ]);
+        return $this->resourceSuccess(new CouponResource($coupon));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id): JsonResponse
+    public function update(UpdateCouponRequest $request, $id): JsonResponse
     {
-        $coupon = Coupon::find($id);
+        $coupon = $this->couponRepository->find((int)$id);
 
         if (!$coupon) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Coupon not found'
-            ], 404);
+            return $this->error('Coupon not found', 404);
         }
 
-        $validated = $request->validate([
-            'code' => ['sometimes', 'string', 'max:50', Rule::unique('coupons')->ignore($coupon->id)],
-            'description' => 'nullable|string|max:255',
-            'type' => 'sometimes|in:percentage,fixed',
-            'value' => 'sometimes|numeric|min:0',
-            'min_order_amount' => 'nullable|numeric|min:0',
-            'usage_limit' => 'nullable|integer|min:1',
-            'max_uses_per_user' => 'nullable|integer|min:1',
-            'starts_at' => 'nullable|date',
-            'expires_at' => 'nullable|date|after_or_equal:starts_at',
-            'is_active' => 'boolean'
-        ]);
+        $updatedCoupon = $this->couponService->update($coupon, $request->validated());
+        
+        $this->auditService->log('coupon_update', $updatedCoupon, ['updated_by' => auth()->id()]);
 
-        $coupon->update($validated);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Coupon updated successfully',
-            'data' => $coupon
-        ]);
+        return $this->resourceSuccess(
+            new CouponResource($updatedCoupon),
+            'Coupon updated successfully'
+        );
     }
 
     /**
@@ -127,20 +97,16 @@ class CouponController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        $coupon = Coupon::find($id);
+        $coupon = $this->couponRepository->find((int)$id);
 
         if (!$coupon) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Coupon not found'
-            ], 404);
+            return $this->error('Coupon not found', 404);
         }
 
-        $coupon->delete();
+        $this->couponService->delete($coupon);
+        
+        $this->auditService->log('coupon_delete', $coupon, ['deleted_by' => auth()->id()]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Coupon deleted successfully'
-        ]);
+        return $this->success([], 'Coupon deleted successfully');
     }
 }

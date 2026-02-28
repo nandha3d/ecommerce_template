@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $product->name }} | Supplement Ecommerce</title>
+    <title>{{ $product->name }} | Shopkart</title>
     <meta name="description" content="{{ $product->description }}">
     <meta name="keywords" content="{{ $product->meta_keywords ?? 'supplements, health, fitness' }}">
     
@@ -26,7 +26,7 @@
       "sku": "{{ $product->defaultVariant->sku ?? $product->sku }}",
       "brand": {
           "@type": "Brand",
-          "name": "{{ $product->brand->name ?? 'Supplement Brand' }}"
+          "name": "{{ $product->brand->name ?? 'Shopkart Brand' }}"
       },
       "offers": {
         "@type": "Offer",

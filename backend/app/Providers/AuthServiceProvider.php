@@ -11,6 +11,7 @@ use App\Models\Cart;
 use App\Models\User;
 use App\Models\Address;
 use App\Models\PaymentTransaction;
+use App\Models\Brand;
 use App\Policies\ProductPolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\OrderPolicy;
@@ -18,14 +19,10 @@ use App\Policies\CartPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\AddressPolicy;
 use App\Policies\PaymentPolicy;
+use App\Policies\BrandPolicy;
 
 class AuthServiceProvider extends ServiceProvider
 {
-    /**
-     * The model to policy mappings for the application.
-     *
-     * @var array<class-string, class-string>
-     */
     protected $policies = [
         Product::class => ProductPolicy::class,
         Category::class => CategoryPolicy::class,
@@ -34,6 +31,7 @@ class AuthServiceProvider extends ServiceProvider
         User::class => UserPolicy::class,
         Address::class => AddressPolicy::class,
         PaymentTransaction::class => PaymentPolicy::class,
+        Brand::class => BrandPolicy::class,
     ];
 
     /**

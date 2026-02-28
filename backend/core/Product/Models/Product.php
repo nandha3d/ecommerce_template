@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace Core\Product\Models;
 
@@ -324,6 +325,16 @@ class Product extends Model
     public function setSalePriceAttribute($value)
     {
         $this->attributes['sale_price'] = $value ? (int) round($value * 100) : null;
+    }
+
+    public function getCostPriceAttribute($value)
+    {
+        return $value ? ($value / 100) : null;
+    }
+
+    public function setCostPriceAttribute($value)
+    {
+        $this->attributes['cost_price'] = $value ? (int) round($value * 100) : null;
     }
 
     /**

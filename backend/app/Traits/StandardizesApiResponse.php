@@ -64,9 +64,19 @@ trait StandardizesApiResponse
 
     /**
      * Send a standardized error response.
+     *
+     * Supports two calling conventions:
+     *   error('msg', 'ERROR_CODE', 400)  — explicit error code
+     *   error('msg', 400)               — shorthand (errorCode = null, httpCode = 400)
      */
-    protected function error(string $message = 'Error', ?string $errorCode = null, int $code = 400, mixed $data = null): JsonResponse
+    protected function error(string $message = 'Error', string|int|null $errorCode = null, int $code = 400, mixed $data = null): JsonResponse
     {
+        // Backward-compat: if $errorCode is an int, treat it as the HTTP status code
+        if (is_int($errorCode)) {
+            $code = $errorCode;
+            $errorCode = null;
+        }
+
         $response = [
             'success' => false,
             'request_id' => request()->attributes->get('request_id'),

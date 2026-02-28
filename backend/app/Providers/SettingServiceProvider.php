@@ -14,9 +14,7 @@ class SettingServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(SystemSettingService::class, function ($app) {
-            return new SystemSettingService();
-        });
+        $this->app->singleton(SystemSettingService::class);
     }
 
     /**
@@ -26,7 +24,7 @@ class SettingServiceProvider extends ServiceProvider
     {
         // Safety check: Don't try to query if migration hasn't run
         // This prevents crash during 'php artisan migrate'
-        if (!Schema::hasTable('system_settings')) {
+        if (!Schema::hasTable('site_settings')) {
             return;
         }
 
@@ -49,7 +47,7 @@ class SettingServiceProvider extends ServiceProvider
             // Using DB/Cache directly here is often safer for Bootstrapping.
             
             $settings = \Illuminate\Support\Facades\Cache::rememberForever('system_settings.boot', function () {
-               return \App\Models\SystemSetting::all()->mapWithKeys(function ($item) {
+               return \Core\System\Models\SiteSetting::all()->mapWithKeys(function ($item) {
                    return [$item->key => $item->getValueAttribute($item->value)];
                })->toArray();
             });

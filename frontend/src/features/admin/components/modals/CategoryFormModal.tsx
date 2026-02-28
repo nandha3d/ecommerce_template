@@ -1,9 +1,12 @@
 import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { createPortal } from 'react-dom';
+import { useForm, Controller } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { X, Loader2, Upload } from 'lucide-react';
+import { Loader2, Upload } from 'lucide-react';
 import { adminService } from '../../../../services/adminService';
 import { Button } from '../../../../components/ui/Button';
+import { Modal } from '../../../../components/ui/Modal';
+import { Select } from '../../../../components/ui/Select';
 import { toast } from 'react-hot-toast';
 
 interface CategoryFormModalProps {
@@ -22,7 +25,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
     const queryClient = useQueryClient();
     const isEdit = !!initialData;
 
-    const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm({
+    const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
         defaultValues: {
             name: '',
             parent_id: '',
@@ -37,7 +40,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
             if (initialData) {
                 reset({
                     name: initialData.name,
-                    parent_id: initialData.parent_id || '',
+                    parent_id: initialData.parent_id?.toString() || '',
                     description: initialData.description || '',
                     is_active: initialData.is_active ?? true,
                     image: null // Reset image input
@@ -63,6 +66,14 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
 
     const categories = categoriesData?.data?.data || [];
 
+    // Build parent category options for themed Select
+    const parentOptions = [
+        { value: '', label: 'None (Top Level)' },
+        ...categories
+            .filter((cat: any) => cat.id !== initialData?.id)
+            .map((cat: any) => ({ value: cat.id.toString(), label: cat.name }))
+    ];
+
     const mutation = useMutation({
         mutationFn: async (data: any) => {
             const formData = new FormData();
@@ -78,9 +89,9 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
             // For Laravel PUT/PATCH with FormData, we need _method=PUT
             if (isEdit) {
                 formData.append('_method', 'PUT');
-                return adminService.updateCategory(initialData.id, formData);
+                return adminService.updateCategory(initialData.id, formData as any);
             }
-            return adminService.createCategory(formData);
+            return adminService.createCategory(formData as any);
         },
         onSuccess: (response) => {
             queryClient.invalidateQueries({ queryKey: ['admin-categories'] });
@@ -93,89 +104,95 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
         }
     });
 
-    if (!isOpen) return null;
-
     const onSubmit = (data: any) => {
         mutation.mutate(data);
     };
 
     return (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-surface rounded-lg shadow-xl w-full max-w-md border border-border">
-                <div className="flex items-center justify-between p-4 border-b border-border">
-                    <h3 className="text-lg font-semibold text-text-main">
-                        {isEdit ? 'Edit Category' : 'Add New Category'}
-                    </h3>
-                    <button onClick={onClose} className="text-text-muted hover:text-text-main">
-                        <X size={20} />
-                    </button>
+        <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Edit Category' : 'Add New Category'} maxWidth="md">
+            <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Category Name *</label>
+                    <input
+                        {...register('name', { required: 'Name is required' })}
+                        className="form-input"
+                        placeholder="e.g. Proteins"
+                    />
+                    {errors.name && <span style={{ fontSize: '0.75rem', color: 'var(--error)' }}>{errors.name.message as string}</span>}
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="p-4 space-y-4">
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Category Name *</label>
-                        <input
-                            {...register('name', { required: 'Name is required' })}
-                            className="input"
-                            placeholder="e.g. Proteins"
-                        />
-                        {errors.name && <span className="text-xs text-error">{errors.name.message as string}</span>}
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Parent Category</label>
-                        <select {...register('parent_id')} className="input">
-                            <option value="">None (Top Level)</option>
-                            {categories.map((cat: any) => (
-                                // Prevent selecting self as parent or children (simplified for now)
-                                cat.id !== initialData?.id && (
-                                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                                )
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Description</label>
-                        <textarea
-                            {...register('description')}
-                            className="input min-h-[80px]"
-                            placeholder="Short description..."
-                        />
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Image</label>
-                        <div className="border border-border dashed rounded-md p-4 text-center cursor-pointer hover:bg-neutral transition-colors relative">
-                            <input
-                                type="file"
-                                {...register('image')}
-                                accept="image/*"
-                                className="absolute inset-0 opacity-0 cursor-pointer"
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Parent Category</label>
+                    <Controller
+                        name="parent_id"
+                        control={control}
+                        render={({ field }) => (
+                            <Select
+                                options={parentOptions}
+                                value={field.value}
+                                onChange={field.onChange}
+                                placeholder="Select parent category"
+                                clearable
                             />
-                            <div className="flex flex-col items-center">
-                                <Upload size={20} className="text-text-muted mb-2" />
-                                <span className="text-xs text-text-secondary">Click to upload image</span>
-                            </div>
+                        )}
+                    />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Description</label>
+                    <textarea
+                        {...register('description')}
+                        className="form-input"
+                        style={{ minHeight: '80px', resize: 'vertical' }}
+                        placeholder="Short description..."
+                    />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Image</label>
+                    <div style={{
+                        border: '2px dashed var(--border)',
+                        borderRadius: 'var(--radius-md)',
+                        padding: 'var(--space-lg)',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                        position: 'relative',
+                        background: 'var(--bg-main)',
+                        transition: 'var(--transition)',
+                    }}>
+                        <input
+                            type="file"
+                            {...register('image')}
+                            accept="image/*"
+                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }}
+                        />
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-xs)' }}>
+                            <Upload size={20} style={{ color: 'var(--text-muted)' }} />
+                            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Click to upload image</span>
                         </div>
                     </div>
+                </div>
 
-                    <div className="flex items-center gap-2">
-                        <input type="checkbox" {...register('is_active')} id="is_active" className="rounded border-border text-primary focus:ring-primary" />
-                        <label htmlFor="is_active" className="text-sm text-text-main">Active</label>
-                    </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                    <input
+                        type="checkbox"
+                        {...register('is_active')}
+                        id="is_active"
+                        style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }}
+                    />
+                    <label htmlFor="is_active" style={{ fontSize: '0.875rem', color: 'var(--text-main)' }}>Active</label>
+                </div>
 
-                    <div className="flex justify-end gap-3 pt-2">
-                        <Button variant="outline" type="button" onClick={onClose}>
-                            Cancel
-                        </Button>
-                        <Button type="submit" disabled={mutation.isPending}>
-                            {mutation.isPending ? <Loader2 className="animate-spin mr-2" size={16} /> : null}
-                            {isEdit ? 'Update Category' : 'Create Category'}
-                        </Button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
+                    <Button variant="outline" type="button" onClick={onClose}>
+                        Cancel
+                    </Button>
+                    <Button type="submit" disabled={mutation.isPending}>
+                        {mutation.isPending ? <Loader2 className="animate-spin" size={16} style={{ marginRight: '8px' }} /> : null}
+                        {isEdit ? 'Update Category' : 'Create Category'}
+                    </Button>
+                </div>
+            </form>
+        </Modal>
     );
 };

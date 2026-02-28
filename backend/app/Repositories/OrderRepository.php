@@ -44,4 +44,56 @@ class OrderRepository implements OrderRepositoryInterface
     {
         return $order->delete();
     }
+
+    public function getAllWithFilters(array $filters, int $perPage = 20): LengthAwarePaginator
+    {
+        $query = Order::with(['user', 'billingAddress', 'shippingAddress']);
+
+        if (isset($filters['search'])) {
+            $search = $filters['search'];
+            $query->where('order_number', 'like', "%{$search}%");
+        }
+
+        if (isset($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (isset($filters['payment_status'])) {
+            $query->where('payment_status', $filters['payment_status']);
+        }
+
+        if (isset($filters['user_id'])) {
+            $query->where('user_id', $filters['user_id']);
+        }
+
+        if (isset($filters['date_from'])) {
+            $query->whereDate('created_at', '>=', $filters['date_from']);
+        }
+        
+        if (isset($filters['date_to'])) {
+            $query->whereDate('created_at', '<=', $filters['date_to']);
+        }
+
+        return $query->latest()->paginate($perPage);
+    }
+
+    public function getAdminStats(): array
+    {
+        $totalOrders = Order::count();
+        $totalRevenue = Order::where('status', '!=', \App\Enums\OrderState::CANCELLED)
+                             ->where('status', '!=', \App\Enums\OrderState::FAILED)
+                             ->sum('total');
+
+        $pendingCount = Order::where('status', \App\Enums\OrderState::PENDING)->count();
+        $completedCount = Order::where('status', \App\Enums\OrderState::COMPLETED)->count();
+        $shippedCount = Order::where('status', \App\Enums\OrderState::SHIPPED)->count();
+
+        return [
+            'total_orders' => $totalOrders,
+            'total_revenue' => $totalRevenue / 100, // Convert cents to whole
+            'pending_orders' => $pendingCount,
+            'completed_orders' => $completedCount,
+            'shipped_orders' => $shippedCount,
+        ];
+    }
 }

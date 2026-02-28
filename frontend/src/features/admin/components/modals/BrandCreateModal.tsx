@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { adminService } from '../../../../services/adminService';
 import { Button } from '../../../../components/ui/Button';
+import { Modal } from '../../../../components/ui/Modal';
 import { toast } from 'react-hot-toast';
 
 interface BrandFormModalProps {
@@ -64,69 +65,62 @@ export const BrandFormModal: React.FC<BrandFormModalProps> = ({ isOpen, onClose,
         }
     });
 
-    if (!isOpen) return null;
-
     const onSubmit = (data: any) => {
         mutation.mutate(data);
     };
 
     return (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-surface rounded-lg shadow-xl w-full max-w-md border border-border">
-                <div className="flex items-center justify-between p-4 border-b border-border">
-                    <h3 className="text-lg font-semibold text-text-main">
-                        {isEdit ? 'Edit Brand' : 'Add New Brand'}
-                    </h3>
-                    <button onClick={onClose} className="text-text-muted hover:text-text-main">
-                        <X size={20} />
-                    </button>
+        <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Edit Brand' : 'Add New Brand'} maxWidth="md">
+            <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Brand Name *</label>
+                    <input
+                        {...register('name', { required: 'Name is required' })}
+                        className="form-input"
+                        placeholder="e.g. Optimum Nutrition"
+                    />
+                    {errors.name && <span style={{ fontSize: '0.75rem', color: 'var(--error)' }}>{errors.name.message}</span>}
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="p-4 space-y-4">
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Brand Name *</label>
-                        <input
-                            {...register('name', { required: 'Name is required' })}
-                            className="form-input"
-                            placeholder="e.g. Optimum Nutrition"
-                        />
-                        {errors.name && <span className="text-xs text-error">{errors.name.message}</span>}
-                    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Slug (Optional)</label>
+                    <input
+                        {...register('slug')}
+                        className="form-input"
+                        placeholder="Leave empty to auto-generate"
+                    />
+                </div>
 
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Slug (Optional)</label>
-                        <input
-                            {...register('slug')}
-                            className="form-input"
-                            placeholder="Leave empty to auto-generate"
-                        />
-                    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Description</label>
+                    <textarea
+                        {...register('description')}
+                        className="form-input"
+                        style={{ minHeight: '80px', resize: 'vertical' }}
+                        placeholder="Short description..."
+                    />
+                </div>
 
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Description</label>
-                        <textarea
-                            {...register('description')}
-                            className="form-input min-h-[80px]"
-                            placeholder="Short description..."
-                        />
-                    </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                    <input
+                        type="checkbox"
+                        {...register('is_active')}
+                        id="is_active_brand"
+                        style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }}
+                    />
+                    <label htmlFor="is_active_brand" style={{ fontSize: '0.875rem', color: 'var(--text-main)' }}>Active</label>
+                </div>
 
-                    <div className="flex items-center gap-2">
-                        <input type="checkbox" {...register('is_active')} id="is_active_brand" />
-                        <label htmlFor="is_active_brand" className="text-sm text-text-main">Active</label>
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-2">
-                        <Button variant="ghost" type="button" onClick={onClose}>
-                            Cancel
-                        </Button>
-                        <Button type="submit" isLoading={mutation.isPending}>
-                            {isEdit ? 'Update Brand' : 'Create Brand'}
-                        </Button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
+                    <Button variant="outline" type="button" onClick={onClose}>
+                        Cancel
+                    </Button>
+                    <Button type="submit" isLoading={mutation.isPending}>
+                        {isEdit ? 'Update Brand' : 'Create Brand'}
+                    </Button>
+                </div>
+            </form>
+        </Modal>
     );
 };
 

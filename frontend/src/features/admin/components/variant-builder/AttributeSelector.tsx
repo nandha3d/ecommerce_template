@@ -10,13 +10,17 @@ interface AttributeSelectorProps {
 import { Select } from '../../../../components/ui/Select';
 
 const AttributeSelector: React.FC<AttributeSelectorProps> = ({ attribute, value, onChange }) => {
+    if (!attribute || !attribute.name || String(attribute.name).trim() === '' || String(attribute.name).toLowerCase() === 'null') {
+        return null;
+    }
+
     const options = (attribute.options || []).map(opt => ({
         value: opt.value,
         label: opt.value
     }));
 
     return (
-        <div className="attribute-field">
+        <div className="attribute-field" style={{ marginRight: '16px' }}>
             {attribute.options && attribute.options.length > 0 ? (
                 <Select
                     options={options}

@@ -63,4 +63,20 @@ class ProductPolicy
     {
         return $user->role === 'super_admin';
     }
+
+    /**
+     * Determine whether the user can perform bulk delete.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return in_array($user->role, ['admin', 'super_admin']);
+    }
+
+    /**
+     * Determine whether the user can perform bulk updates.
+     */
+    public function bulkUpdate(User $user): bool
+    {
+        return in_array($user->role, ['admin', 'super_admin']);
+    }
 }

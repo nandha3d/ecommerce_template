@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services;
 
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use App\Services\PaymentService;
 use App\Services\InvoiceService;
 use App\Services\SecurityAuditService;
+use App\Services\CartStateMachine;
 
 class OrderService
 {
@@ -26,6 +28,7 @@ class OrderService
     private SecurityAuditService $auditService;
     private OrderStateMachine $stateMachine;
     private \Core\Cart\Services\CartService $cartService;
+    private CartStateMachine $cartStateMachine;
 
     public function __construct(
         CreateOrderAction $createOrderAction,
@@ -36,7 +39,8 @@ class OrderService
         \App\Services\Checkout\CheckoutSessionManager $checkoutSessionManager,
         SecurityAuditService $auditService,
         OrderStateMachine $stateMachine,
-        \Core\Cart\Services\CartService $cartService
+        \Core\Cart\Services\CartService $cartService,
+        CartStateMachine $cartStateMachine
     ) {
         $this->createOrderAction = $createOrderAction;
         $this->inventoryService = $inventoryService;
@@ -47,6 +51,7 @@ class OrderService
         $this->auditService = $auditService;
         $this->stateMachine = $stateMachine;
         $this->cartService = $cartService;
+        $this->cartStateMachine = $cartStateMachine;
     }
 
     public function getUserOrders(User $user, int $perPage = 10)
@@ -150,10 +155,8 @@ class OrderService
                         ]);
                         $this->inventoryService->release($order);
 
-                        // Unlock Cart for Retry?
-                        // If we fail, we want user to retry using SAME cart.
-                        $cart->status = 'active';
-                        $cart->save();
+                        // Unlock Cart for Retry via StateMachine
+                        $this->cartStateMachine->transition($cart, CartStateMachine::STATE_ACTIVE, ['reason' => 'Payment failure — cart unlocked for retry']);
                     });
 
                     // Re-throw to inform controller
@@ -220,5 +223,24 @@ class OrderService
             Log::error('Order cancellation failed: ' . $e->getMessage());
             throw $e;
         }
+    }
+
+    /**
+     * Admin-driven state transition. Goes through OrderStateMachine.
+     */
+    public function transitionOrderStatus(Order $order, OrderState $newState, string $reason = 'Admin action'): Order
+    {
+        DB::transaction(function () use ($order, $newState, $reason) {
+            $this->stateMachine->transition($order, $newState, [
+                'reason' => $reason,
+                'user_id' => auth()->id(),
+            ]);
+            $this->auditService->log('admin_order_transition', $order, [
+                'new_status' => $newState->value,
+                'reason' => $reason,
+            ]);
+        });
+
+        return $order->fresh();
     }
 }

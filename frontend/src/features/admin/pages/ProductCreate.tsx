@@ -127,9 +127,10 @@ const ProductCreate: React.FC = () => {
 
     useEffect(() => {
         if (productData?.data?.data) {
+            // @ts-ignore
             reset(productData.data.data);
         } else if (productData?.data) {
-            // Fallback if data is not nested
+            // @ts-ignore
             reset(productData.data);
         }
     }, [productData, reset]);
@@ -161,16 +162,21 @@ const ProductCreate: React.FC = () => {
     const currentVariants = watch('variants');
 
     // Helper to get full image URL
-    const getFullImageUrl = (path: string) => {
+    const getFullImageUrl = (path: any) => {
         if (!path) return '';
+        // If it's an object with a url property, extract it
+        if (typeof path === 'object' && path.url) path = path.url;
+        if (typeof path !== 'string') return '';
         if (path.startsWith('http')) return path;
+
         const info = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
         // Extract base URL (e.g. http://localhost:8000)
         try {
             const url = new URL(info);
-            return `${url.protocol}//${url.host}${path}`;
+            const basePath = `${url.protocol}//${url.host}`;
+            return `${basePath}${path.startsWith('/') ? '' : '/'}${path}`;
         } catch (e) {
-            return `http://localhost:8000${path}`;
+            return `http://localhost:8000${path.startsWith('/') ? '' : '/'}${path}`;
         }
     };
 
@@ -254,6 +260,7 @@ const ProductCreate: React.FC = () => {
                     // Sanitize numeric fields
                     const sanitized = {
                         ...v,
+                        name: v.name || `${data.name} - ${v.sku}`,
                         price: parseFloat(v.price) || 0,
                         sale_price: v.sale_price ? parseFloat(v.sale_price) : null,
                         cost_price: v.cost_price ? parseFloat(v.cost_price) : null,
@@ -489,18 +496,55 @@ const ProductCreate: React.FC = () => {
                                             </div>
                                         </div>
                                     </div>
+
+                                    {/* Compliance & Details */}
+                                    <div className="form-section">
+                                        <h3 className="section-title">Compliance & Details</h3>
+                                        <div className="form-grid-3">
+                                            <div className="form-group">
+                                                <label>Origin Country</label>
+                                                <input {...register('origin_country')} className="form-input" placeholder="e.g. US, IN" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>HS Code</label>
+                                                <input {...register('hs_code')} className="form-input" placeholder="Tariff code" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>FSSAI / License</label>
+                                                <input {...register('fssai_license')} className="form-input" placeholder="License No." />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Batch No.</label>
+                                                <input {...register('batch_no')} className="form-input" placeholder="Batch No." />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Mfg Date</label>
+                                                <input type="date" {...register('manufacturing_date')} className="form-input" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Expiry Date</label>
+                                                <input type="date" {...register('expiry_date')} className="form-input" />
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 {/* ── Sidebar (Right) ── */}
                                 <div className="pf-sidebar">
                                     {/* Status */}
                                     <div className="form-section">
-                                        <h3 className="section-title">Status</h3>
+                                        <h3 className="section-title">Status & Policy</h3>
                                         <div className="sidebar-checkbox-grid">
                                             <label className="checkbox-item"><input type="checkbox" {...register('is_active')} /> Active</label>
                                             <label className="checkbox-item"><input type="checkbox" {...register('is_featured')} /> Featured</label>
                                             <label className="checkbox-item"><input type="checkbox" {...register('is_bestseller')} /> Bestseller</label>
                                             <label className="checkbox-item"><input type="checkbox" {...register('is_new')} /> New Arrival</label>
+                                            <label className="checkbox-item"><input type="checkbox" {...register('is_returnable')} /> Returnable</label>
+                                            <label className="checkbox-item"><input type="checkbox" {...register('is_digital')} /> Digital/Virtual</label>
+                                        </div>
+                                        <div className="form-group mt-3">
+                                            <label>Return Policy Days</label>
+                                            <input type="number" {...register('return_policy_days')} className="form-input" placeholder="e.g. 30" />
                                         </div>
                                     </div>
 
@@ -591,7 +635,7 @@ const ProductCreate: React.FC = () => {
                                     <div style={{ marginTop: 'var(--space-md)', display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap', justifyContent: 'center' }}>
                                         {(watch('images') || []).map((img: string, i: number) => (
                                             <div key={i} style={{ position: 'relative', width: '80px', height: '80px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
-                                                <img src={img} alt={`Product ${i}`} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
+                                                <img src={getFullImageUrl(img)} alt={`Product ${i}`} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
                                                 <button
                                                     type="button"
                                                     style={{

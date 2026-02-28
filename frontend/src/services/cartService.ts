@@ -24,6 +24,9 @@ export const cartService = {
 
     getCartSummary: () =>
         api.get('/cart/summary'),
+
+    recoverCart: (token: string) =>
+        api.get(`/v1/cart/recover/${token}`),
 };
 
 export default cartService;

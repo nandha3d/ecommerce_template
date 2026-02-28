@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
@@ -6,13 +7,26 @@ use App\Http\Controllers\Controller;
 use Core\Product\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ProductAttribute;
-use App\Models\VariantCostBreakdown;
+use App\Services\ProductVariantService;
+use App\Repositories\ProductVariantRepositoryInterface;
+use App\Http\Requests\Admin\StoreVariantRequest;
+use App\Http\Requests\Admin\UpdateVariantRequest;
+use App\Http\Requests\Admin\BulkUpdateStockRequest;
+use App\Http\Requests\Admin\BulkUpdatePriceRequest;
+use App\Http\Requests\Admin\BulkUpdateCostRequest;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class ProductVariantController extends Controller
 {
+    use StandardizesApiResponse;
+
+    public function __construct(
+        private ProductVariantService $variantService,
+        private ProductVariantRepositoryInterface $variantRepository
+    ) {}
+
     /**
      * Get attributes for variant creation
      */
@@ -23,10 +37,7 @@ class ProductVariantController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $attributes,
-        ]);
+        return $this->success($attributes, 'Attributes retrieved successfully');
     }
 
     /**
@@ -34,70 +45,28 @@ class ProductVariantController extends Controller
      */
     public function index(int $productId): JsonResponse
     {
-        $product = Product::findOrFail($productId);
-        $variants = $product->variants()->active()->get();
-
-        return response()->json([
-            'success' => true,
-            'data' => $variants,
-        ]);
+        $variants = $this->variantRepository->getActiveByProduct($productId);
+        return $this->success($variants, 'Variants retrieved successfully');
     }
 
     /**
      * Create a new variant
      */
-    public function store(Request $request, int $productId): JsonResponse
+    public function store(StoreVariantRequest $request, int $productId): JsonResponse
     {
-        $product = Product::findOrFail($productId);
+        $variant = $this->variantService->createVariant($productId, $request->validated());
 
-        $validated = $request->validate([
-            'sku' => 'required|string|unique:product_variants,sku',
-            'name' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'sale_price' => 'nullable|numeric|min:0',
-            'cost_price' => 'nullable|numeric|min:0',
-            'stock_quantity' => 'required|integer|min:0',
-            'attributes' => 'required|array',
-            'image' => 'nullable|string',
-            'weight' => 'nullable|numeric|min:0',
-        ]);
-
-        $variant = $product->variants()->create($validated);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Variant created successfully',
-            'data' => $variant,
-        ], 201);
+        return $this->success($variant, 'Variant created successfully', 201);
     }
 
     /**
      * Update a variant
      */
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateVariantRequest $request, int $id): JsonResponse
     {
-        $variant = ProductVariant::findOrFail($id);
+        $variant = $this->variantService->updateVariant($id, $request->validated());
 
-        $validated = $request->validate([
-            'sku' => 'sometimes|string|unique:product_variants,sku,' . $id,
-            'name' => 'nullable|string',
-            'price' => 'sometimes|numeric|min:0',
-            'sale_price' => 'nullable|numeric|min:0',
-            'cost_price' => 'nullable|numeric|min:0',
-            'stock_quantity' => 'sometimes|integer|min:0',
-            'attributes' => 'sometimes|array',
-            'image' => 'nullable|string',
-            'weight' => 'nullable|numeric|min:0',
-            'is_active' => 'sometimes|boolean',
-        ]);
-
-        $variant->update($validated);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Variant updated successfully',
-            'data' => $variant,
-        ]);
+        return $this->success($variant, 'Variant updated successfully');
     }
 
     /**
@@ -105,120 +74,39 @@ class ProductVariantController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        $variant = ProductVariant::findOrFail($id);
-        $variant->delete();
+        $this->variantRepository->bulkDelete([$id]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Variant deleted successfully',
-        ]);
+        return $this->success(null, 'Variant deleted successfully');
     }
 
     /**
      * Bulk update variant stock
      */
-    public function bulkUpdateStock(Request $request): JsonResponse
+    public function bulkUpdateStock(BulkUpdateStockRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'variants' => 'required|array',
-            'variants.*.id' => 'required|exists:product_variants,id',
-            'variants.*.change' => 'required|integer',
-            'variants.*.reason' => 'required|string',
-        ]);
+        $this->variantService->bulkUpdateStock($request->validated()['variants'], auth()->id());
 
-        foreach ($validated['variants'] as $item) {
-            $variant = ProductVariant::findOrFail($item['id']);
-            $variant->adjustStock($item['change'], $item['reason'], null, auth()->id());
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Stock updated successfully',
-        ]);
+        return $this->success(null, 'Stock updated successfully');
     }
 
     /**
      * Bulk update price
      */
-    public function bulkUpdatePrice(Request $request): JsonResponse
+    public function bulkUpdatePrice(BulkUpdatePriceRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'variants' => 'required|array',
-            'variants.*.id' => 'required|exists:product_variants,id',
-            'variants.*.price' => 'required|integer|min:0',
-            'variants.*.sale_price' => 'nullable|integer|min:0',
-        ]);
+        $this->variantService->bulkUpdatePrice($request->validated()['variants'], auth()->id());
 
-        DB::transaction(function () use ($validated) {
-            foreach ($validated['variants'] as $item) {
-                $variant = ProductVariant::findOrFail($item['id']);
-
-                // Record price history before updating
-                if ($variant->price !== $item['price']) {
-                    DB::table('price_history')->insert([
-                        'variant_id' => $variant->id,
-                        'old_price' => $variant->price,
-                        'new_price' => $item['price'],
-                        'changed_by' => auth()->id(),
-                        'reason' => 'bulk_update',
-                        'created_at' => now(),
-                    ]);
-                }
-
-                $variant->update([
-                    'price' => $item['price'],
-                    'sale_price' => $item['sale_price'] ?? $variant->sale_price,
-                ]);
-            }
-        });
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Prices updated successfully',
-        ]);
+        return $this->success(null, 'Prices updated successfully');
     }
 
     /**
-     * Bulk update cost — fixes crash (route existed, method was missing)
+     * Bulk update cost
      */
-    public function bulkUpdateCost(Request $request): JsonResponse
+    public function bulkUpdateCost(BulkUpdateCostRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'variants' => 'required|array',
-            'variants.*.id' => 'required|exists:product_variants,id',
-            'variants.*.cost_price' => 'required|integer|min:0',
-            'variants.*.cogs' => 'nullable|integer|min:0',
-            'variants.*.shipping_cost' => 'nullable|integer|min:0',
-            'variants.*.platform_fees' => 'nullable|integer|min:0',
-            'variants.*.tax_amount' => 'nullable|integer|min:0',
-        ]);
+        $this->variantService->bulkUpdateCost($request->validated()['variants']);
 
-        DB::transaction(function () use ($validated) {
-            foreach ($validated['variants'] as $item) {
-                $variant = ProductVariant::findOrFail($item['id']);
-                $variant->update(['cost_price' => $item['cost_price']]);
-
-                // Upsert cost breakdown
-                VariantCostBreakdown::updateOrCreate(
-                    ['variant_id' => $variant->id],
-                    [
-                        'cogs' => $item['cogs'] ?? $item['cost_price'],
-                        'shipping_cost' => $item['shipping_cost'] ?? 0,
-                        'platform_fees' => $item['platform_fees'] ?? 0,
-                        'tax_amount' => $item['tax_amount'] ?? 0,
-                        'total_cost' => ($item['cogs'] ?? $item['cost_price'])
-                            + ($item['shipping_cost'] ?? 0)
-                            + ($item['platform_fees'] ?? 0)
-                            + ($item['tax_amount'] ?? 0),
-                    ]
-                );
-            }
-        });
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Costs updated successfully',
-        ]);
+        return $this->success(null, 'Costs updated successfully');
     }
 
     /**
@@ -226,16 +114,9 @@ class ProductVariantController extends Controller
      */
     public function lowStock(Request $request): JsonResponse
     {
-        $variants = ProductVariant::where('is_active', true)
-            ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')
-            ->with('product:id,name,slug')
-            ->orderBy('stock_quantity')
-            ->paginate($request->query('per_page', 50));
+        $variants = $this->variantRepository->getLowStock((int) $request->query('per_page', 50));
 
-        return response()->json([
-            'success' => true,
-            'data' => $variants,
-        ]);
+        return $this->paginatedSuccess($variants, 'Low stock variants retrieved');
     }
 
     /**
@@ -266,73 +147,12 @@ class ProductVariantController extends Controller
                 ];
             });
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'product_id' => $product->id,
-                'product_name' => $product->name,
-                'variants' => $variants,
-                'avg_margin' => $variants->avg('margin_percent'),
-            ],
-        ]);
-    }
-
-    /**
-     * Bulk duplicate multiple variants
-     */
-    public function bulkDuplicate(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'required|exists:product_variants,id',
-        ]);
-
-        $created = [];
-        DB::transaction(function () use ($validated, &$created) {
-            foreach ($validated['ids'] as $id) {
-                $original = ProductVariant::findOrFail($id);
-                $new = $original->replicate();
-                $new->sku = $original->sku . '-COPY-' . strtoupper(bin2hex(random_bytes(2)));
-                $new->stock_quantity = 0;
-                $new->save();
-                $created[] = $new;
-            }
-        });
-
-        return response()->json([
-            'success' => true,
-            'message' => count($created) . ' variants duplicated successfully',
-            'data' => $created,
-        ]);
-    }
-
-    /**
-     * Persist matrix — create multiple variants from generated combinations
-     */
-    public function persistMatrix(Request $request, int $productId): JsonResponse
-    {
-        $product = Product::findOrFail($productId);
-        $validated = $request->validate([
-            'variants' => 'required|array',
-            'variants.*.sku' => 'required|string',
-            'variants.*.price' => 'required|numeric|min:0',
-            'variants.*.stock_quantity' => 'required|integer|min:0',
-            'variants.*.attributes' => 'required|array',
-        ]);
-
-        $created = 0;
-        foreach ($validated['variants'] as $vData) {
-            // Skip if SKU already exists
-            if (ProductVariant::where('sku', $vData['sku'])->exists()) continue;
-
-            $product->variants()->create($vData);
-            $created++;
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => "Successfully created $created new variants.",
-        ]);
+        return $this->success([
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'variants' => $variants,
+            'avg_margin' => $variants->avg('margin_percent'),
+        ], 'Cost analysis retrieved');
     }
 
     /**
@@ -340,19 +160,9 @@ class ProductVariantController extends Controller
      */
     public function duplicate(int $id): JsonResponse
     {
-        $original = ProductVariant::findOrFail($id);
-        $new = $original->replicate();
-        
-        // Append '-COPY' to SKU and reset stock
-        $new->sku = $original->sku . '-COPY-' . strtoupper(bin2hex(random_bytes(2)));
-        $new->stock_quantity = 0;
-        $new->save();
+        $new = $this->variantService->duplicateVariant($id);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Variant duplicated successfully',
-            'data' => $new,
-        ]);
+        return $this->success($new, 'Variant duplicated successfully');
     }
 
     /**
@@ -365,68 +175,8 @@ class ProductVariantController extends Controller
             'ids.*' => 'required|exists:product_variants,id',
         ]);
 
-        try {
-            ProductVariant::whereIn('id', $validated['ids'])->delete();
-            return response()->json([
-                'success' => true,
-                'message' => 'Selected variants deleted successfully',
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 400);
-        }
-    }
+        $this->variantRepository->bulkDelete($validated['ids']);
 
-    /**
-     * Generate variant combinations from attributes
-     */
-    public function generateMatrix(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'attributes' => 'required|array',
-            'base_price' => 'required|numeric|min:0',
-            'base_sku' => 'required|string',
-        ]);
-
-        $combinations = $this->generateCombinations($validated['attributes']);
-        $variants = [];
-
-        foreach ($combinations as $index => $combo) {
-            $sku = $validated['base_sku'] . '-' . implode('-', array_values($combo));
-            $variants[] = [
-                'sku' => strtoupper($sku),
-                'price' => (int)$validated['base_price'],
-                'stock_quantity' => 0,
-                'attributes' => $combo,
-            ];
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $variants,
-        ]);
-    }
-
-    /**
-     * Generate all combinations of attributes
-     */
-    private function generateCombinations(array $attributes): array
-    {
-        $result = [[]];
-
-        foreach ($attributes as $key => $values) {
-            $newResult = [];
-            foreach ($result as $combo) {
-                foreach ($values as $value) {
-                    $newResult[] = array_merge($combo, [$key => $value]);
-                }
-            }
-            $result = $newResult;
-        }
-
-        return $result;
+        return $this->success(null, 'Selected variants deleted successfully');
     }
 }
-

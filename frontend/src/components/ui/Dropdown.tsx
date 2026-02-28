@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 
 interface DropdownItem {
@@ -13,7 +14,6 @@ interface DropdownProps {
     items?: DropdownItem[];
     children?: React.ReactNode;
     className?: string;
-    contentClassName?: string;
     align?: 'left' | 'right';
     width?: string | number;
 }
@@ -23,67 +23,95 @@ export const Dropdown: React.FC<DropdownProps> = ({
     items,
     children,
     className = '',
-    contentClassName = '',
     align = 'left',
     width = 'auto'
 }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const triggerRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const [position, setPosition] = useState<React.CSSProperties>({});
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+            if (
+                triggerRef.current && !triggerRef.current.contains(event.target as Node) &&
+                dropdownRef.current && !dropdownRef.current.contains(event.target as Node)
+            ) {
                 setIsOpen(false);
             }
         };
 
+        const updatePosition = () => {
+            if (isOpen && triggerRef.current) {
+                const rect = triggerRef.current.getBoundingClientRect();
+                setPosition({
+                    position: 'fixed',
+                    top: `${rect.bottom + 6}px`,
+                    left: align === 'right' ? undefined : `${rect.left}px`,
+                    right: align === 'right' ? `${window.innerWidth - rect.right}px` : undefined,
+                    width: width === 'auto' ? 'auto' : typeof width === 'number' ? `${width}px` : width,
+                    minWidth: `${rect.width}px`,
+                    zIndex: 9999,
+                });
+            }
+        };
+
+        if (isOpen) {
+            updatePosition();
+            window.addEventListener('scroll', updatePosition, true);
+            window.addEventListener('resize', updatePosition);
+        }
+
         document.addEventListener('mousedown', handleClickOutside);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
+            window.removeEventListener('scroll', updatePosition, true);
+            window.removeEventListener('resize', updatePosition);
         };
-    }, []);
-
-    const toggleDropdown = () => setIsOpen(!isOpen);
+    }, [isOpen, align, width]);
 
     return (
-        <div className={`relative ${className}`} ref={dropdownRef}>
-            <div onClick={toggleDropdown} className="cursor-pointer">
+        <div className={className} ref={triggerRef} style={{ position: 'relative' }}>
+            <div onClick={() => setIsOpen(!isOpen)} style={{ cursor: 'pointer' }}>
                 {trigger}
             </div>
 
-            {isOpen && (
+            {isOpen && createPortal(
                 <div
-                    className={`absolute mt-2 rounded-md shadow-lg bg-surface border border-border-strong overflow-hidden ${contentClassName}`}
-                    style={{
-                        zIndex: 'var(--z-dropdown)',
-                        top: '100%',
-                        [align]: 0,
-                        width: width,
-                        minWidth: 'max-content'
-                    }}
+                    ref={dropdownRef}
+                    className="custom-select-options"
+                    style={position}
                 >
                     {items ? (
-                        <div className="py-1">
-                            {items.map((item, index) => (
-                                <button
-                                    key={`${item.value}-${index}`}
-                                    className="w-full text-left px-4 py-2 text-sm text-text-main hover:bg-neutral transition-colors flex items-center gap-2"
-                                    onClick={() => {
-                                        item.onClick?.();
-                                        setIsOpen(false);
-                                    }}
-                                >
-                                    {item.icon && <span className="w-4 h-4">{item.icon}</span>}
-                                    {item.label}
-                                </button>
-                            ))}
-                        </div>
+                        items.map((item, index) => (
+                            <div
+                                key={`${item.value}-${index}`}
+                                className="custom-select-option"
+                                onClick={() => {
+                                    item.onClick?.();
+                                    setIsOpen(false);
+                                }}
+                            >
+                                {item.icon && (
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', marginRight: 'var(--space-sm)' }}>
+                                        {item.icon}
+                                    </span>
+                                )}
+                                {item.label}
+                            </div>
+                        ))
                     ) : (
                         <div onClick={() => setIsOpen(false)}>
                             {children}
                         </div>
                     )}
-                </div>
+                    {items && items.length === 0 && (
+                        <div className="custom-select-option-empty">
+                            No options available
+                        </div>
+                    )}
+                </div>,
+                document.body
             )}
         </div>
     );

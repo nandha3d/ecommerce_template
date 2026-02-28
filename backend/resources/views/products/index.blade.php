@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Shop Products - ' . config('app.name'))
-@section('description', 'Browse our wide selection of premium supplements.')
+@section('description', 'Browse our wide selection of premium products.')
 
 @section('content')
 <!-- Hero Section -->
@@ -12,7 +12,7 @@
     <div class="relative container mx-auto px-4 py-20 md:py-32">
         <div class="max-w-3xl">
             <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-                Fuel Your Ambition with <span class="text-blue-500">Premium Supplements</span>
+                Fuel Your Ambition with <span class="text-blue-500">Premium Products</span>
             </h1>
             <p class="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed max-w-2xl">
                 Discover scientifically formulated products designed to help you reach your peak performance. Tested for purity, proven for results.

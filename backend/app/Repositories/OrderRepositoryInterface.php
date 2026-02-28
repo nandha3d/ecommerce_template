@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Repositories;
 
@@ -15,4 +16,10 @@ interface OrderRepositoryInterface
     public function findByIdempotencyKey(string $key): ?Order;
     public function update(Order $order, array $data): bool;
     public function delete(Order $order): bool;
+
+    /** Admin: all orders with optional filters and pagination. */
+    public function getAllWithFilters(array $filters, int $perPage = 20): LengthAwarePaginator;
+
+    /** Admin: summary stats for the dashboard. */
+    public function getAdminStats(): array;
 }

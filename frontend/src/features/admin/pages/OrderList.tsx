@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGlobalization } from '../../../context/GlobalizationContext';
+import { Select } from '../../../components/ui/Select';
 
 const OrderList: React.FC = () => {
     const navigate = useNavigate();
@@ -30,7 +31,7 @@ const OrderList: React.FC = () => {
     });
 
     const orders = data?.data?.data || [];
-    const meta = data?.data?.meta;
+    const meta = (data?.data as any)?.meta;
 
     const getStatusStyle = (status: string) => {
         switch (status.toLowerCase()) {
@@ -70,18 +71,19 @@ const OrderList: React.FC = () => {
                 </div>
                 <div className="flex-center" style={{ backgroundColor: 'var(--bg-main)', padding: 'var(--space-sm) var(--space-md)', borderRadius: 'var(--radius-md)', gap: 'var(--space-sm)', border: '1px solid var(--border)', cursor: 'pointer' }}>
                     <Filter size={18} />
-                    <select
+                    <Select
                         value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer', color: 'var(--text-main)' }}
-                    >
-                        <option value="all">All Status</option>
-                        <option value="pending">Pending</option>
-                        <option value="processing">Processing</option>
-                        <option value="shipped">Shipped</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
-                    </select>
+                        onChange={(value) => setStatusFilter(value)}
+                        options={[
+                            { value: 'all', label: 'All Status' },
+                            { value: 'pending', label: 'Pending' },
+                            { value: 'processing', label: 'Processing' },
+                            { value: 'shipped', label: 'Shipped' },
+                            { value: 'delivered', label: 'Delivered' },
+                            { value: 'cancelled', label: 'Cancelled' }
+                        ]}
+                        style={{ minWidth: '140px', border: 'none', background: 'transparent' }}
+                    />
                 </div>
             </div>
 

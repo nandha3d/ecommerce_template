@@ -1,9 +1,11 @@
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { X, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { adminService } from '../../../../services/adminService';
 import { Button } from '../../../../components/ui/Button';
+import { Modal } from '../../../../components/ui/Modal';
+import { Select } from '../../../../components/ui/Select';
 import { toast } from 'react-hot-toast';
 
 interface CategoryCreateModalProps {
@@ -14,7 +16,7 @@ interface CategoryCreateModalProps {
 
 export const CategoryCreateModal: React.FC<CategoryCreateModalProps> = ({ isOpen, onClose, onSuccess }) => {
     const queryClient = useQueryClient();
-    const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
         defaultValues: {
             name: '',
             parent_id: '',
@@ -32,6 +34,11 @@ export const CategoryCreateModal: React.FC<CategoryCreateModalProps> = ({ isOpen
 
     const categories = categoriesData?.data?.data || [];
 
+    const parentOptions = [
+        { value: '', label: 'None (Top Level)' },
+        ...categories.map((cat: any) => ({ value: cat.id.toString(), label: cat.name }))
+    ];
+
     const mutation = useMutation({
         mutationFn: adminService.createCategory,
         onSuccess: (response) => {
@@ -46,8 +53,6 @@ export const CategoryCreateModal: React.FC<CategoryCreateModalProps> = ({ isOpen
         }
     });
 
-    if (!isOpen) return null;
-
     const onSubmit = (data: any) => {
         const payload = {
             ...data,
@@ -57,56 +62,55 @@ export const CategoryCreateModal: React.FC<CategoryCreateModalProps> = ({ isOpen
     };
 
     return (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-surface rounded-lg shadow-xl w-full max-w-md border border-border">
-                <div className="flex items-center justify-between p-4 border-b border-border">
-                    <h3 className="text-lg font-semibold text-text-main">Add New Category</h3>
-                    <button onClick={onClose} className="text-text-muted hover:text-text-main">
-                        <X size={20} />
-                    </button>
+        <Modal isOpen={isOpen} onClose={onClose} title="Add New Category" maxWidth="md">
+            <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Category Name *</label>
+                    <input
+                        {...register('name', { required: 'Name is required' })}
+                        className="form-input"
+                        placeholder="e.g. Proteins"
+                    />
+                    {errors.name && <span style={{ fontSize: '0.75rem', color: 'var(--error)' }}>{errors.name.message}</span>}
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="p-4 space-y-4">
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Category Name *</label>
-                        <input
-                            {...register('name', { required: 'Name is required' })}
-                            className="input"
-                            placeholder="e.g. Proteins"
-                        />
-                        {errors.name && <span className="text-xs text-error">{errors.name.message}</span>}
-                    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Parent Category</label>
+                    <Controller
+                        name="parent_id"
+                        control={control}
+                        render={({ field }) => (
+                            <Select
+                                options={parentOptions}
+                                value={field.value}
+                                onChange={field.onChange}
+                                placeholder="Select parent category"
+                                clearable
+                            />
+                        )}
+                    />
+                </div>
 
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Parent Category</label>
-                        <select {...register('parent_id')} className="input">
-                            <option value="">None (Top Level)</option>
-                            {categories.map((cat: any) => (
-                                <option key={cat.id} value={cat.id}>{cat.name}</option>
-                            ))}
-                        </select>
-                    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Description</label>
+                    <textarea
+                        {...register('description')}
+                        className="form-input"
+                        style={{ minHeight: '80px', resize: 'vertical' }}
+                        placeholder="Short description..."
+                    />
+                </div>
 
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Description</label>
-                        <textarea
-                            {...register('description')}
-                            className="input min-h-[80px]"
-                            placeholder="Short description..."
-                        />
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-2">
-                        <Button variant="outline" type="button" onClick={onClose}>
-                            Cancel
-                        </Button>
-                        <Button type="submit" disabled={mutation.isPending}>
-                            {mutation.isPending ? <Loader2 className="animate-spin mr-2" size={16} /> : null}
-                            Create Category
-                        </Button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
+                    <Button variant="outline" type="button" onClick={onClose}>
+                        Cancel
+                    </Button>
+                    <Button type="submit" disabled={mutation.isPending}>
+                        {mutation.isPending ? <Loader2 className="animate-spin" size={16} style={{ marginRight: '8px' }} /> : null}
+                        Create Category
+                    </Button>
+                </div>
+            </form>
+        </Modal>
     );
 };

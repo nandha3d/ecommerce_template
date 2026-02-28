@@ -1,148 +1,109 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreCurrencyRequest;
+use App\Http\Requests\Admin\UpdateCurrencyRequest;
 use App\Models\Currency;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use Core\System\Services\CurrencyService;
-
+use App\Repositories\CurrencyRepositoryInterface;
 use App\Traits\StandardizesApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use App\Services\SecurityAuditService;
 
 class CurrencyAdminController extends Controller
 {
     use StandardizesApiResponse;
 
-    private CurrencyService $currencyService;
-
-    public function __construct(CurrencyService $currencyService)
-    {
-        $this->currencyService = $currencyService;
-    }
+    public function __construct(
+        private CurrencyService $currencyService,
+        private CurrencyRepositoryInterface $currencyRepository,
+        private SecurityAuditService $auditService
+    ) {}
 
     /**
      * List all currencies (Admin).
      */
     public function index(): JsonResponse
     {
-        $currencies = Currency::all();
+        $currencies = $this->currencyRepository->getAll();
         return $this->collectionSuccess($currencies);
     }
 
     /**
      * Create a new currency.
-     * STRICT: Only one base currency allowed.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreCurrencyRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => 'required|string|size:3|unique:currencies,code',
-            'name' => 'required|string|max:100',
-            'symbol' => 'required|string|max:10',
-            'symbol_position' => 'required|in:before,after',
-            'decimal_places' => 'required|integer|min:0|max:4',
-            'exchange_rate' => 'required|numeric|min:0.0001',
-            'is_base' => 'boolean',
-            'is_default' => 'boolean',
-            'is_active' => 'boolean',
-        ]);
-
-        // STRICT: Only one base currency allowed
-        $isBase = $validated['is_base'] ?? false;
-        if ($isBase && Currency::where('is_base', true)->exists()) {
-            return $this->error('A base currency already exists. Only one base currency is allowed.', 'DUPLICATE_BASE_CURRENCY');
+        try {
+            $currency = $this->currencyService->create($request->validated());
+            $this->auditService->log('currency_create', $currency, ['code' => $currency->code]);
+            return $this->success($currency, 'Currency created successfully', 201);
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
         }
-
-        // If this is the first currency, make it base and default
-        if (Currency::count() === 0) {
-            $validated['is_base'] = true;
-            $validated['is_default'] = true;
-            $validated['exchange_rate'] = 1.0;
-        }
-
-        // If setting as default, clear other defaults
-        if ($validated['is_default'] ?? false) {
-            Currency::where('is_default', true)->update(['is_default' => false]);
-        }
-
-        $currency = Currency::create($validated);
-        $this->currencyService->clearCache();
-
-        return $this->success($currency, 'Currency created successfully', 201);
     }
 
     /**
      * Update a currency.
-     * STRICT: Cannot modify is_base of existing currency.
      */
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateCurrencyRequest $request, int $id): JsonResponse
     {
-        $currency = Currency::findOrFail($id);
+        $currency = $this->currencyRepository->find($id);
 
-        $validated = $request->validate([
-            'name' => 'sometimes|string|max:100',
-            'symbol' => 'sometimes|string|max:10',
-            'symbol_position' => 'sometimes|in:before,after',
-            'decimal_places' => 'sometimes|integer|min:0|max:4',
-            'exchange_rate' => 'sometimes|numeric|min:0.0001',
-            'is_active' => 'sometimes|boolean',
-        ]);
-
-        // STRICT: Cannot change exchange rate of base currency
-        if ($currency->is_base && isset($validated['exchange_rate']) && $validated['exchange_rate'] != 1) {
-            return response()->json(['error' => 'Base currency exchange rate must always be 1'], 400);
+        if (!$currency) {
+            return $this->error('Currency not found', 404);
         }
 
-        // STRICT: Cannot deactivate base currency
-        if ($currency->is_base && isset($validated['is_active']) && !$validated['is_active']) {
-            return response()->json(['error' => 'Cannot deactivate base currency'], 400);
+        try {
+            $updated = $this->currencyService->update($currency, $request->validated());
+            $this->auditService->log('currency_update', $updated, ['code' => $updated->code]);
+            return $this->success($updated, 'Currency updated');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
         }
-
-        $currency->update($validated);
-        $this->currencyService->clearCache();
-
-        return $this->success($currency, 'Currency updated');
     }
 
     /**
      * Delete a currency.
-     * STRICT: Cannot delete base currency.
      */
     public function destroy(int $id): JsonResponse
     {
-        $currency = Currency::findOrFail($id);
+        $currency = $this->currencyRepository->find($id);
 
-        if ($currency->is_base) {
-            return response()->json(['error' => 'Cannot delete base currency'], 400);
+        if (!$currency) {
+            return $this->error('Currency not found', 404);
         }
 
-        if ($currency->is_default) {
-            return response()->json(['error' => 'Cannot delete default currency. Set another currency as default first.'], 400);
+        try {
+            $this->currencyService->delete($currency);
+            $this->auditService->log('currency_delete', $currency, ['code' => $currency->code]);
+            return $this->success(null, 'Currency deleted successfully');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
         }
-
-        $currency->delete();
-        $this->currencyService->clearCache();
-
-        return $this->success(null, 'Currency deleted successfully');
     }
 
     /**
      * Toggle active status.
-     * STRICT: Cannot deactivate Base Currency.
      */
     public function toggleActive(int $id): JsonResponse
     {
-        $currency = Currency::findOrFail($id);
+        $currency = $this->currencyRepository->find($id);
 
-        if ($currency->is_base) {
-            return response()->json(['error' => 'Cannot deactivate Base Currency'], 400);
+        if (!$currency) {
+            return $this->error('Currency not found', 404);
         }
 
-        $currency->update(['is_active' => !$currency->is_active]);
-        $this->currencyService->clearCache();
-
-        return $this->success($currency, 'Status updated');
+        try {
+            $updated = $this->currencyService->toggleActive($currency);
+            return $this->success($updated, 'Status updated');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
+        }
     }
 
     /**
@@ -150,18 +111,17 @@ class CurrencyAdminController extends Controller
      */
     public function setDefault(int $id): JsonResponse
     {
-        $currency = Currency::findOrFail($id);
+        $currency = $this->currencyRepository->find($id);
         
-        if (!$currency->is_active) {
-            return response()->json(['error' => 'Cannot set inactive currency as default'], 400);
+        if (!$currency) {
+            return $this->error('Currency not found', 404);
         }
 
-        // Reset others
-        Currency::where('is_default', true)->update(['is_default' => false]);
-        
-        $currency->update(['is_default' => true]);
-        $this->currencyService->clearCache();
-
-        return $this->success($currency, 'Default currency updated');
+        try {
+            $updated = $this->currencyService->setDefault($currency);
+            return $this->success($updated, 'Default currency updated');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
+        }
     }
 }

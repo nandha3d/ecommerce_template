@@ -1,30 +1,36 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\RefundRequest;
+use App\Services\RefundService;
+use App\Repositories\RefundRepositoryInterface;
 use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\SecurityAuditService;
 
 class RefundController extends Controller
 {
     use StandardizesApiResponse;
+
+    public function __construct(
+        private RefundService $refundService,
+        private RefundRepositoryInterface $refundRepository,
+        private SecurityAuditService $auditService
+    ) {}
 
     /**
      * List all refund requests
      */
     public function index(Request $request): JsonResponse
     {
-        $status = $request->query('status');
-        $query = RefundRequest::with(['user', 'order'])->latest();
+        $filters = $request->only(['status']);
+        $perPage = (int) ($request->query('per_page') ?? 20);
 
-        if ($status) {
-            $query->where('status', $status);
-        }
-
-        $refunds = $query->paginate(20);
+        $refunds = $this->refundRepository->getAll($filters, $perPage);
 
         return $this->success($refunds, 'Refund requests retrieved successfully');
     }
@@ -34,18 +40,19 @@ class RefundController extends Controller
      */
     public function approve(Request $request, int $id): JsonResponse
     {
-        $refund = RefundRequest::findOrFail($id);
+        $refund = $this->refundRepository->find($id);
         
-        if ($refund->status !== 'pending') {
-            return $this->error('Only pending refunds can be approved', 'INVALID_STATUS', 400);
+        if (!$refund) {
+            return $this->error('Refund request not found', 404);
         }
 
-        $refund->approve(auth()->id(), $request->input('notes'));
-
-        // TODO: Trigger actual payment gateway refund here (Razorpay/Stripe)
-        // For now, we just mark as approved in DB.
-
-        return $this->success($refund, 'Refund request approved successfully');
+        try {
+            $updated = $this->refundService->approve($refund, auth()->id(), $request->input('notes'));
+            $this->auditService->log('refund_approve', $updated, ['id' => $id]);
+            return $this->success($updated, 'Refund request approved successfully');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
+        }
     }
 
     /**
@@ -53,14 +60,18 @@ class RefundController extends Controller
      */
     public function reject(Request $request, int $id): JsonResponse
     {
-        $refund = RefundRequest::findOrFail($id);
+        $refund = $this->refundRepository->find($id);
 
-        if ($refund->status !== 'pending') {
-            return $this->error('Only pending refunds can be rejected', 'INVALID_STATUS', 400);
+        if (!$refund) {
+            return $this->error('Refund request not found', 404);
         }
 
-        $refund->reject(auth()->id(), $request->input('notes'));
-
-        return $this->success($refund, 'Refund request rejected successfully');
+        try {
+            $updated = $this->refundService->reject($refund, auth()->id(), $request->input('notes'));
+            $this->auditService->log('refund_reject', $updated, ['id' => $id]);
+            return $this->success($updated, 'Refund request rejected successfully');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
+        }
     }
 }

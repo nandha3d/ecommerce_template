@@ -11,8 +11,12 @@ interface ModuleGuardProps {
 }
 
 const ModuleGuard: React.FC<ModuleGuardProps> = ({ module, children }) => {
-    const { user } = useSelector((state: RootState) => state.auth);
+    const { user, loading } = useSelector((state: RootState) => state.auth);
     const location = useLocation();
+
+    if (loading) {
+        return null; // Or a smaller spinner if used inside a layout
+    }
 
     if (!user) {
         return <Navigate to="/admin/login" state={{ from: location }} replace />;

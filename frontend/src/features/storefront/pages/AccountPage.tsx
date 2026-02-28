@@ -1,65 +1,146 @@
 import React from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { User, Package, MapPin, Heart, Settings, LogOut } from 'lucide-react';
-import { type RootState } from '../../../store';
-import { logout } from '../../../store/authSlice';
-import toast from 'react-hot-toast';
+import { useQuery } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../store';
+import { Link } from 'react-router-dom';
+import { Package, Heart, MapPin, Search } from 'lucide-react';
+import { useGlobalization } from '../../../context/GlobalizationContext';
+import AccountLayout from '../components/AccountLayout';
+import api from '../../../services/api';
+import { wishlistService } from '../../../services/wishlistService';
+import { addressService } from '../../../services/addressService';
 
 const AccountPage: React.FC = () => {
     const { user } = useSelector((state: RootState) => state.auth);
-    const location = useLocation();
-    const dispatch = useDispatch();
+    const { formatPrice } = useGlobalization();
 
-    const menuItems = [
-        { path: '/account', label: 'Dashboard', icon: <User size={18} />, exact: true },
-        { path: '/account/orders', label: 'My Orders', icon: <Package size={18} /> },
-        { path: '/account/addresses', label: 'Addresses', icon: <MapPin size={18} /> },
-        { path: '/account/wishlist', label: 'Wishlist', icon: <Heart size={18} /> },
-        { path: '/account/settings', label: 'Settings', icon: <Settings size={18} /> },
-    ];
+    // Data Fetches
+    const { data: ordersData, isLoading: ordersLoading } = useQuery({
+        queryKey: ['orders-count'],
+        queryFn: () => api.get('/orders', { params: { page: 1, per_page: 3 } })
+    });
 
-    const isActive = (path: string, exact?: boolean) => exact ? location.pathname === path : location.pathname.startsWith(path);
+    const { data: wishlistData, isLoading: wishlistLoading } = useQuery({
+        queryKey: ['wishlist'],
+        queryFn: () => wishlistService.getWishlist()
+    });
 
-    const handleLogout = () => {
-        dispatch(logout());
-        toast.success('Logged out successfully');
-    };
+    const { data: addressesData, isLoading: addressesLoading } = useQuery({
+        queryKey: ['addresses'],
+        queryFn: () => addressService.getAddresses()
+    });
+
+    const totalOrders = ordersData?.data?.meta?.total || 0;
+    const recentOrders = ordersData?.data?.data || [];
+    const wishlistCount = wishlistData?.data?.length || 0;
+    const addressCount = addressesData?.data?.data?.length || 0;
+
+    const memberSince = user?.created_at
+        ? new Date(user.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+        : 'recently';
 
     return (
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'var(--space-2xl) var(--space-xl)' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: 'var(--space-2xl)' }}>My Account</h1>
-            <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 'var(--space-2xl)', alignItems: 'start' }}>
-                <div className="card" style={{ padding: 'var(--space-lg)', position: 'sticky', top: 100 }}>
-                    <div style={{ textAlign: 'center', padding: 'var(--space-lg)', borderBottom: '1px solid var(--border)', marginBottom: 'var(--space-md)' }}>
-                        <div style={{ width: 64, height: 64, borderRadius: '50%', backgroundColor: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto var(--space-sm)', fontSize: '1.5rem', fontWeight: 700 }}>{user?.name?.charAt(0) || 'U'}</div>
-                        <p style={{ fontWeight: 700 }}>{user?.name || 'Guest'}</p>
-                        <p style={{ fontSize: '0.85rem', color: 'var(--text-dim)' }}>{user?.email || ''}</p>
+        <AccountLayout>
+            <div style={{ padding: 'var(--space-md)' }}>
+                {/* Header block */}
+                <div style={{ marginBottom: 'var(--space-2xl)' }}>
+                    <h2 style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--text-main)', margin: '0 0 var(--space-xs) 0' }}>
+                        Welcome back, {user?.name?.split(' ')[0]}!
+                    </h2>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', margin: 0 }}>
+                        Member since {memberSince}
+                    </p>
+                </div>
+
+                {/* Stats Grid */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-lg)', marginBottom: 'var(--space-3xl)' }}>
+                    <Link to="/account/orders" className="card" style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--space-sm)', cursor: 'pointer', transition: 'box-shadow 0.2s' }} onMouseEnter={e => e.currentTarget.style.boxShadow = 'var(--shadow-md)'} onMouseLeave={e => e.currentTarget.style.boxShadow = 'var(--shadow-sm)'}>
+                        <Package size={32} color="var(--primary)" />
+                        {ordersLoading ? <div className="skeleton-line" style={{ width: 40, height: 32 }} /> : <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-main)' }}>{totalOrders}</div>}
+                        <div style={{ color: 'var(--text-muted)' }}>Total Orders</div>
+                    </Link>
+
+                    <Link to="/account/wishlist" className="card" style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--space-sm)', cursor: 'pointer', transition: 'box-shadow 0.2s' }} onMouseEnter={e => e.currentTarget.style.boxShadow = 'var(--shadow-md)'} onMouseLeave={e => e.currentTarget.style.boxShadow = 'var(--shadow-sm)'}>
+                        <Heart size={32} color="var(--error)" />
+                        {wishlistLoading ? <div className="skeleton-line" style={{ width: 40, height: 32 }} /> : <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-main)' }}>{wishlistCount}</div>}
+                        <div style={{ color: 'var(--text-muted)' }}>Wishlist Items</div>
+                    </Link>
+
+                    <Link to="/account/addresses" className="card" style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--space-sm)', cursor: 'pointer', transition: 'box-shadow 0.2s' }} onMouseEnter={e => e.currentTarget.style.boxShadow = 'var(--shadow-md)'} onMouseLeave={e => e.currentTarget.style.boxShadow = 'var(--shadow-sm)'}>
+                        <MapPin size={32} color="var(--success)" />
+                        {addressesLoading ? <div className="skeleton-line" style={{ width: 40, height: 32 }} /> : <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-main)' }}>{addressCount}</div>}
+                        <div style={{ color: 'var(--text-muted)' }}>Saved Addresses</div>
+                    </Link>
+                </div>
+
+                {/* Quick Links */}
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 var(--space-lg) 0' }}>Quick Links</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-lg)', marginBottom: 'var(--space-3xl)' }}>
+                    <Link to="/products" className="card" style={{ textDecoration: 'none', fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid transparent', transition: 'all 0.2s' }} onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--primary)'} onMouseLeave={e => e.currentTarget.style.borderColor = 'transparent'}>
+                        Shop Products
+                    </Link>
+                    <Link to="/account/orders" className="card" style={{ textDecoration: 'none', fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid transparent', transition: 'all 0.2s' }} onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--primary)'} onMouseLeave={e => e.currentTarget.style.borderColor = 'transparent'}>
+                        My Returns
+                    </Link>
+                    <Link to="/account/settings" className="card" style={{ textDecoration: 'none', fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid transparent', transition: 'all 0.2s' }} onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--primary)'} onMouseLeave={e => e.currentTarget.style.borderColor = 'transparent'}>
+                        Account Settings
+                    </Link>
+                </div>
+
+                {/* Recent Orders */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
+                    <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0 }}>Recent Orders</h3>
+                    {totalOrders > 0 && <Link to="/account/orders" style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>View All →</Link>}
+                </div>
+
+                {ordersLoading ? (
+                    <div className="skeleton-card" style={{ height: 120 }} />
+                ) : recentOrders.length === 0 ? (
+                    <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'var(--space-3xl)', gap: 'var(--space-md)' }}>
+                        <Search size={48} color="var(--text-muted)" opacity={0.5} />
+                        <h4 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-main)' }}>No orders yet</h4>
+                        <Link to="/products" className="btn btn-primary" style={{ marginTop: 'var(--space-sm)' }}>Shop Now</Link>
                     </div>
-                    <nav style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
-                        {menuItems.map((item) => (
-                            <Link key={item.path} to={item.path} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', padding: 'var(--space-sm) var(--space-md)', borderRadius: 'var(--radius-md)', textDecoration: 'none', color: isActive(item.path, item.exact) ? 'var(--primary)' : 'var(--text-main)', backgroundColor: isActive(item.path, item.exact) ? 'var(--primary-light)' : 'transparent', fontWeight: isActive(item.path, item.exact) ? 600 : 400, transition: 'var(--transition)' }}>{item.icon}{item.label}</Link>
+                ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                        {recentOrders.map((order: any) => (
+                            <Link key={order.id} to={`/account/orders/${order.id}`} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', textDecoration: 'none', transition: 'box-shadow 0.2s' }} onMouseEnter={e => e.currentTarget.style.boxShadow = 'var(--shadow-md)'} onMouseLeave={e => e.currentTarget.style.boxShadow = 'var(--shadow-sm)'}>
+                                <div>
+                                    <div style={{ fontWeight: 800, color: 'var(--text-main)', fontSize: '1.1rem', marginBottom: 'var(--space-xs)' }}>
+                                        #{order.order_number}
+                                    </div>
+                                    <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 'var(--space-sm)' }}>
+                                        {new Date(order.created_at).toLocaleDateString()}
+                                    </div>
+                                    <div style={{ display: 'flex', gap: 'var(--space-xs)', alignItems: 'center' }}>
+                                        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginRight: 'var(--space-xs)' }}>{order.items_count} item(s)</span>
+                                        {order.items?.slice(0, 3).map((item: any, i: number) => (
+                                            <div key={i} style={{ width: 24, height: 24, borderRadius: 'var(--radius-sm)', background: 'var(--bg-main)', overflow: 'hidden' }}>
+                                                {item.thumbnail ? <img src={item.thumbnail} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Package size={14} color="var(--text-muted)" style={{ margin: 5 }} />}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--space-sm)' }}>
+                                    <span className={`badge`} style={{
+                                        background: `var(--status-${order.status}-bg, var(--neutral))`,
+                                        color: `var(--status-${order.status}-color, var(--text-main))`,
+                                        textTransform: 'uppercase',
+                                        fontSize: '0.75rem'
+                                    }}>
+                                        {order.status}
+                                    </span>
+                                    <span style={{ fontWeight: 800, color: 'var(--text-main)' }}>{formatPrice(order.total)}</span>
+                                    <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
+                                        <span className="btn btn-outline btn-sm">View</span>
+                                    </div>
+                                </div>
+                            </Link>
                         ))}
-                        <button onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', padding: 'var(--space-sm) var(--space-md)', borderRadius: 'var(--radius-md)', border: 'none', background: 'none', color: 'var(--error)', cursor: 'pointer', textAlign: 'left', fontWeight: 400, width: '100%' }}><LogOut size={18} /> Logout</button>
-                    </nav>
-                </div>
-                <div>
-                    {location.pathname === '/account' ? (
-                        <div>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 'var(--space-xl)' }}>Welcome back, {user?.name?.split(' ')[0] || 'there'}!</h2>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-lg)' }}>
-                                <div className="card" style={{ padding: 'var(--space-xl)', textAlign: 'center' }}><Package size={28} style={{ color: 'var(--primary)', marginBottom: 'var(--space-sm)' }} /><p style={{ fontWeight: 700, fontSize: '1.5rem' }}>0</p><p style={{ fontSize: '0.85rem', color: 'var(--text-dim)' }}>Total Orders</p></div>
-                                <div className="card" style={{ padding: 'var(--space-xl)', textAlign: 'center' }}><Heart size={28} style={{ color: 'var(--error)', marginBottom: 'var(--space-sm)' }} /><p style={{ fontWeight: 700, fontSize: '1.5rem' }}>0</p><p style={{ fontSize: '0.85rem', color: 'var(--text-dim)' }}>Wishlist Items</p></div>
-                                <div className="card" style={{ padding: 'var(--space-xl)', textAlign: 'center' }}><MapPin size={28} style={{ color: 'var(--success)', marginBottom: 'var(--space-sm)' }} /><p style={{ fontWeight: 700, fontSize: '1.5rem' }}>0</p><p style={{ fontSize: '0.85rem', color: 'var(--text-dim)' }}>Saved Addresses</p></div>
-                            </div>
-                        </div>
-                    ) : (
-                        <Outlet />
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
-            <style>{`@media(max-width:768px){[style*="grid-template-columns: 260px"]{grid-template-columns:1fr!important}}`}</style>
-        </div>
+        </AccountLayout>
     );
 };
 

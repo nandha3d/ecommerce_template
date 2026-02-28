@@ -61,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Bind Analytics Service
         $this->app->bind(\Core\Analytics\Services\AnalyticsService::class, function ($app) {
-            return new \Core\Analytics\Services\AnalyticsService($app->make('CorePDO'));
+            return new \Core\Analytics\Services\AnalyticsService();
         });
     }
 

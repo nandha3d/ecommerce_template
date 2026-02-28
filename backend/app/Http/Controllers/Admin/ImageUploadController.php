@@ -1,15 +1,22 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\MediaService;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class ImageUploadController extends Controller
 {
+    use StandardizesApiResponse;
+
+    public function __construct(
+        private MediaService $mediaService
+    ) {}
+
     /**
      * Upload single or multiple images.
      */
@@ -17,32 +24,24 @@ class ImageUploadController extends Controller
     {
         $request->validate([
             'images' => 'required|array|max:10',
-            'images.*' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120', // 5MB max per image
+            'images.*' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'folder' => 'nullable|string|max:100',
         ]);
 
-        $folder = $request->input('folder', 'products');
+        $folder = 'uploads/' . $request->input('folder', 'products');
         $uploadedImages = [];
 
         foreach ($request->file('images') as $image) {
-            $filename = Str::uuid() . '.' . $image->getClientOriginalExtension();
-            $path = $image->storeAs("uploads/{$folder}", $filename, 'public');
+            $url = $this->mediaService->upload($image, $folder);
             
             $uploadedImages[] = [
-                'url' => Storage::url($path),
-                'path' => $path,
-                'filename' => $filename,
+                'url' => $url,
                 'original_name' => $image->getClientOriginalName(),
                 'size' => $image->getSize(),
-                'mime_type' => $image->getMimeType(),
             ];
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => count($uploadedImages) . ' image(s) uploaded successfully',
-            'data' => $uploadedImages,
-        ]);
+        return $this->success($uploadedImages, count($uploadedImages) . ' image(s) uploaded successfully');
     }
 
     /**
@@ -55,20 +54,10 @@ class ImageUploadController extends Controller
             'folder' => 'nullable|string|max:100',
         ]);
 
-        $folder = $request->input('folder', 'products');
-        $image = $request->file('image');
-        
-        $filename = Str::uuid() . '.' . $image->getClientOriginalExtension();
-        $path = $image->storeAs("uploads/{$folder}", $filename, 'public');
+        $folder = 'uploads/' . $request->input('folder', 'products');
+        $url = $this->mediaService->upload($request->file('image'), $folder);
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'url' => Storage::url($path),
-                'path' => $path,
-                'filename' => $filename,
-            ],
-        ]);
+        return $this->success(['url' => $url], 'Image uploaded successfully');
     }
 
     /**
@@ -83,24 +72,14 @@ class ImageUploadController extends Controller
         $path = $request->input('path');
         
         // Security check - only allow deletion from uploads folder
-        if (!str_starts_with($path, 'uploads/')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid path',
-            ], 403);
+        if (!str_contains($path, 'uploads/')) {
+            return $this->error('Invalid path for deletion', 403);
         }
 
-        if (Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-            return response()->json([
-                'success' => true,
-                'message' => 'Image deleted successfully',
-            ]);
+        if ($this->mediaService->delete($path)) {
+            return $this->success(null, 'Image deleted successfully');
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Image not found',
-        ], 404);
+        return $this->error('Image not found or could not be deleted', 404);
     }
 }

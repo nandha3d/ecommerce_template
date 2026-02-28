@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services\Checkout;
 
@@ -11,21 +12,25 @@ use App\Domain\Pricing\PricingEngine;
 use App\Services\Cart\ShippingCalculationService;
 use Core\Cart\Services\CartService;
 use Illuminate\Support\Str;
+use App\Services\CartStateMachine;
 
 class CheckoutSessionManager
 {
     private ShippingCalculationService $shippingService;
     private PricingEngine $pricingEngine;
     private CartService $cartService;
+    private CartStateMachine $cartStateMachine;
 
     public function __construct(
         ShippingCalculationService $shippingService,
         PricingEngine $pricingEngine,
-        CartService $cartService
+        CartService $cartService,
+        CartStateMachine $cartStateMachine
     ) {
         $this->shippingService = $shippingService;
         $this->pricingEngine = $pricingEngine;
         $this->cartService = $cartService;
+        $this->cartStateMachine = $cartStateMachine;
     }
 
     /**
@@ -33,7 +38,7 @@ class CheckoutSessionManager
      */
     public function start(Cart $cart, ?int $userId = null): CheckoutSession
     {
-        if ($cart->status !== 'active' && $cart->status !== 'locked') {
+        if ($cart->status !== CartStateMachine::STATE_ACTIVE && $cart->status !== CartStateMachine::STATE_CHECKOUT) {
              throw new \RuntimeException("Cart is not valid for checkout (Status: {$cart->status}).");
         }
 
@@ -43,10 +48,9 @@ class CheckoutSessionManager
             ->first();
 
         if (!$session) {
-            if ($cart->status === 'active') {
-                $this->cartService->recalculate($cart);
-                $cart->status = 'locked';
-                $cart->save();
+            if ($cart->status === CartStateMachine::STATE_ACTIVE) {
+                $this->cartService->recompute($cart);
+                $this->cartStateMachine->transition($cart, CartStateMachine::STATE_CHECKOUT);
             }
 
             // SNAPSHOT: Capture keys item details

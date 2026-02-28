@@ -11,13 +11,13 @@ class SiteSettingsSeeder extends Seeder
     {
         $settings = [
             // General
-            ['key' => 'site.name', 'value' => 'ShopKart', 'group' => 'general', 'is_public' => true],
-            ['key' => 'site.description', 'value' => 'Your trusted source for premium products.', 'group' => 'general', 'is_public' => true],
+            ['key' => 'site.name', 'value' => 'EYE MEK', 'group' => 'general', 'is_public' => true],
+            ['key' => 'site.description', 'value' => 'Your trusted source for premium EYE MEK products.', 'group' => 'general', 'is_public' => true],
             
             // Contact
-            ['key' => 'contact.email', 'value' => 'support@shopkart.com', 'group' => 'contact', 'is_public' => true],
-            ['key' => 'contact.phone', 'value' => '1-800-SHOPKART', 'group' => 'contact', 'is_public' => true],
-            ['key' => 'contact.address', 'value' => '123 Supplement Street, Health City, HC 12345', 'group' => 'contact', 'is_public' => true],
+            ['key' => 'contact.email', 'value' => 'support@eyemek.com', 'group' => 'contact', 'is_public' => true],
+            ['key' => 'contact.phone', 'value' => '1-800-EYEMEK1', 'group' => 'contact', 'is_public' => true],
+            ['key' => 'contact.address', 'value' => 'EYE MEK Headquarters', 'group' => 'contact', 'is_public' => true],
             
             // Social
             ['key' => 'social.facebook', 'value' => '#', 'group' => 'social', 'is_public' => true],

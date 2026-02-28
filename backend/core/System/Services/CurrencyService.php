@@ -1,13 +1,22 @@
 <?php
+declare(strict_types=1);
 
 namespace Core\System\Services;
 
 use App\Models\Currency;
 use Illuminate\Support\Facades\Cache;
 
+use App\Repositories\CurrencyRepositoryInterface;
+use App\Services\SecurityAuditService;
+
 class CurrencyService
 {
     private const CACHE_TTL = 3600; // 1 hour
+
+    public function __construct(
+        private CurrencyRepositoryInterface $repository,
+        private SecurityAuditService $auditService
+    ) {}
 
     /**
      * Get the System Base Currency (Strict).
@@ -75,6 +84,78 @@ class CurrencyService
         Cache::forget('currency:base');
         Cache::forget('currency:default');
         Cache::forget('currency:active_list');
-        // Wildcard clearing depends on cache driver, simpler to just wait for TTL or loop codes if needed.
+    }
+
+    public function create(array $data): Currency
+    {
+        if (($data['is_base'] ?? false) && Currency::where('is_base', true)->exists()) {
+            throw new \RuntimeException("A base currency already exists.");
+        }
+
+        if (Currency::count() === 0) {
+            $data['is_base'] = true;
+            $data['is_default'] = true;
+            $data['exchange_rate'] = 1.0;
+        }
+
+        if ($data['is_default'] ?? false) {
+            $this->repository->resetDefaults();
+        }
+
+        $currency = $this->repository->create($data);
+        $this->clearCache();
+        
+        $this->auditService->log('currency_create', $currency, ['code' => $currency->code]);
+
+        return $currency;
+    }
+
+    public function update(Currency $currency, array $data): Currency
+    {
+        if ($currency->is_base && isset($data['exchange_rate']) && $data['exchange_rate'] != 1) {
+            throw new \RuntimeException("Base currency exchange rate must always be 1.");
+        }
+
+        if ($currency->is_base && isset($data['is_active']) && !$data['is_active']) {
+            throw new \RuntimeException("Cannot deactivate base currency.");
+        }
+
+        $updated = $this->repository->update($currency, $data);
+        $this->clearCache();
+        
+        $this->auditService->log('currency_update', $updated, ['code' => $updated->code]);
+
+        return $updated;
+    }
+
+    public function delete(Currency $currency): bool
+    {
+        if ($currency->is_base) {
+            throw new \RuntimeException("Cannot delete base currency.");
+        }
+
+        if ($currency->is_default) {
+            throw new \RuntimeException("Cannot delete default currency.");
+        }
+
+        $this->auditService->log('currency_delete', $currency, ['code' => $currency->code]);
+        
+        $this->clearCache();
+        return $this->repository->delete($currency);
+    }
+
+    public function toggleActive(Currency $currency): Currency
+    {
+        return $this->update($currency, ['is_active' => !$currency->is_active]);
+    }
+
+    public function setDefault(Currency $currency): Currency
+    {
+        if (!$currency->is_active) {
+            throw new \RuntimeException("Cannot set inactive currency as default.");
+        }
+
+        $this->repository->resetDefaults();
+        return $this->update($currency, ['is_default' => true]);
     }
 }

@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Plus, Trash2, Package, Info } from 'lucide-react';
+import { Plus, Trash2, Info } from 'lucide-react';
 import { adminService } from '../../../../services/adminService';
 import { Button } from '../../../../components/ui/Button';
+import { Modal } from '../../../../components/ui/Modal';
 import { ProductSearchInput } from '../ProductSearchInput';
 import { toast } from 'react-hot-toast';
 import { useGlobalization } from '../../../../context/GlobalizationContext';
@@ -119,160 +120,154 @@ export const BundleFormModal: React.FC<BundleFormModalProps> = ({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-surface rounded-lg shadow-xl w-full max-w-3xl border border-border flex flex-col max-h-[90vh]">
-                <div className="flex items-center justify-between p-4 border-b border-border">
-                    <h3 className="text-lg font-semibold text-text-main">
-                        {isEdit ? 'Edit Bundle' : 'Create New Bundle'}
-                    </h3>
-                    <button onClick={onClose} className="text-text-muted hover:text-text-main">
-                        <X size={20} />
-                    </button>
+        <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Edit Bundle' : 'Create New Bundle'} maxWidth="3xl">
+            <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Bundle Name *</label>
+                        <input
+                            {...register('name', { required: 'Name is required' })}
+                            className="form-input"
+                            placeholder="e.g. Summer Stack"
+                        />
+                        {errors.name && <span style={{ fontSize: '0.75rem', color: 'var(--error)' }}>{errors.name.message}</span>}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Slug</label>
+                        <input
+                            {...register('slug')}
+                            className="form-input"
+                            placeholder="auto-generated"
+                        />
+                    </div>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="overflow-y-auto flex-1 p-6 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Bundle Name *</label>
-                            <input
-                                {...register('name', { required: 'Name is required' })}
-                                className="form-input"
-                                placeholder="e.g. Summer Essentials Kit"
-                                onChange={(e) => {
-                                    register('name').onChange(e);
-                                    if (!isEdit) {
-                                        setValue('slug', e.target.value.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''));
-                                    }
-                                }}
-                            />
-                            {errors.name && <span className="text-xs text-error">{errors.name.message as string}</span>}
-                        </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                    <label className="label">Description</label>
+                    <textarea
+                        {...register('description')}
+                        className="form-input"
+                        rows={3}
+                        placeholder="Describe the bundle..."
+                    />
+                </div>
 
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Slug *</label>
-                            <input
-                                {...register('slug', { required: 'Slug is required' })}
-                                className="form-input"
-                                placeholder="summer-essentials-kit"
-                            />
-                            {errors.slug && <span className="text-xs text-error">{errors.slug.message as string}</span>}
-                        </div>
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-sm font-medium text-text-secondary">Description</label>
-                        <textarea
-                            {...register('description')}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Bundle Price *</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            {...register('bundle_price', { required: 'Price required', valueAsNumber: true })}
                             className="form-input"
-                            rows={2}
-                            placeholder="Briefly describe what's in this bundle..."
+                            placeholder="0.00"
+                        />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Starts</label>
+                        <input type="date" {...register('starts_at')} className="form-input" />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Ends</label>
+                        <input type="date" {...register('ends_at')} className="form-input" />
+                    </div>
+                </div>
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.875rem' }}>
+                    <input type="checkbox" {...register('is_active')} style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }} />
+                    Active
+                </label>
+
+                {/* Product search + selected items */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                    <div>
+                        <label className="label" style={{ marginBottom: '8px', display: 'block' }}>
+                            Bundle Products (min 2)
+                        </label>
+                        <ProductSearchInput
+                            onSelect={handleProductSelect}
+                            placeholder="Search to add..."
+                            excludeIds={items.map(i => i.product_id)}
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-fit items-end">
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Bundle Price ({currency.symbol}) *</label>
-                            <div className="relative">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">{currency.symbol}</span>
-                                <input
-                                    type="number"
-                                    {...register('bundle_price', { required: true, min: 0 })}
-                                    className="form-input pl-7"
-                                />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {fields.map((field, index) => (
+                            <div key={field.id} style={{
+                                display: 'flex', alignItems: 'center', gap: 'var(--space-md)',
+                                padding: 'var(--space-md)',
+                                background: 'var(--bg-surface)',
+                                border: '1px solid var(--border)',
+                                borderRadius: 'var(--radius-lg)',
+                            }}>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                    <div style={{ fontSize: '0.875rem', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{watch(`items.${index}.product_name`)}</div>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Regular: {formatPrice(watch(`items.${index}.regular_price`))}</div>
+                                </div>
+
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Qty:</span>
+                                    <input
+                                        type="number"
+                                        {...register(`items.${index}.quantity` as const, { required: true, min: 1 })}
+                                        className="form-input"
+                                        style={{ width: '60px', padding: '4px 8px', textAlign: 'center', fontSize: '0.85rem' }}
+                                    />
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => remove(index)}
+                                    style={{
+                                        background: 'none', border: 'none', cursor: 'pointer',
+                                        color: 'var(--text-muted)', padding: '4px', display: 'flex',
+                                    }}
+                                    onMouseEnter={e => (e.currentTarget.style.color = 'var(--error)')}
+                                    onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
+                                >
+                                    <Trash2 size={16} />
+                                </button>
                             </div>
-                        </div>
+                        ))}
 
-                        <div className="flex items-center gap-2 p-3 bg-bg-main rounded-lg border border-border">
-                            <input type="checkbox" {...register('is_active')} id="bundle_active" />
-                            <label htmlFor="bundle_active" className="text-sm font-medium">Active</label>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Start Date</label>
-                            <input type="date" {...register('starts_at')} className="form-input" />
-                        </div>
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">End Date</label>
-                            <input type="date" {...register('ends_at')} className="form-input" />
-                        </div>
-                    </div>
-
-                    <div className="space-y-4 pt-4 border-t border-border">
-                        <div className="flex-between">
-                            <h4 className="font-semibold text-text-main flex items-center gap-2">
-                                <Package size={18} className="text-primary" />
-                                Bundle Products
-                            </h4>
-                            <div className="w-64">
-                                <ProductSearchInput
-                                    onSelect={handleProductSelect}
-                                    placeholder="Search to add..."
-                                    excludeIds={items.map(i => i.product_id)}
-                                />
+                        {fields.length === 0 && (
+                            <div style={{
+                                textAlign: 'center', padding: 'var(--space-xl)',
+                                border: '2px dashed var(--border)', borderRadius: 'var(--radius-lg)',
+                                color: 'var(--text-muted)', fontSize: '0.875rem',
+                            }}>
+                                No products in bundle. Use search above to add at least 2 products.
                             </div>
-                        </div>
+                        )}
 
-                        <div className="space-y-2">
-                            {fields.map((field, index) => (
-                                <div key={field.id} className="flex items-center gap-4 p-3 bg-surface border border-border rounded-lg group">
-                                    <div className="flex-1 min-w-0">
-                                        <div className="text-sm font-medium text-text-main truncate">{watch(`items.${index}.product_name`)}</div>
-                                        <div className="text-xs text-text-muted">Regular: {formatPrice(watch(`items.${index}.regular_price`))}</div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 shrink-0">
-                                        <label className="text-xs text-text-muted">Qty:</label>
-                                        <input
-                                            type="number"
-                                            {...register(`items.${index}.quantity` as const, { required: true, min: 1 })}
-                                            className="form-input py-1 px-2 w-16 text-center text-sm"
-                                        />
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => remove(index)}
-                                        className="text-text-muted hover:text-error p-1"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
+                        {fields.length > 0 && (
+                            <div style={{
+                                marginTop: 'var(--space-md)', padding: 'var(--space-md)',
+                                background: 'var(--bg-main)', border: '1px solid var(--border)',
+                                borderRadius: 'var(--radius-lg)',
+                                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                            }}>
+                                <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                                    Regular Total: <span style={{ textDecoration: 'line-through' }}>{formatPrice(regularTotal)}</span>
                                 </div>
-                            ))}
-
-                            {fields.length === 0 && (
-                                <div className="text-center py-8 border border-border border-dashed rounded-lg text-text-muted text-sm">
-                                    No products in bundle. Use search above to add at least 2 products.
-                                </div>
-                            )}
-
-                            {fields.length > 0 && (
-                                <div className="mt-4 p-4 bg-primary/5 border border-primary/20 rounded-lg flex justify-between items-center">
-                                    <div className="text-sm text-text-secondary">
-                                        Regular Total: <span className="line-through">{formatPrice(regularTotal)}</span>
-                                    </div>
-                                    <div className="text-right">
-                                        <div className="text-lg font-bold text-primary">{formatPrice(bundlePrice)}</div>
-                                        <div className="text-xs font-semibold text-success flex items-center gap-1">
-                                            <Info size={12} /> Save {savings}%
-                                        </div>
+                                <div style={{ textAlign: 'right' }}>
+                                    <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--primary)' }}>{formatPrice(bundlePrice)}</div>
+                                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <Info size={12} /> Save {savings}%
                                     </div>
                                 </div>
-                            )}
-                        </div>
+                            </div>
+                        )}
                     </div>
-                </form>
-
-                <div className="p-4 border-t border-border flex justify-end gap-3">
-                    <Button variant="ghost" type="button" onClick={onClose}>
-                        Cancel
-                    </Button>
-                    <Button type="submit" onClick={handleSubmit(onSubmit)} isLoading={mutation.isPending}>
+                </div>
+                {/* Footer */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
+                    <Button variant="outline" type="button" onClick={onClose}>Cancel</Button>
+                    <Button type="submit" disabled={mutation.isPending}>
                         {isEdit ? 'Update Bundle' : 'Create Bundle'}
                     </Button>
                 </div>
-            </div>
-        </div>
+            </form>
+        </Modal>
     );
 };

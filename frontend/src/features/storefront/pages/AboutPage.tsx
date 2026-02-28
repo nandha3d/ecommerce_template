@@ -1,7 +1,10 @@
 import React from 'react';
 import { Users, Award, Truck, Shield, Heart, Zap } from 'lucide-react';
+import SEO from '../../../components/seo/SEO';
+import { useGlobalization } from '../../../context/GlobalizationContext';
 
 const AboutPage: React.FC = () => {
+    const { site } = useGlobalization();
     const values = [
         { icon: <Award size={28} />, title: 'Quality First', desc: 'Every product is lab-tested and certified for purity and potency.' },
         { icon: <Heart size={28} />, title: 'Customer Love', desc: 'We go above and beyond to ensure your satisfaction.' },
@@ -11,7 +14,10 @@ const AboutPage: React.FC = () => {
 
     return (
         <div>
-            {/* Hero */}
+            <SEO
+                title="About Us"
+                description={`Learn more about ${site.name}. ${site.tagline}`}
+            />
             <section style={{ background: 'linear-gradient(135deg, hsl(var(--primary-h), var(--primary-s), 15%), hsl(var(--primary-h), var(--primary-s), 30%))', color: 'white', padding: 'var(--space-3xl) var(--space-xl)', textAlign: 'center' }}>
                 <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                     <h1 style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: 'var(--space-lg)' }}>Our Story</h1>

@@ -118,7 +118,7 @@
                 <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
             </div>
             <h2 class="text-3xl font-bold text-gray-900 mb-3">Your cart is empty</h2>
-            <p class="text-gray-500 mb-8 text-lg">Looks like you haven't discovered our premium supplements yet.</p>
+            <p class="text-gray-500 mb-8 text-lg">Looks like you haven't discovered our premium products yet.</p>
             <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 bg-blue-600 text-white px-10 py-4 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-600/20 hover:-translate-y-1">
                 Start Shopping
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>

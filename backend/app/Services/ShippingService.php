@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services;
 
@@ -8,6 +9,8 @@ use App\Models\Shipment;
 use App\Models\ShipmentEvent;
 use App\Models\Warehouse;
 use App\Models\ShipmentItem;
+use App\Repositories\WarehouseRepositoryInterface;
+use App\Services\SecurityAuditService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,8 +19,10 @@ class ShippingService
 {
     protected array $carriers = [];
 
-    public function __construct()
-    {
+    public function __construct(
+        private WarehouseRepositoryInterface $warehouseRepository,
+        private SecurityAuditService $auditService
+    ) {
         $this->loadCarriers();
     }
 
@@ -30,9 +35,11 @@ class ShippingService
 
         foreach ($config as $code => $class) {
             try {
-                $instance = app($class);
-                if ($instance instanceof ShippingCarrierInterface) {
-                    $this->carriers[$code] = $instance;
+                if (class_exists($class)) {
+                    $instance = app($class);
+                    if ($instance instanceof ShippingCarrierInterface) {
+                        $this->carriers[$code] = $instance;
+                    }
                 }
             } catch (\Exception $e) {
                 Log::warning("Failed to load shipping carrier {$code}: " . $e->getMessage());
@@ -48,14 +55,28 @@ class ShippingService
         return $this->carriers[$code];
     }
 
-    public function getAvailableCarriers(): array
+    // Warehouse Management
+    public function createWarehouse(array $data): Warehouse
     {
-        return array_map(fn($c) => [
-            'code' => $c->getCode(),
-            'name' => $c->getName()
-        ], array_values($this->carriers));
+        $warehouse = $this->warehouseRepository->create($data);
+        $this->auditService->log('warehouse_create', $warehouse, ['name' => $warehouse->name]);
+        return $warehouse;
     }
 
+    public function updateWarehouse(Warehouse $warehouse, array $data): Warehouse
+    {
+        $updated = $this->warehouseRepository->update($warehouse, $data);
+        $this->auditService->log('warehouse_update', $updated, ['name' => $updated->name]);
+        return $updated;
+    }
+
+    public function deleteWarehouse(Warehouse $warehouse): bool
+    {
+        $this->auditService->log('warehouse_delete', $warehouse, ['name' => $warehouse->name]);
+        return $this->warehouseRepository->delete($warehouse);
+    }
+
+    // Shipment Logic
     public function calculateShippingRates(Order $order): array
     {
         $rates = [];
@@ -77,20 +98,6 @@ class ShippingService
         }
 
         return $rates;
-    }
-
-    protected function prepareShippingParams(Order $order): array
-    {
-        $warehouse = $this->getNearestWarehouse($order);
-        
-        return [
-            'weight' => $this->calculateWeight($order),
-            'dimensions' => $this->calculateDimensions($order),
-            'pickup_pincode' => $warehouse ? $warehouse->pincode : config('services.shipping.fallback_pickup_pincode', '110001'),
-            'delivery_pincode' => $order->shippingAddress->pincode ?? '',
-            'payment_method' => $order->payment_method === 'cod' ? 'cod' : 'prepaid',
-            'cod_amount' => $order->payment_method === 'cod' ? $order->total : 0,
-        ];
     }
 
     public function createShipment(Order $order, string $carrierCode, array $options = []): Shipment
@@ -152,15 +159,44 @@ class ShippingService
                 'description' => "Shipment labels generated via {$carrier->getName()}",
             ]);
 
+            $this->auditService->log('shipment_create', $shipment, ['awb' => $shipment->awb_number]);
+
             return $shipment;
         });
+    }
+
+    public function cancelShipment(Shipment $shipment): bool
+    {
+        $carrier = $this->getCarrier($shipment->courier_code);
+        $cancelled = $carrier->cancelShipment($shipment->awb_number);
+        
+        if ($cancelled) {
+            $shipment->update(['status' => Shipment::STATUS_CANCELLED]);
+            $this->auditService->log('shipment_cancel', $shipment, ['awb' => $shipment->awb_number]);
+            return true;
+        }
+
+        return false;
+    }
+
+    protected function prepareShippingParams(Order $order): array
+    {
+        $warehouse = $this->getNearestWarehouse($order);
+        
+        return [
+            'weight' => $this->calculateWeight($order),
+            'dimensions' => $this->calculateDimensions($order),
+            'pickup_pincode' => $warehouse ? $warehouse->pincode : config('services.shipping.fallback_pickup_pincode', '110001'),
+            'delivery_pincode' => $order->shippingAddress->pincode ?? '',
+            'payment_method' => $order->payment_method === 'cod' ? 'cod' : 'prepaid',
+            'cod_amount' => $order->payment_method === 'cod' ? (int)$order->total_amount : 0,
+        ];
     }
 
     public function calculateWeight(Order $order): float
     {
         $weight = 0;
         foreach ($order->items as $item) {
-            // Accessors handled scaling, so these should be decimals here
             $productWeight = $item->variant?->weight ?? ($item->product?->weight ?? 0.5);
             $weight += $productWeight * $item->quantity;
         }
@@ -179,24 +215,24 @@ class ShippingService
     public function getNearestWarehouse(Order $order): ?Warehouse
     {
         $pincode = $order->shippingAddress->pincode ?? null;
-        if (!$pincode) return Warehouse::primary()->first();
+        if (!$pincode) return Warehouse::where('is_primary', true)->first();
 
-        $warehouses = Warehouse::active()->get();
+        $warehouses = Warehouse::where('is_active', true)->get();
         foreach ($warehouses as $warehouse) {
             if (in_array($pincode, $warehouse->serviceable_pincodes ?? [])) {
                 return $warehouse;
             }
         }
 
-        return Warehouse::primary()->first() ?: $warehouses->first();
+        return Warehouse::where('is_primary', true)->first() ?: $warehouses->first();
     }
 
     protected function getFallbackRates(Order $order): array
     {
-        $rate = config('services.shipping.fallback_rate', 50);
-        $threshold = config('services.shipping.free_threshold', 500);
+        $rate = (int)config('services.shipping.fallback_rate', 5000); // Assumed cents
+        $threshold = (int)config('services.shipping.free_threshold', 50000);
 
-        if ($order->total >= $threshold) {
+        if ($order->total_amount >= $threshold) {
             $rate = 0;
         }
 
@@ -204,7 +240,7 @@ class ShippingService
             'carrier' => 'standard',
             'carrier_name' => 'Standard Shipping',
             'service_type' => 'Ground',
-            'rate' => (float) $rate,
+            'rate' => $rate,
             'estimated_days' => 5,
             'currency' => 'INR',
             'breakdown' => []

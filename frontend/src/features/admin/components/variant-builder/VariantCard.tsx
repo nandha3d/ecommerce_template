@@ -51,6 +51,22 @@ const VariantCard: React.FC<VariantCardProps> = ({
     const dimensions = variant.dimensions || { length: '0', breadth: '0', height: '0' };
     const attributes = Array.isArray(variant.attributes) ? variant.attributes : [];
 
+    const getFullImageUrl = (path: any) => {
+        if (!path) return '';
+        if (typeof path === 'object' && path.url) path = path.url;
+        if (typeof path !== 'string') return '';
+        if (path.startsWith('http')) return path;
+
+        const info = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+        try {
+            const url = new URL(info);
+            const basePath = `${url.protocol}//${url.host}`;
+            return `${basePath}${path.startsWith('/') ? '' : '/'}${path}`;
+        } catch (e) {
+            return `http://localhost:8000${path.startsWith('/') ? '' : '/'}${path}`;
+        }
+    };
+
     return (
         <div className={`variant-card ${variant.is_active ? '' : 'inactive'} ${isSelected ? 'selected' : ''}`}>
             {/* Header: ID, Title, Status, Actions */}
@@ -205,7 +221,7 @@ const VariantCard: React.FC<VariantCardProps> = ({
                                 <div key={slotIdx} className="image-slot-wrapper" style={{ position: 'relative' }}>
                                     {variant.images[slotIdx] ? (
                                         <div className="image-slot-mini">
-                                            <img src={variant.images[slotIdx]} alt={`Slot ${slotIdx + 1}`} />
+                                            <img src={getFullImageUrl(variant.images[slotIdx])} alt={`Slot ${slotIdx + 1}`} />
                                             <button
                                                 onClick={() => onRemoveImage(slotIdx)}
                                                 style={{ position: 'absolute', top: '-4px', right: '-4px', background: 'var(--error)', color: 'white', borderRadius: '50%', width: '14px', height: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', padding: 0, cursor: 'pointer' }}

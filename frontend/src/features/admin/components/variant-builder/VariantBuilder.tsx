@@ -125,6 +125,7 @@ const VariantBuilderContent: React.FC<VariantBuilderProps> = ({
                     id: String(v.id),
                     // Map backend fields to frontend if missing (robustness)
                     sku: v.sku || '',
+                    name: v.name || '',
                     price: v.price || '0',
                     sale_price: v.sale_price || '',
                     cost_price: v.cost_price || '0',
@@ -205,6 +206,7 @@ const VariantBuilderContent: React.FC<VariantBuilderProps> = ({
                 return [{
                     id: `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
                     sku,
+                    name: generateTitle(currentCombo),
                     attributes: [...currentCombo],
                     price: '0',
                     sale_price: '',
@@ -246,6 +248,7 @@ const VariantBuilderContent: React.FC<VariantBuilderProps> = ({
         const newVariant: GeneratedVariant = {
             id: `manual-${Date.now()}`,
             sku: baseSku,
+            name: generateTitle([]),
             attributes: availableAttributes.map(attr => ({
                 name: attr.name,
                 value: ''
@@ -269,24 +272,26 @@ const VariantBuilderContent: React.FC<VariantBuilderProps> = ({
 
     const generateSKU = (attributes: VariantAttribute[]): string => {
         const attributeCodes = attributes
-            .filter(attr => attr.value)
-            .map(attr => String(attr.value))
+            .map(attr => attr.value)
+            .filter(val => val && String(val).toLowerCase() !== 'null' && String(val).trim() !== '')
+            .map(val => String(val))
             .join('-');
 
         return builderConfig.skuFormat
             .replace('{baseSku}', baseSku)
-            .replace('{attributeCodes}', attributeCodes);
+            .replace('{attributeCodes}', attributeCodes || 'DEFAULT');
     };
 
     const generateTitle = (attributes: VariantAttribute[]): string => {
         const attributeValues = attributes
-            .filter(attr => attr.value)
-            .map(attr => String(attr.value))
+            .map(attr => attr.value)
+            .filter(val => val && String(val).toLowerCase() !== 'null' && String(val).trim() !== '')
+            .map(val => String(val))
             .join(' - ');
 
         return builderConfig.titleFormat
             .replace('{productName}', productName)
-            .replace('{attributes}', attributeValues);
+            .replace('{attributes}', attributeValues || 'Default');
     };
 
     const updateVariant = (index: number, field: string, value: any) => {
@@ -312,6 +317,7 @@ const VariantBuilderContent: React.FC<VariantBuilderProps> = ({
         } else {
             updated[index].attributes.push({ name: attrName, value: attrValue });
         }
+        updated[index].name = generateTitle(updated[index].attributes);
         updated[index].sku = generateSKU(updated[index].attributes);
         setVariants(updated);
         onGenerate?.(updated);

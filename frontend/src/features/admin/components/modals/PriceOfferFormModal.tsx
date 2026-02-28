@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Info, Calendar, Percent, Tag } from 'lucide-react';
+import { X, Info, Loader2 } from 'lucide-react';
 import { adminService } from '../../../../services/adminService';
 import { Button } from '../../../../components/ui/Button';
+import { Modal } from '../../../../components/ui/Modal';
 import { ProductSearchInput } from '../ProductSearchInput';
 import { toast } from 'react-hot-toast';
 import { useGlobalization } from '../../../../context/GlobalizationContext';
@@ -21,7 +22,7 @@ export const PriceOfferFormModal: React.FC<PriceOfferFormModalProps> = ({
 }) => {
     const queryClient = useQueryClient();
     const isEdit = !!initialData;
-    const { formatPrice, currency } = useGlobalization();
+    const { currency } = useGlobalization();
 
     const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm({
         defaultValues: {
@@ -35,15 +36,14 @@ export const PriceOfferFormModal: React.FC<PriceOfferFormModalProps> = ({
             ends_at: '',
             is_active: true,
             min_order_amount: 0,
-            max_uses: null,
+            max_uses: null as number | null,
             product_ids: [] as number[],
-            applied_products: [] as any[] // For UI only
+            applied_products: [] as any[]
         }
     });
 
     const appliedProducts = watch('applied_products');
     const discountType = watch('discount_type');
-    const offerType = watch('type');
 
     useEffect(() => {
         if (isOpen) {
@@ -65,19 +65,11 @@ export const PriceOfferFormModal: React.FC<PriceOfferFormModalProps> = ({
                 });
             } else {
                 reset({
-                    name: '',
-                    slug: '',
-                    description: '',
-                    type: 'percentage',
-                    discount_type: 'percentage',
-                    discount_value: 0,
-                    starts_at: '',
-                    ends_at: '',
-                    is_active: true,
-                    min_order_amount: 0,
-                    max_uses: null,
-                    product_ids: [],
-                    applied_products: []
+                    name: '', slug: '', description: '',
+                    type: 'percentage', discount_type: 'percentage', discount_value: 0,
+                    starts_at: '', ends_at: '', is_active: true,
+                    min_order_amount: 0, max_uses: null,
+                    product_ids: [], applied_products: []
                 });
             }
         }
@@ -85,20 +77,14 @@ export const PriceOfferFormModal: React.FC<PriceOfferFormModalProps> = ({
 
     const mutation = useMutation({
         mutationFn: (data: any) => {
-            const payload = {
-                ...data,
-                product_ids: data.applied_products.map((p: any) => p.id)
-            };
+            const payload = { ...data, product_ids: data.applied_products.map((p: any) => p.id) };
             delete payload.applied_products;
-
-            if (isEdit) {
-                return adminService.updatePriceOffer(initialData.id, payload);
-            }
+            if (isEdit) return adminService.updatePriceOffer(initialData.id, payload);
             return adminService.createPriceOffer(payload);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-price-offers'] });
-            toast.success(isEdit ? 'Offer updated successfully' : 'Offer created successfully');
+            toast.success(isEdit ? 'Offer updated' : 'Offer created');
             onClose();
         },
         onError: (error: any) => {
@@ -107,178 +93,164 @@ export const PriceOfferFormModal: React.FC<PriceOfferFormModalProps> = ({
     });
 
     const handleProductSelect = (product: any) => {
-        if (!appliedProducts.find(p => p.id === product.id)) {
+        if (!appliedProducts.find((p: any) => p.id === product.id)) {
             setValue('applied_products', [...appliedProducts, product]);
         }
     };
 
     const removeProduct = (productId: number) => {
-        setValue('applied_products', appliedProducts.filter(p => p.id !== productId));
+        setValue('applied_products', appliedProducts.filter((p: any) => p.id !== productId));
     };
 
-    const onSubmit = (data: any) => {
-        mutation.mutate(data);
-    };
-
-    if (!isOpen) return null;
+    const onSubmit = (data: any) => mutation.mutate(data);
 
     return (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-surface rounded-lg shadow-xl w-full max-w-3xl border border-border flex flex-col max-h-[90vh]">
-                <div className="flex items-center justify-between p-4 border-b border-border">
-                    <h3 className="text-lg font-semibold text-text-main flex items-center gap-2">
-                        <Tag size={20} className="text-primary" />
-                        {isEdit ? 'Edit Price Offer' : 'Create New Offer'}
-                    </h3>
-                    <button onClick={onClose} className="text-text-muted hover:text-text-main">
-                        <X size={20} />
-                    </button>
+        <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Edit Price Offer' : 'Create New Offer'} maxWidth="3xl">
+            <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+                {/* Name + Slug */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Offer Name *</label>
+                        <input
+                            {...register('name', { required: 'Name is required' })}
+                            className="form-input"
+                            placeholder="e.g. Flash Sale March"
+                        />
+                        {errors.name && <span style={{ fontSize: '0.75rem', color: 'var(--error)' }}>{errors.name.message}</span>}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Slug *</label>
+                        <input
+                            {...register('slug', { required: 'Slug is required' })}
+                            className="form-input"
+                            placeholder="flash-sale-march"
+                        />
+                    </div>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="overflow-y-auto flex-1 p-6 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Offer Name *</label>
-                            <input
-                                {...register('name', { required: 'Name is required' })}
-                                className="form-input"
-                                placeholder="e.g. Flash Sale March"
-                                onChange={(e) => {
-                                    register('name').onChange(e);
-                                    if (!isEdit) {
-                                        setValue('slug', e.target.value.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''));
-                                    }
-                                }}
-                            />
-                        </div>
+                {/* Type + Discount */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Offer Type</label>
+                        <select {...register('type')} className="form-input">
+                            <option value="percentage">Percentage Discount</option>
+                            <option value="fixed">Fixed Amount Off</option>
+                            <option value="flash_sale">Flash Sale</option>
+                            <option value="bulk_discount">Bulk Discount</option>
+                            <option value="bogo">BOGO (Buy X Get Y)</option>
+                        </select>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Discount Method</label>
+                        <select {...register('discount_type')} className="form-input">
+                            <option value="percentage">Percentage (%)</option>
+                            <option value="fixed">Fixed Amount ({currency.symbol})</option>
+                        </select>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">
+                            Value {discountType === 'percentage' ? '(%)' : `(${currency.symbol})`} *
+                        </label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            {...register('discount_value', { required: true, min: 0 })}
+                            className="form-input"
+                            placeholder="0"
+                        />
+                    </div>
+                </div>
 
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Slug *</label>
-                            <input
-                                {...register('slug', { required: 'Slug is required' })}
-                                className="form-input"
-                                placeholder="flash-sale-march"
-                            />
+                {/* Dates */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">Start Date</label>
+                        <input type="date" {...register('starts_at')} className="form-input" />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                        <label className="label">End Date</label>
+                        <input type="date" {...register('ends_at')} className="form-input" />
+                    </div>
+                </div>
+
+                {/* Flags */}
+                <div style={{
+                    display: 'flex', flexWrap: 'wrap', gap: 'var(--space-lg)',
+                    padding: 'var(--space-md) var(--space-lg)',
+                    background: 'var(--bg-main)',
+                    borderRadius: 'var(--radius-lg)',
+                    border: '1px solid var(--border)',
+                }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.875rem' }}>
+                        <input type="checkbox" {...register('is_active')} style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }} />
+                        Active
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem' }}>
+                        Min Order ({currency.symbol}):
+                        <input type="number" {...register('min_order_amount')} className="form-input" style={{ width: '90px', padding: '4px 8px' }} />
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem' }}>
+                        Max Uses:
+                        <input type="number" {...register('max_uses')} className="form-input" style={{ width: '90px', padding: '4px 8px' }} placeholder="∞" />
+                    </label>
+                </div>
+
+                {/* Product targets */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <h4 style={{ margin: 0, fontWeight: 600, fontSize: '0.95rem' }}>Applies to Products</h4>
+                        <div style={{ width: '250px' }}>
+                            <ProductSearchInput onSelect={handleProductSelect} placeholder="Search to add..." />
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Offer Type</label>
-                            <select {...register('type')} className="form-input">
-                                <option value="percentage">Percentage Discount</option>
-                                <option value="fixed">Fixed Amount Off</option>
-                                <option value="flash_sale">Flash Sale</option>
-                                <option value="bulk_discount">Bulk Discount</option>
-                                <option value="bogo">BOGO (Buy X Get Y)</option>
-                            </select>
-                        </div>
-
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">Discount Method</label>
-                            <select {...register('discount_type')} className="form-input">
-                                <option value="percentage">Percentage (%)</option>
-                                <option value="fixed">Fixed Amount ({currency.symbol})</option>
-                            </select>
-                        </div>
-
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary">
-                                Value {discountType === 'percentage' ? '(%)' : `(${currency.symbol})`} *
-                            </label>
-                            <div className="relative">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
-                                    {discountType === 'percentage' ? <Percent size={14} /> : currency.symbol}
-                                </span>
-                                <input
-                                    type="number"
-                                    {...register('discount_value', { required: true, min: 0 })}
-                                    className="form-input pl-8"
-                                />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {appliedProducts.map((p: any) => (
+                            <div key={p.id} style={{
+                                display: 'flex', alignItems: 'center', gap: '8px',
+                                padding: '4px 12px',
+                                background: 'var(--bg-surface)',
+                                border: '1px solid var(--border)',
+                                borderRadius: '999px',
+                                fontSize: '0.85rem',
+                            }}>
+                                <span style={{ maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => removeProduct(p.id)}
+                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex' }}
+                                >
+                                    <X size={14} />
+                                </button>
                             </div>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary flex items-center gap-1">
-                                <Calendar size={14} /> Start Date
-                            </label>
-                            <input type="date" {...register('starts_at')} className="form-input" />
-                        </div>
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-text-secondary flex items-center gap-1">
-                                <Calendar size={14} /> End Date
-                            </label>
-                            <input type="date" {...register('ends_at')} className="form-input" />
-                        </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-4 p-4 bg-bg-main rounded-lg border border-border">
-                        <div className="flex items-center gap-2">
-                            <input type="checkbox" {...register('is_active')} id="offer_active" />
-                            <label htmlFor="offer_active" className="text-sm font-medium">Active</label>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <label className="text-sm text-text-secondary">Min Order ({currency.symbol}):</label>
-                            <input type="number" {...register('min_order_amount')} className="form-input w-24 py-1" />
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <label className="text-sm text-text-secondary">Max Uses:</label>
-                            <input type="number" {...register('max_uses')} className="form-input w-24 py-1" placeholder="∞" />
-                        </div>
-                    </div>
-
-                    <div className="space-y-4 pt-4 border-t border-border">
-                        <div className="flex-between">
-                            <h4 className="font-semibold text-text-main flex items-center gap-2">
-                                <Tag size={18} className="text-primary" />
-                                Applies to Products
-                            </h4>
-                            <div className="w-64">
-                                <ProductSearchInput
-                                    onSelect={handleProductSelect}
-                                    placeholder="Search to add products..."
-                                />
+                        ))}
+                        {appliedProducts.length === 0 && (
+                            <div style={{
+                                width: '100%', padding: 'var(--space-lg)', textAlign: 'center',
+                                color: 'var(--text-muted)', fontSize: '0.85rem',
+                                border: '2px dashed var(--border)', borderRadius: 'var(--radius-lg)',
+                            }}>
+                                This offer applies to all products if none are selected.
                             </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2">
-                            {appliedProducts.map((p: any) => (
-                                <div key={p.id} className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-full text-sm group">
-                                    <span className="max-w-[150px] truncate">{p.name}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => removeProduct(p.id)}
-                                        className="text-text-muted hover:text-error"
-                                    >
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            ))}
-                            {appliedProducts.length === 0 && (
-                                <div className="w-full py-6 text-center text-text-muted text-sm border-2 border-dashed border-border rounded-lg">
-                                    This offer applies to all products if none are selected.
-                                </div>
-                            )}
-                        </div>
-                        {appliedProducts.length > 0 && (
-                            <p className="text-xs text-text-muted italic flex items-center gap-1">
-                                <Info size={12} /> This offer will only apply to the selected {appliedProducts.length} products.
-                            </p>
                         )}
                     </div>
-                </form>
 
-                <div className="p-4 border-t border-border flex justify-end gap-3">
-                    <Button variant="ghost" type="button" onClick={onClose}>
-                        Cancel
-                    </Button>
-                    <Button type="submit" onClick={handleSubmit(onSubmit)} isLoading={mutation.isPending}>
+                    {appliedProducts.length > 0 && (
+                        <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Info size={12} /> This offer will only apply to the selected {appliedProducts.length} products.
+                        </p>
+                    )}
+                </div>
+
+                {/* Footer */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
+                    <Button variant="outline" type="button" onClick={onClose}>Cancel</Button>
+                    <Button type="submit" disabled={mutation.isPending}>
+                        {mutation.isPending ? <Loader2 size={16} className="animate-spin" style={{ marginRight: '8px' }} /> : null}
                         {isEdit ? 'Update Offer' : 'Create Offer'}
                     </Button>
                 </div>
-            </div>
-        </div>
+            </form>
+        </Modal>
     );
 };

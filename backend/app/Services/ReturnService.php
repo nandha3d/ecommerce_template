@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services;
 
@@ -8,10 +9,13 @@ use App\Models\ReturnRequestItem;
 use App\Models\ReturnEvent;
 use Illuminate\Support\Facades\DB;
 use App\Mail\ReturnStatusMail;
-use Illuminate\Support\Facades\Mail;
+use App\Services\SecurityAuditService;
 
 class ReturnService
 {
+    public function __construct(
+        private SecurityAuditService $auditService
+    ) {}
     public function createReturnRequest(Order $order, array $data): ReturnRequest
     {
         return DB::transaction(function () use ($order, $data) {
@@ -63,6 +67,11 @@ class ReturnService
                 'metadata' => ['notes' => $notes]
             ]);
 
+            $this->auditService->log('return_status_updated', $returnRequest, [
+                'status' => $status,
+                'notes' => $notes
+            ]);
+
             try {
                 Mail::to($returnRequest->user->email)->send(new ReturnStatusMail($returnRequest));
             } catch (\Exception $e) {
@@ -82,6 +91,10 @@ class ReturnService
         return DB::transaction(function () use ($returnRequest, $amount) {
             $this->updateStatus($returnRequest, ReturnRequest::STATUS_REFUNDED, "Refund of " . ($amount / 100) . " processed.");
             $returnRequest->update(['refund_amount' => $amount]);
+
+            $this->auditService->log('return_refund_processed', $returnRequest, [
+                'amount' => $amount
+            ]);
 
             return true;
         });

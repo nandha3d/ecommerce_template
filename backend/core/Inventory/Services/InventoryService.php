@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace Core\Inventory\Services;
 
@@ -28,13 +29,13 @@ class InventoryService
                     throw new \RuntimeException("Insufficient stock for: {$lockedVariant->product->name} (SKU: {$lockedVariant->sku})");
                 }
 
-                // Create Reservation
+                // Create Reservation — TTL from config, never hardcoded
                 \App\Models\InventoryReservation::create([
                     'variant_id' => $variant->id,
                     'order_id' => $order->id,
                     'quantity' => $item->quantity,
                     'status' => \App\Enums\InventoryReservationState::RESERVED,
-                    'expires_at' => now()->addMinutes(30),
+                    'expires_at' => now()->addMinutes((int) config('oms.inventory.reservation_timeout', 30)),
                 ]);
             }
         });

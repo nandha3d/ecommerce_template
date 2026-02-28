@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
+import type { ThemeConfig } from '../types/storefront';
 import axios from 'axios';
+import api from '../services/api';
 
 interface Currency {
     code: string;
@@ -38,6 +40,7 @@ interface GlobalizationContextType {
         favicon: string | null;
         tagline: string;
     };
+    theme: ThemeConfig | null;
 }
 
 // Well-known currency metadata — symbols and decimals
@@ -125,11 +128,12 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
     const [locale, setLocale] = useState(() => navigator.language || 'en-US');
     const [enabledCurrencies, setEnabledCurrencies] = useState<string[]>(getStoredStorefrontCurrencies);
     const [site, setSite] = useState({
-        name: 'Supplement Store',
+        name: '',
         logo: null,
         favicon: null,
-        tagline: 'Premium Healthcare Supplements',
+        tagline: '',
     });
+    const [theme, setTheme] = useState<ThemeConfig | null>(null);
 
     // Fetch exchange rates from free API
     const fetchRates = useCallback(async (base: string = baseCurrency) => {
@@ -163,8 +167,8 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Fetch rates on mount and when base changes
     useEffect(() => {
-        fetchRates();
-    }, [fetchRates]);
+        refreshContext();
+    }, []);
 
     // Update currency rate when rates or selected currency changes
     useEffect(() => {
@@ -176,16 +180,17 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
         }
     }, [exchangeRates, currency.code]);
 
+
     // Try to also get server context (if backend exists)
     const refreshContext = async () => {
         try {
-            const response = await axios.get('/api/v1/context', {
+            const response = await api.get('/context', {
                 headers: {
                     'X-Currency': localStorage.getItem('currency') || 'USD',
                     'X-Timezone': Intl.DateTimeFormat().resolvedOptions().timeZone
                 }
             });
-            const data = response.data;
+            const data = response.data.data || response.data;
             if (data?.currency) {
                 setCurrency(prev => ({
                     ...prev,
@@ -201,6 +206,9 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
                     ...prev,
                     ...data.site
                 }));
+            }
+            if (data?.theme) {
+                setTheme(data.theme);
             }
         } catch {
             // Backend unavailable — use client-side rates (already loaded)
@@ -299,6 +307,7 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
             removeStorefrontCurrency,
             isStorefrontCurrency,
             site,
+            theme,
         }}>
             {children}
         </GlobalizationContext.Provider>

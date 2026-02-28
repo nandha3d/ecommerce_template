@@ -242,7 +242,37 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:api', 'admin'])->prefix('admin')->group(function () {
         // Products Management
         Route::middleware('module:products')->group(function () {
-            Route::apiResource('products', \App\Http\Controllers\Admin\ProductController::class);
+            Route::apiResource('products', \App\Http\Controllers\Api\Admin\ProductController::class);
+            Route::post('products/bulk', [\App\Http\Controllers\Api\Admin\ProductController::class, 'bulk']);
+
+            // Attributes
+            Route::get('attributes/types', [\App\Http\Controllers\Api\Admin\AttributeController::class, 'types']);
+            Route::apiResource('attributes', \App\Http\Controllers\Api\Admin\AttributeController::class);
+        });
+
+        // Orders Management (Admin)
+        Route::middleware('module:orders')->group(function () {
+            Route::get('/orders', [\App\Http\Controllers\Api\Admin\OrderController::class, 'index']);
+            Route::get('/orders/stats', [\App\Http\Controllers\Api\Admin\OrderController::class, 'stats']);
+            Route::get('/orders/{id}', [\App\Http\Controllers\Api\Admin\OrderController::class, 'show']);
+            Route::put('/orders/{id}/status', [\App\Http\Controllers\Api\Admin\OrderController::class, 'updateStatus']);
+            Route::post('/orders/{id}/cancel', [\App\Http\Controllers\Api\Admin\OrderController::class, 'cancel']);
+        });
+
+        // Customer Management (Admin)
+        Route::middleware(['role:super_admin,admin', 'module:users'])->group(function () {
+            Route::get('/customers', [\App\Http\Controllers\Api\Admin\CustomerController::class, 'index']);
+            Route::get('/customers/{id}', [\App\Http\Controllers\Api\Admin\CustomerController::class, 'show']);
+            Route::post('/customers/{id}/toggle-status', [\App\Http\Controllers\Api\Admin\CustomerController::class, 'toggleStatus']);
+        });
+
+        // Brands Management
+        Route::middleware('module:brands')->group(function () {
+            Route::get('/brands', [\App\Http\Controllers\Api\Admin\BrandController::class, 'index']);
+            Route::get('/brands/{id}', [\App\Http\Controllers\Api\Admin\BrandController::class, 'show']);
+            Route::post('/brands', [\App\Http\Controllers\Api\Admin\BrandController::class, 'store']);
+            Route::put('/brands/{id}', [\App\Http\Controllers\Api\Admin\BrandController::class, 'update']);
+            Route::delete('/brands/{id}', [\App\Http\Controllers\Api\Admin\BrandController::class, 'destroy']);
         });
 
         // Coupons Management
@@ -460,14 +490,7 @@ Route::prefix('v1')->group(function () {
     // Admin Product Management Routes
     // ============================================
     Route::middleware(['auth:api', 'admin'])->prefix('admin')->group(function () {
-        Route::middleware('module:products')->group(function () {
-            Route::get('/products', [\App\Http\Controllers\Admin\ProductController::class, 'index']);
-            Route::post('/products', [\App\Http\Controllers\Admin\ProductController::class, 'store']);
-            Route::get('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'show']);
-            Route::put('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'update']);
-            Route::delete('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy']);
-            Route::post('/products/bulk', [\App\Http\Controllers\Admin\ProductController::class, 'bulk']);
-        });
+        // Legacy routes removed - merged into apiResource above
 
         // Image Upload
         Route::post('/upload/images', [\App\Http\Controllers\Admin\ImageUploadController::class, 'upload']);
@@ -476,7 +499,7 @@ Route::prefix('v1')->group(function () {
 
         // Categories
         Route::middleware('module:categories')->group(function () {
-            Route::apiResource('categories', \App\Http\Controllers\Admin\CategoryController::class);
+            Route::apiResource('categories', \App\Http\Controllers\Api\Admin\CategoryController::class);
         });
 
         // User Management - Super Admin & Admin
@@ -492,24 +515,16 @@ Route::prefix('v1')->group(function () {
             Route::get('/{id}/activity', [\App\Http\Controllers\Admin\UserController::class, 'activityLogs']);
         });
 
-        // Brands
-        Route::middleware('module:brands')->group(function () {
-            Route::get('/brands', function () {
-                return response()->json([
-                    'success' => true,
-                    'data' => \App\Models\Brand::orderBy('name')->get(),
-                ]);
-            });
-        });
+        // Brands are now managed via dedicated BrandController routes registered above in the admin group.
 
         // Attributes (Global variant attributes with swatches)
         Route::middleware('module:attributes')->group(function () {
-            Route::get('/attributes', [\App\Http\Controllers\Admin\AttributeController::class, 'index']);
-            Route::get('/attributes/types', [\App\Http\Controllers\Admin\AttributeController::class, 'types']);
-            Route::post('/attributes', [\App\Http\Controllers\Admin\AttributeController::class, 'store']);
-            Route::get('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'show']);
-            Route::put('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'update']);
-            Route::delete('/attributes/{id}', [\App\Http\Controllers\Admin\AttributeController::class, 'destroy']);
+            Route::get('/attributes', [\App\Http\Controllers\Api\Admin\AttributeController::class, 'index']);
+            Route::get('/attributes/types', [\App\Http\Controllers\Api\Admin\AttributeController::class, 'types']);
+            Route::post('/attributes', [\App\Http\Controllers\Api\Admin\AttributeController::class, 'store']);
+            Route::get('/attributes/{id}', [\App\Http\Controllers\Api\Admin\AttributeController::class, 'show']);
+            Route::put('/attributes/{id}', [\App\Http\Controllers\Api\Admin\AttributeController::class, 'update']);
+            Route::delete('/attributes/{id}', [\App\Http\Controllers\Api\Admin\AttributeController::class, 'destroy']);
         });
 
         // ============================================

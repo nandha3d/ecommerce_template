@@ -30,7 +30,7 @@ class SecurityHeaders
                 'https://cdn.jsdelivr.net',
                 'https://js.stripe.com',
                 'https://checkout.razorpay.com',
-                env('CSP_EXTRA_SCRIPT_SRC'),
+                config('security.csp.extra_script_src'),
             ]);
 
             $connectSources = array_filter([
@@ -38,14 +38,14 @@ class SecurityHeaders
                 'https://api.stripe.com',
                 'https://api.razorpay.com',
                 'wss:',
-                env('CSP_EXTRA_CONNECT_SRC'),
+                config('security.csp.extra_connect_src'),
             ]);
 
             $frameSources = array_filter([
                 "'self'",
                 'https://js.stripe.com',
                 'https://api.razorpay.com',
-                env('CSP_EXTRA_FRAME_SRC'),
+                config('security.csp.extra_frame_src'),
             ]);
 
             $csp = implode('; ', [

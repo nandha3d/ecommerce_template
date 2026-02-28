@@ -10,6 +10,7 @@ use App\Http\Resources\ProductResource;
 use App\Http\Resources\ProductCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ProductController extends Controller
 {
@@ -154,10 +155,12 @@ class ProductController extends Controller
      */
     public function featured(): JsonResponse
     {
-        $products = Product::with(['brand', 'categories', 'images'])
+        $products = Cache::remember('storefront_featured_products', 3600, function () {
+            return Product::with(['brand', 'categories', 'images'])
                            ->featured()
                            ->limit(config('pagination.products.featured', 8))
                            ->get();
+        });
 
         return response()->json([
             'success' => true,
@@ -170,11 +173,13 @@ class ProductController extends Controller
      */
     public function bestSellers(): JsonResponse
     {
-        $products = Product::with(['brand', 'categories', 'images'])
-                           ->bestSellers()
-                           ->orderBy('review_count', 'desc')
-                           ->limit(config('pagination.products.bestsellers', 8))
-                           ->get();
+        $products = Cache::remember('storefront_bestseller_products', 3600, function () {
+            return Product::with(['brand', 'categories', 'images'])
+                               ->bestSellers()
+                               ->orderBy('review_count', 'desc')
+                               ->limit(config('pagination.products.bestsellers', 8))
+                               ->get();
+        });
 
         return response()->json([
             'success' => true,
@@ -187,11 +192,13 @@ class ProductController extends Controller
      */
     public function newArrivals(): JsonResponse
     {
-        $products = Product::with(['brand', 'categories', 'images'])
-                           ->new()
-                           ->orderBy('created_at', 'desc')
-                           ->limit(config('pagination.products.new_arrivals', 8))
-                           ->get();
+        $products = Cache::remember('storefront_new_arrivals', 3600, function () {
+            return Product::with(['brand', 'categories', 'images'])
+                               ->new()
+                               ->orderBy('created_at', 'desc')
+                               ->limit(config('pagination.products.new_arrivals', 8))
+                               ->get();
+        });
 
         return response()->json([
             'success' => true,
@@ -229,11 +236,14 @@ class ProductController extends Controller
     public function categories(): JsonResponse
     {
         try {
-            $categories = Category::whereNull('parent_id')
-                                  ->with('children')
-                                  ->withCount('products')
-                                  ->orderBy('name')
-                                  ->get();
+            // Cache categories for 24 hours (86400 seconds)
+            $categories = Cache::remember('storefront_categories', 86400, function () {
+                return Category::whereNull('parent_id')
+                                      ->with('children')
+                                      ->withCount('products')
+                                      ->orderBy('name')
+                                      ->get();
+            });
 
             return response()->json([
                 'success' => true,

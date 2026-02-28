@@ -1,32 +1,36 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use App\Services\ReviewService;
+use App\Repositories\ReviewRepositoryInterface;
 use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\SecurityAuditService;
 
 class ReviewAdminController extends Controller
 {
     use StandardizesApiResponse;
+
+    public function __construct(
+        private ReviewService $reviewService,
+        private ReviewRepositoryInterface $reviewRepository,
+        private SecurityAuditService $auditService
+    ) {}
 
     /**
      * List all reviews for moderation
      */
     public function index(Request $request): JsonResponse
     {
-        $status = $request->query('status'); // 'approved', 'pending'
-        $query = Review::with(['user', 'product'])->latest();
+        $filters = $request->only(['status']);
+        $perPage = (int) ($request->query('per_page') ?? 20);
 
-        if ($status === 'approved') {
-            $query->where('is_approved', true);
-        } elseif ($status === 'pending') {
-            $query->where('is_approved', false);
-        }
-
-        $reviews = $query->paginate(20);
+        $reviews = $this->reviewRepository->getAll($filters, $perPage);
 
         return $this->success($reviews, 'Reviews retrieved successfully');
     }
@@ -36,10 +40,15 @@ class ReviewAdminController extends Controller
      */
     public function approve(int $id): JsonResponse
     {
-        $review = Review::findOrFail($id);
-        $review->update(['is_approved' => true]);
+        $review = $this->reviewRepository->find($id);
+        
+        if (!$review) {
+            return $this->error('Review not found', 404);
+        }
 
-        return $this->success($review, 'Review approved successfully');
+        $updated = $this->reviewService->approve($review);
+
+        return $this->success($updated, 'Review approved successfully');
     }
 
     /**
@@ -47,10 +56,15 @@ class ReviewAdminController extends Controller
      */
     public function reject(int $id): JsonResponse
     {
-        $review = Review::findOrFail($id);
-        $review->update(['is_approved' => false]);
+        $review = $this->reviewRepository->find($id);
 
-        return $this->success($review, 'Review rejected/unapproved successfully');
+        if (!$review) {
+            return $this->error('Review not found', 404);
+        }
+
+        $updated = $this->reviewService->reject($review);
+
+        return $this->success($updated, 'Review rejected/unapproved successfully');
     }
 
     /**
@@ -58,8 +72,13 @@ class ReviewAdminController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        $review = Review::findOrFail($id);
-        $review->delete();
+        $review = $this->reviewRepository->find($id);
+
+        if (!$review) {
+            return $this->error('Review not found', 404);
+        }
+
+        $this->reviewService->delete($review);
 
         return $this->success(null, 'Review deleted successfully');
     }

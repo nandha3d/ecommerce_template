@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services;
 
@@ -7,9 +8,12 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\CheckoutSession;
 use App\Services\Checkout\CheckoutSessionManager;
+use App\Services\Cart\PricingEngineService;
 use Core\Order\Actions\CreateOrderAction;
 use Core\Inventory\Services\InventoryService;
 use App\Services\PaymentService;
+use App\Services\FraudDetectionService;
+use App\Services\CartStateMachine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -19,17 +23,26 @@ class CheckoutService
     private CreateOrderAction $createOrderAction;
     private InventoryService $inventoryService;
     private PaymentService $paymentService;
+    private FraudDetectionService $fraudService;
+    private CartStateMachine $cartStateMachine;
+    private PricingEngineService $pricingEngine;
 
     public function __construct(
         CheckoutSessionManager $sessionManager,
         CreateOrderAction $createOrderAction,
         InventoryService $inventoryService,
-        PaymentService $paymentService
+        PaymentService $paymentService,
+        FraudDetectionService $fraudService,
+        CartStateMachine $cartStateMachine,
+        PricingEngineService $pricingEngine
     ) {
         $this->sessionManager = $sessionManager;
         $this->createOrderAction = $createOrderAction;
         $this->inventoryService = $inventoryService;
         $this->paymentService = $paymentService;
+        $this->fraudService = $fraudService;
+        $this->cartStateMachine = $cartStateMachine;
+        $this->pricingEngine = $pricingEngine;
     }
 
     /**
@@ -70,7 +83,21 @@ class CheckoutService
             // 2. Create/Update Checkout Session (Snapshot)
             $session = $this->sessionManager->start($cart, $user->id);
 
-            // 3. Create Order Record (Linked to Snapshot)
+            // 3. Fraud Check (NEW)
+            $fraudResult = $this->fraudService->evaluate([
+                'email'              => $user->email,
+                'ip_address'         => request()->ip(),
+                'user_id'            => $user->id,
+                'amount'             => $session->total,
+                'device_fingerprint' => $data['device_fingerprint'] ?? null,
+            ]);
+
+            if ($fraudResult['result'] === 'block') {
+                $this->cartStateMachine->transition($cart, CartStateMachine::STATE_ACTIVE, ['reason' => 'fraud_blocked']);
+                throw new \DomainException('Order blocked: fraud risk detected.');
+            }
+
+            // 4. Create Order Record (Linked to Snapshot)
             // Rule: No financials read from Cart, only from Session
             $order = $this->createOrderAction->execute($user, $cart, $data, $session);
 
@@ -173,5 +200,13 @@ class CheckoutService
             'validation_status' => 'valid',
             'expires_at' => $session->expires_at->toIso8601String(),
         ];
+    }
+
+    /**
+     * Recalculate totals for the cart.
+     */
+    private function recalculateTotals(Cart $cart): void
+    {
+        $this->pricingEngine->recalculateTotals($cart);
     }
 }

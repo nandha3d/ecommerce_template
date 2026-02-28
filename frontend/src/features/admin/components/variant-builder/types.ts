@@ -14,6 +14,7 @@ export interface VariantAttribute {
 export interface GeneratedVariant {
     id: string | number;
     sku: string;
+    name: string;
     attributes: VariantAttribute[];
     price: string | number;
     sale_price: string | number | null;

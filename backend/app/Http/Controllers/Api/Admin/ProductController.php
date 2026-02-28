@@ -1,83 +1,128 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product; // Assuming Product model exists
+use Core\Product\Models\Product;
+use App\Services\ProductService;
+use App\Repositories\ProductRepositoryInterface;
+use App\Http\Requests\Admin\Product\StoreProductRequest;
+use App\Http\Requests\Admin\Product\UpdateProductRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-
 use App\Traits\StandardizesApiResponse;
+use App\Services\SecurityAuditService;
 
 class ProductController extends Controller
 {
     use StandardizesApiResponse;
+
+    public function __construct(
+        private ProductService $productService,
+        private ProductRepositoryInterface $productRepository,
+        private SecurityAuditService $auditService
+    ) {
+        // Enforce policies
+        $this->authorizeResource(Product::class, 'product');
+    }
 
     /**
      * Display a listing of products.
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Product::with(['variants']); // Assuming variants relation
-
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
-        }
-
-        if ($request->has('low_stock')) {
-            // Filter products where any variant has stock <= threshold (e.g., 5)
-            // Or if simple product, check its stock
-            $query->whereHas('variants', function ($q) {
-                $q->where('stock', '<=', 5); 
-            })->orWhere(function ($q) {
-                $q->doesntHave('variants')->where('stock', '<=', 5);
-            });
-        }
-
-        $products = $query->latest()->paginate($request->per_page ?? 15);
+        $default = (int) config('pagination.admin.default', 20);
+        $max = (int) config('pagination.admin.max', 100);
+        $perPage = min((int) $request->input('per_page', $default), $max);
+        
+        $products = $this->productRepository->getAll($request->all(), $perPage);
 
         return $this->paginatedSuccess($products, 'Products retrieved successfully');
     }
 
     /**
+     * Store a newly created product.
+     */
+    public function store(StoreProductRequest $request): JsonResponse
+    {
+        $product = $this->productService->createProduct($request->validated());
+        $this->auditService->log('product_create', $product, ['sku' => $product->sku]);
+
+        return $this->success(
+            $product->load(['brand', 'categories', 'images', 'variants', 'addonGroups.options']),
+            'Product created successfully',
+            201
+        );
+    }
+
+    /**
      * Display the specified product.
      */
-    public function show($id): JsonResponse
+    public function show(Product $product): JsonResponse
     {
-        $product = Product::with(['variants', 'images', 'attributes'])->find($id);
-
-        if (!$product) {
-            return $this->notFound('Product not found');
-        }
-
-        return $this->resourceSuccess($product, 'Product retrieved successfully');
+        return $this->success(
+            $product->load(['brand', 'categories', 'images', 'variants', 'addonGroups.options']),
+            'Product retrieved successfully'
+        );
     }
 
     /**
      * Update the specified product.
      */
-    public function update(Request $request, $id): JsonResponse
+    public function update(UpdateProductRequest $request, Product $product): JsonResponse
     {
-        $product = Product::find($id);
+        $updatedProduct = $this->productService->updateProduct($product, $request->validated());
+        $this->auditService->log('product_update', $updatedProduct, ['sku' => $updatedProduct->sku]);
 
-        if (!$product) {
-            return $this->notFound('Product not found');
-        }
+        return $this->success($updatedProduct, 'Product updated successfully');
+    }
 
-        // Simplified update for stock/price/status
+    /**
+     * Remove the specified product.
+     */
+    public function destroy(Product $product): JsonResponse
+    {
+        $this->productService->bulkDelete([$product->id]);
+        $this->auditService->log('product_delete', $product, ['id' => $product->id]);
+
+        return $this->success(null, 'Product deleted successfully');
+    }
+
+    /**
+     * Handle bulk actions.
+     */
+    public function bulk(Request $request): JsonResponse
+    {
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'price' => 'sometimes|numeric|min:0',
-            'stock' => 'sometimes|integer|min:0',
-            'is_active' => 'boolean'
+            'action' => 'required|in:delete,activate,deactivate,feature,unfeature',
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'exists:products,id',
         ]);
 
-        $product->update($validated);
+        $count = 0;
+        switch ($validated['action']) {
+            case 'delete':
+                $this->authorize('bulkDelete', Product::class);
+                $count = $this->productService->bulkDelete($validated['ids']);
+                break;
+            case 'activate':
+            case 'deactivate':
+            case 'feature':
+            case 'unfeature':
+                $this->authorize('bulkUpdate', Product::class);
+                if ($validated['action'] === 'activate') {
+                    $count = $this->productService->bulkUpdateStatus($validated['ids'], true);
+                } elseif ($validated['action'] === 'deactivate') {
+                    $count = $this->productService->bulkUpdateStatus($validated['ids'], false);
+                } elseif ($validated['action'] === 'feature') {
+                    $count = $this->productService->bulkUpdateFeature($validated['ids'], true);
+                } else {
+                    $count = $this->productService->bulkUpdateFeature($validated['ids'], false);
+                }
+                break;
+        }
 
-        return $this->success($product, 'Product updated successfully');
+        return $this->success(null, "Bulk action applied to {$count} products");
     }
-    
-    // Additional methods (store, destroy) can be added as needed
 }

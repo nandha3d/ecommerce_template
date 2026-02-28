@@ -1,50 +1,35 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\FraudBlockRequest;
 use App\Models\BlockedEntity;
-use App\Models\FraudCheck;
-use App\Models\PaymentVelocity;
-use App\Models\FailedPayment;
+use App\Services\FraudDetectionService;
+use App\Repositories\FraudRepositoryInterface;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\SecurityAuditService;
 
 class FraudController extends Controller
 {
+    use StandardizesApiResponse;
+
+    public function __construct(
+        private FraudDetectionService $fraudService,
+        private FraudRepositoryInterface $fraudRepository,
+        private SecurityAuditService $auditService
+    ) {}
+
     /**
      * Get fraud detection dashboard statistics.
      */
     public function dashboard(): JsonResponse
     {
-        $now = now();
-        $last24h = $now->copy()->subHours(24);
-        $last7d = $now->copy()->subDays(7);
-        $last30d = $now->copy()->subDays(30);
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'total_checks' => [
-                    'last_24h' => FraudCheck::where('created_at', '>=', $last24h)->count(),
-                    'last_7d' => FraudCheck::where('created_at', '>=', $last7d)->count(),
-                    'last_30d' => FraudCheck::where('created_at', '>=', $last30d)->count(),
-                ],
-                'blocked' => [
-                    'last_24h' => FraudCheck::blocked()->where('created_at', '>=', $last24h)->count(),
-                    'last_7d' => FraudCheck::blocked()->where('created_at', '>=', $last7d)->count(),
-                    'last_30d' => FraudCheck::blocked()->where('created_at', '>=', $last30d)->count(),
-                ],
-                'block_rate' => [
-                    'last_24h' => $this->calculateBlockRate($last24h),
-                    'last_7d' => $this->calculateBlockRate($last7d),
-                    'last_30d' => $this->calculateBlockRate($last30d),
-                ],
-                'active_blocked_entities' => BlockedEntity::active()->count(),
-                'avg_score_24h' => round(FraudCheck::where('created_at', '>=', $last24h)->avg('score') ?? 0, 1),
-                'top_risk_factors' => $this->getTopRiskFactors($last7d),
-            ],
-        ]);
+        $stats = $this->fraudRepository->getDashboardStats();
+        return $this->success($stats, 'Fraud dashboard stats retrieved');
     }
 
     /**
@@ -52,58 +37,22 @@ class FraudController extends Controller
      */
     public function checks(Request $request): JsonResponse
     {
-        $query = FraudCheck::with(['order', 'user'])
-            ->orderBy('created_at', 'desc');
+        $perPage = (int) $request->input('per_page', 20);
+        $filters = $request->only(['result', 'min_score', 'email', 'ip']);
+        
+        $checks = $this->fraudRepository->getChecks($filters, $perPage);
 
-        if ($request->has('result')) {
-            $query->where('result', $request->input('result'));
-        }
-
-        if ($request->has('min_score')) {
-            $query->where('score', '>=', $request->input('min_score'));
-        }
-
-        if ($request->has('email')) {
-            $query->where('email', 'like', '%' . $request->input('email') . '%');
-        }
-
-        if ($request->has('ip')) {
-            $query->where('ip_address', $request->input('ip'));
-        }
-
-        $checks = $query->paginate($request->input('per_page', 20));
-
-        return response()->json([
-            'success' => true,
-            'data' => $checks,
-        ]);
+        return $this->success($checks, 'Fraud checks retrieved');
     }
 
     /**
      * Add blocked entity.
      */
-    public function block(Request $request): JsonResponse
+    public function block(FraudBlockRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'type' => 'required|in:ip,email,card,device',
-            'value' => 'required|string|max:255',
-            'reason' => 'nullable|string|max:500',
-            'expires_at' => 'nullable|date|after:now',
-        ]);
+        $entity = $this->fraudService->blockEntity($request->validated());
 
-        $entity = BlockedEntity::blockEntity(
-            $validated['type'],
-            $validated['value'],
-            $validated['reason'] ?? null,
-            auth()->id(),
-            isset($validated['expires_at']) ? new \DateTime($validated['expires_at']) : null
-        );
-
-        return response()->json([
-            'success' => true,
-            'message' => ucfirst($validated['type']) . ' blocked successfully',
-            'data' => $entity,
-        ]);
+        return $this->success($entity, ucfirst($request->input('type')) . ' blocked successfully', 201);
     }
 
     /**
@@ -111,13 +60,15 @@ class FraudController extends Controller
      */
     public function unblock(int $id): JsonResponse
     {
-        $entity = BlockedEntity::findOrFail($id);
-        $entity->update(['is_active' => false]);
+        $entity = $this->fraudRepository->findBlockedEntity($id);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Entity unblocked successfully',
-        ]);
+        if (!$entity) {
+            return $this->error('Blocked entity not found', 404);
+        }
+
+        $this->fraudService->unblockEntity($entity);
+
+        return $this->success(null, 'Entity unblocked successfully');
     }
 
     /**
@@ -125,23 +76,12 @@ class FraudController extends Controller
      */
     public function blockedEntities(Request $request): JsonResponse
     {
-        $query = BlockedEntity::with('blockedByUser')
-            ->orderBy('created_at', 'desc');
+        $perPage = (int) $request->input('per_page', 20);
+        $filters = $request->only(['active_only', 'type']);
+        
+        $entities = $this->fraudRepository->getBlockedEntities($filters, $perPage);
 
-        if ($request->input('active_only', true)) {
-            $query->active();
-        }
-
-        if ($request->has('type')) {
-            $query->ofType($request->input('type'));
-        }
-
-        $entities = $query->paginate($request->input('per_page', 20));
-
-        return response()->json([
-            'success' => true,
-            'data' => $entities,
-        ]);
+        return $this->success($entities, 'Blocked entities retrieved');
     }
 
     /**
@@ -149,29 +89,8 @@ class FraudController extends Controller
      */
     public function ipHistory(string $ip): JsonResponse
     {
-        $checks = FraudCheck::where('ip_address', $ip)
-            ->orderBy('created_at', 'desc')
-            ->limit(100)
-            ->get();
-
-        $velocity = PaymentVelocity::where('type', 'ip')
-            ->where('value', $ip)
-            ->first();
-
-        $isBlocked = BlockedEntity::isBlocked('ip', $ip);
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'ip' => $ip,
-                'is_blocked' => $isBlocked,
-                'total_checks' => $checks->count(),
-                'blocked_count' => $checks->where('result', 'block')->count(),
-                'avg_score' => round($checks->avg('score') ?? 0, 1),
-                'velocity' => $velocity,
-                'recent_checks' => $checks->take(20),
-            ],
-        ]);
+        $history = $this->fraudRepository->getIpHistory($ip);
+        return $this->success($history, 'IP history retrieved');
     }
 
     /**
@@ -179,19 +98,12 @@ class FraudController extends Controller
      */
     public function failedPayments(Request $request): JsonResponse
     {
-        $query = FailedPayment::with(['order', 'user'])
-            ->orderBy('created_at', 'desc');
+        $perPage = (int) $request->input('per_page', 20);
+        $filters = $request->only(['status']);
+        
+        $payments = $this->fraudRepository->getFailedPayments($filters, $perPage);
 
-        if ($request->has('status')) {
-            $query->where('recovery_status', $request->input('status'));
-        }
-
-        $payments = $query->paginate($request->input('per_page', 20));
-
-        return response()->json([
-            'success' => true,
-            'data' => $payments,
-        ]);
+        return $this->success($payments, 'Failed payments retrieved');
     }
 
     /**
@@ -199,46 +111,11 @@ class FraudController extends Controller
      */
     public function abandonedCarts(Request $request): JsonResponse
     {
-        $query = \App\Models\AbandonedCart::with(['cart.items.product', 'cart.items.variant', 'cart.user'])
-            ->orderBy('created_at', 'desc');
+        $perPage = (int) $request->input('per_page', 20);
+        $filters = $request->only(['status']);
+        
+        $carts = $this->fraudRepository->getAbandonedCarts($filters, $perPage);
 
-        if ($request->has('status')) {
-            $query->where('recovery_status', $request->input('status'));
-        }
-
-        $carts = $query->paginate($request->input('per_page', 20));
-
-        return response()->json([
-            'success' => true,
-            'data' => $carts,
-        ]);
-    }
-
-    // Private helpers
-
-    private function calculateBlockRate(\DateTime $since): float
-    {
-        $total = FraudCheck::where('created_at', '>=', $since)->count();
-        if ($total === 0) return 0;
-
-        $blocked = FraudCheck::blocked()->where('created_at', '>=', $since)->count();
-        return round(($blocked / $total) * 100, 2);
-    }
-
-    private function getTopRiskFactors(\DateTime $since): array
-    {
-        $checks = FraudCheck::where('created_at', '>=', $since)
-            ->whereNotNull('risk_factors')
-            ->get();
-
-        $factorCounts = [];
-        foreach ($checks as $check) {
-            foreach ($check->risk_factors ?? [] as $factor) {
-                $factorCounts[$factor] = ($factorCounts[$factor] ?? 0) + 1;
-            }
-        }
-
-        arsort($factorCounts);
-        return array_slice($factorCounts, 0, 5, true);
+        return $this->success($carts, 'Abandoned carts retrieved');
     }
 }

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services\Seo;
 
@@ -16,8 +17,8 @@ class MetaBuilder
     public static function build(string $type, $model = null): array
     {
         $meta = [
-            'title' => config('app.name') . ' - Premium Supplements',
-            'description' => 'Discover the best supplements for your health and fitness journey.',
+            'title' => config('app.name') . ' - Premium Online Shopping',
+            'description' => 'Discover the best products for your daily lifestyle.',
             'image' => asset('logo.png'), // Should be replaced with actual default OG
             'type' => 'website',
             'canonical' => url('/'),

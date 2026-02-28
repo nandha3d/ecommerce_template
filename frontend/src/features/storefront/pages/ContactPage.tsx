@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Send, Clock, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useGlobalization } from '../../../context/GlobalizationContext';
+import SEO from '../../../components/seo/SEO';
 
 const ContactPage: React.FC = () => {
     const { site } = useGlobalization();
@@ -11,6 +12,10 @@ const ContactPage: React.FC = () => {
 
     return (
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'var(--space-3xl) var(--space-xl)' }}>
+            <SEO
+                title="Contact Us"
+                description={`Get in touch with ${site.name}. We're here to help!`}
+            />
             <div style={{ textAlign: 'center', marginBottom: 'var(--space-3xl)' }}>
                 <h1 style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: 'var(--space-md)' }}>Get in Touch</h1>
                 <p style={{ color: 'var(--text-dim)', fontSize: '1.1rem' }}>We're here to help. Reach out anytime!</p>

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services\Shipping;
 
@@ -56,7 +57,7 @@ class DelhiveryCarrier implements ShippingCarrierInterface
                     'carrier' => $this->getCode(),
                     'carrier_name' => $this->getName(),
                     'service_type' => 'Express',
-                    'rate' => (float) $charge,
+                    'rate' => (int) ($charge * 100),
                     'estimated_days' => 4,
                     'currency' => 'INR',
                     'breakdown' => $data[0] ?? []

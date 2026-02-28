@@ -1,100 +1,100 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreWarehouseRequest;
+use App\Http\Requests\Admin\UpdateWarehouseRequest;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Models\Warehouse;
 use App\Services\ShippingService;
+use App\Repositories\WarehouseRepositoryInterface;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\SecurityAuditService;
 
 class ShippingController extends Controller
 {
-    protected ShippingService $shippingService;
+    use StandardizesApiResponse;
 
-    public function __construct(ShippingService $shippingService)
-    {
-        $this->shippingService = $shippingService;
-    }
+    public function __construct(
+        private ShippingService $shippingService,
+        private WarehouseRepositoryInterface $warehouseRepository,
+        private SecurityAuditService $auditService
+    ) {}
 
+    /**
+     * List all warehouses
+     */
     public function warehouses(Request $request): JsonResponse
     {
-        $warehouses = Warehouse::paginate($request->get('limit', 15));
-        return response()->json($warehouses);
+        $perPage = (int) $request->get('limit', 15);
+        $warehouses = $this->warehouseRepository->getAll($perPage);
+
+        return $this->success($warehouses, 'Warehouses retrieved successfully');
     }
 
-    public function storeWarehouse(Request $request): JsonResponse
+    /**
+     * Store a new warehouse
+     */
+    public function storeWarehouse(StoreWarehouseRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string',
-            'code' => 'required|string|unique:warehouses,code',
-            'address' => 'required|string',
-            'city' => 'required|string',
-            'state' => 'required|string',
-            'pincode' => 'required|string|min:6|max:10',
-            'phone' => 'nullable|string',
-            'email' => 'nullable|email',
-            'contact_person' => 'nullable|string',
-            'is_primary' => 'boolean',
-            'is_active' => 'boolean',
-            'serviceable_pincodes' => 'nullable|array',
-        ]);
+        $warehouse = $this->shippingService->createWarehouse($request->validated());
 
-        $warehouse = Warehouse::create($validated);
-        return response()->json($warehouse, 201);
+        return $this->success($warehouse, 'Warehouse created successfully', 201);
     }
 
-    public function updateWarehouse(Request $request, Warehouse $warehouse): JsonResponse
+    /**
+     * Update warehouse
+     */
+    public function updateWarehouse(UpdateWarehouseRequest $request, int $id): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'sometimes|required|string',
-            'code' => 'sometimes|required|string|unique:warehouses,code,' . $warehouse->id,
-            'address' => 'sometimes|required|string',
-            'city' => 'sometimes|required|string',
-            'state' => 'sometimes|required|string',
-            'pincode' => 'sometimes|required|string|min:6|max:10',
-            'phone' => 'nullable|string',
-            'email' => 'nullable|email',
-            'contact_person' => 'nullable|string',
-            'is_primary' => 'boolean',
-            'is_active' => 'boolean',
-            'serviceable_pincodes' => 'nullable|array',
-        ]);
+        $warehouse = $this->warehouseRepository->find($id);
 
-        $warehouse->update($validated);
-        return response()->json($warehouse);
+        if (!$warehouse) {
+            return $this->error('Warehouse not found', 404);
+        }
+
+        $updated = $this->shippingService->updateWarehouse($warehouse, $request->validated());
+
+        return $this->success($updated, 'Warehouse updated successfully');
     }
 
-    public function deleteWarehouse(Warehouse $warehouse): JsonResponse
+    /**
+     * Delete warehouse
+     */
+    public function deleteWarehouse(int $id): JsonResponse
     {
-        $warehouse->delete();
-        return response()->json(['message' => 'Warehouse deleted successfully']);
+        $warehouse = $this->warehouseRepository->find($id);
+
+        if (!$warehouse) {
+            return $this->error('Warehouse not found', 404);
+        }
+
+        $this->shippingService->deleteWarehouse($warehouse);
+
+        return $this->success(null, 'Warehouse deleted successfully');
     }
 
+    /**
+     * Calculate rates for an order
+     */
     public function calculateRates(Request $request): JsonResponse
     {
         $request->validate(['order_id' => 'required|exists:orders,id']);
         $order = Order::with('shippingAddress', 'items.product', 'items.variant')->findOrFail($request->order_id);
         
         $rates = $this->shippingService->calculateShippingRates($order);
-        return response()->json($rates);
+
+        return $this->success($rates, 'Shipping rates calculated successfully');
     }
 
-    public function checkServiceability(Request $request): JsonResponse
-    {
-        $request->validate([
-            'pincode' => 'required|string',
-            'carrier_code' => 'required|string'
-        ]);
-
-        $carrier = $this->shippingService->getCarrier($request->carrier_code);
-        $result = $carrier->checkServiceability($request->pincode);
-        
-        return response()->json($result);
-    }
-
+    /**
+     * Create a shipment
+     */
     public function createShipment(Request $request): JsonResponse
     {
         $request->validate([
@@ -106,35 +106,42 @@ class ShippingController extends Controller
         
         try {
             $shipment = $this->shippingService->createShipment($order, $request->carrier_code);
-            return response()->json($shipment, 201);
+            $this->auditService->log('shipment_create', $shipment, ['order_id' => $order->id]);
+            return $this->success($shipment, 'Shipment created successfully', 201);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 400);
+            return $this->error($e->getMessage(), 400);
         }
     }
 
-    public function trackShipment(Shipment $shipment): JsonResponse
+    /**
+     * Cancel shipment
+     */
+    public function cancelShipment(int $id): JsonResponse
     {
-        $carrier = $this->shippingService->getCarrier($shipment->courier_code);
-        $tracking = $carrier->track($shipment->awb_number);
-        
-        return response()->json($tracking);
-    }
+        $shipment = Shipment::find($id);
 
-    public function cancelShipment(Shipment $shipment): JsonResponse
-    {
-        $carrier = $this->shippingService->getCarrier($shipment->courier_code);
-        $cancelled = $carrier->cancelShipment($shipment->awb_number);
-        
-        if ($cancelled) {
-            $shipment->update(['status' => Shipment::STATUS_CANCELLED]);
-            return response()->json(['message' => 'Shipment cancelled successfully']);
+        if (!$shipment) {
+            return $this->error('Shipment not found', 404);
         }
 
-        return response()->json(['error' => 'Failed to cancel shipment with carrier'], 400);
+        if ($this->shippingService->cancelShipment($shipment)) {
+            return $this->success(null, 'Shipment cancelled successfully');
+        }
+
+        return $this->error('Failed to cancel shipment with carrier', 400);
     }
 
-    public function getLabel(Shipment $shipment): JsonResponse
+    /**
+     * Get shipment label
+     */
+    public function getLabel(int $id): JsonResponse
     {
-        return response()->json(['label_url' => $shipment->label_url]);
+        $shipment = Shipment::find($id);
+
+        if (!$shipment) {
+            return $this->error('Shipment not found', 404);
+        }
+
+        return $this->success(['label_url' => $shipment->label_url]);
     }
 }

@@ -1,8 +1,10 @@
 <?php
+declare(strict_types=1);
 
 namespace Core\Analytics\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class AnalyticsService
@@ -10,28 +12,41 @@ class AnalyticsService
     /**
      * Get aggregate dashboard stats.
      */
+    /**
+     * Safely call a method, returning a default on any exception.
+     */
+    private function safeCall(callable $fn, mixed $default = 0): mixed
+    {
+        try {
+            return $fn();
+        } catch (\Exception $e) {
+            Log::warning('AnalyticsService query failed: ' . $e->getMessage());
+            return $default;
+        }
+    }
+
     public function getDashboardStats(?string $period = 'last_30_days', ?string $currency = 'USD'): array
     {
         $generatedAt = now()->toIso8601String();
         $period = $period ?? 'last_30_days';
 
-        $totalRevenue = (int) $this->getTotalRevenue();
-        $previousRevenue = (int) $this->getPreviousRevenue();
+        $totalRevenue = (int) $this->safeCall(fn() => $this->getTotalRevenue(), 0);
+        $previousRevenue = (int) $this->safeCall(fn() => $this->getPreviousRevenue(), 0);
         $revenueGrowth = $this->getGrowthPercentage($totalRevenue, $previousRevenue);
 
-        $totalOrders = $this->getTotalOrders();
-        $previousOrders = $this->getPreviousOrders();
+        $totalOrders = (int) $this->safeCall(fn() => $this->getTotalOrders(), 0);
+        $previousOrders = (int) $this->safeCall(fn() => $this->getPreviousOrders(), 0);
         $ordersGrowth = $this->getGrowthPercentage($totalOrders, $previousOrders);
 
-        $totalCustomers = $this->getTotalCustomers();
-        $previousCustomers = $this->getPreviousCustomers();
+        $totalCustomers = (int) $this->safeCall(fn() => $this->getTotalCustomers(), 0);
+        $previousCustomers = (int) $this->safeCall(fn() => $this->getPreviousCustomers(), 0);
         $customersGrowth = $this->getGrowthPercentage($totalCustomers, $previousCustomers);
 
         $aov = $totalOrders > 0 ? (int) ($totalRevenue / $totalOrders) : 0;
         $previousAov = $previousOrders > 0 ? (int) ($previousRevenue / $previousOrders) : 0;
         
-        $convRate = $this->getConversionRate();
-        $abandonRate = $this->getAbandonmentRate();
+        $convRate = (float) $this->safeCall(fn() => $this->getConversionRate(), 0.0);
+        $abandonRate = (float) $this->safeCall(fn() => $this->getAbandonmentRate(), 0.0);
 
         return [
             'revenue' => [
@@ -45,17 +60,17 @@ class AnalyticsService
                 'total' => $totalOrders,
                 'previous_period' => $previousOrders,
                 'change_percentage' => $ordersGrowth,
-                'by_status' => $this->getOrdersByStatus(),
+                'by_status' => $this->safeCall(fn() => $this->getOrdersByStatus(), []),
                 'average_value' => $aov,
                 'aov_growth' => $this->getGrowthPercentage($aov, $previousAov)
             ],
-            'products' => $this->getInventoryStats(),
+            'products' => $this->safeCall(fn() => $this->getInventoryStats(), ['total' => 0, 'active' => 0, 'inactive' => 0, 'low_stock' => 0, 'out_of_stock' => 0, 'new_in_period' => 0]),
             'customers' => [
                 'total' => $totalCustomers,
-                'new_in_period' => $this->getNewCustomersInPeriod(),
+                'new_in_period' => (int) $this->safeCall(fn() => $this->getNewCustomersInPeriod(), 0),
                 'previous_period' => $previousCustomers,
                 'change_percentage' => $customersGrowth,
-                'active' => $this->getActiveCustomers(),
+                'active' => (int) $this->safeCall(fn() => $this->getActiveCustomers(), 0),
                 'lifetime_value' => $totalCustomers > 0 ? (int)($totalRevenue / $totalCustomers) : 0
             ],
             'business_health' => [
@@ -64,18 +79,18 @@ class AnalyticsService
                 'aov' => $aov,
                 'clv' => $totalCustomers > 0 ? (int)($totalRevenue / $totalCustomers) : 0
             ],
-            'revenue_chart' => $this->getRevenueChartData(),
-            'orders_chart' => $this->getOrdersChartData(),
-            'top_products' => $this->getTopSellingProducts(5),
-            'recent_orders' => $this->getRecentOrders(10),
-            'low_stock_products' => $this->getLowStockProducts(10),
-            'sales_by_category' => $this->getSalesByCategory(),
-            'action_required' => $this->getActionRequiredCounts(),
-            'today_activity' => $this->getTodayActivity(),
-            'retention_cohort' => $this->getRetentionCohort(),
-            'customer_segmentation' => $this->getCustomerSegmentation(),
-            'acquisition_sources' => $this->getAcquisitionSources(),
-            'inventory_turnover' => $this->getInventoryTurnover(),
+            'revenue_chart' => $this->safeCall(fn() => $this->getRevenueChartData(), []),
+            'orders_chart' => $this->safeCall(fn() => $this->getOrdersChartData(), []),
+            'top_products' => $this->safeCall(fn() => $this->getTopSellingProducts(5), []),
+            'recent_orders' => $this->safeCall(fn() => $this->getRecentOrders(10), []),
+            'low_stock_products' => $this->safeCall(fn() => $this->getLowStockProducts(10), []),
+            'sales_by_category' => $this->safeCall(fn() => $this->getSalesByCategory(), []),
+            'action_required' => $this->safeCall(fn() => $this->getActionRequiredCounts(), ['pending_fulfillment' => 0, 'out_of_stock' => 0, 'refund_requests' => 0, 'pending_customizations' => 0]),
+            'today_activity' => $this->safeCall(fn() => $this->getTodayActivity(), ['new_orders' => 0, 'new_customers' => 0, 'timeline' => []]),
+            'retention_cohort' => $this->safeCall(fn() => $this->getRetentionCohort(), []),
+            'customer_segmentation' => $this->safeCall(fn() => $this->getCustomerSegmentation(), ['champions' => 0, 'loyal' => 0, 'at_risk' => 0, 'lost' => 0]),
+            'acquisition_sources' => $this->safeCall(fn() => $this->getAcquisitionSources(), []),
+            'inventory_turnover' => (float) $this->safeCall(fn() => $this->getInventoryTurnover(), 0.0),
             'period' => $period,
             'period_start' => now()->subDays(30)->toIso8601String(),
             'period_end' => now()->toIso8601String(),
@@ -93,6 +108,7 @@ class AnalyticsService
 
     private function getConversionRate(): float
     {
+        if (!Schema::hasTable('checkout_sessions')) return 0.0;
         $sessions = DB::table('checkout_sessions')
             ->where('created_at', '>=', now()->subDays(30))
             ->count();
@@ -104,6 +120,7 @@ class AnalyticsService
 
     private function getAbandonmentRate(): float
     {
+        if (!Schema::hasTable('abandoned_carts')) return 0.0;
         $abandoned = DB::table('abandoned_carts')
             ->where('abandoned_at', '>=', now()->subDays(30))
             ->count();
@@ -114,22 +131,22 @@ class AnalyticsService
         return round(($abandoned / $totalPotential) * 100, 2);
     }
 
-    private function getPreviousRevenue(): float
+    private function getPreviousRevenue(): int
     {
-        return (float) DB::table('orders')
+        return (int) DB::table('orders')
             ->join('users', 'orders.user_id', '=', 'users.id')
-            ->where('users.role', 'customer')
-            ->where('orders.status', '!=', 'cancelled')
+            ->where('users.role', \App\Enums\UserRole::CUSTOMER->value)
+            ->where('orders.status', '!=', \App\Enums\OrderState::CANCELLED->value)
             ->whereBetween('orders.created_at', [now()->subDays(60), now()->subDays(30)])
             ->sum('orders.total');
     }
 
-    private function getTotalRevenue(): float
+    private function getTotalRevenue(): int
     {
-        return (float) DB::table('orders')
+        return (int) DB::table('orders')
             ->join('users', 'orders.user_id', '=', 'users.id')
-            ->where('users.role', 'customer')
-            ->where('orders.status', '!=', 'cancelled')
+            ->where('users.role', \App\Enums\UserRole::CUSTOMER->value)
+            ->where('orders.status', '!=', \App\Enums\OrderState::CANCELLED->value)
             ->where('orders.created_at', '>=', now()->subDays(30))
             ->sum('orders.total');
     }
@@ -138,7 +155,7 @@ class AnalyticsService
     {
         return DB::table('orders')
             ->join('users', 'orders.user_id', '=', 'users.id')
-            ->where('users.role', 'customer')
+            ->where('users.role', \App\Enums\UserRole::CUSTOMER->value)
             ->where('orders.created_at', '>=', now()->subDays(30))
             ->count();
     }
@@ -163,7 +180,13 @@ class AnalyticsService
             ->toArray();
 
         // Ensure common statuses exist with 0 if missing
-        $defaults = ['pending' => 0, 'processing' => 0, 'shipped' => 0, 'completed' => 0, 'cancelled' => 0];
+        $defaults = [
+            \App\Enums\OrderStatus::PENDING->value => 0,
+            \App\Enums\OrderStatus::PROCESS->value => 0,
+            \App\Enums\OrderStatus::SHIPPED->value => 0,
+            \App\Enums\OrderStatus::DELIVERED->value => 0,
+            \App\Enums\OrderStatus::CANCELLED->value => 0
+        ];
         return array_merge($defaults, $stats);
     }
 
@@ -242,8 +265,8 @@ class AnalyticsService
     {
         $rawData = DB::table('orders')
             ->join('users', 'orders.user_id', '=', 'users.id')
-            ->where('users.role', 'customer')
-            ->where('orders.status', '!=', 'cancelled')
+            ->where('users.role', \App\Enums\UserRole::CUSTOMER->value)
+            ->where('orders.status', '!=', \App\Enums\OrderState::CANCELLED->value)
             ->where('orders.created_at', '>=', now()->subDays(30))
             ->select(
                 DB::raw('DATE(orders.created_at) as date'),
@@ -378,10 +401,10 @@ class AnalyticsService
     private function getActionRequiredCounts(): array
     {
         return [
-            'pending_fulfillment' => DB::table('orders')->where('status', 'processing')->count(),
-            'out_of_stock' => DB::table('product_variants')->where('stock_quantity', '<=', 0)->count(),
-            'refund_requests' => DB::table('orders')->where('status', 'refund_requested')->count(),
-            'pending_customizations' => 0 // Placeholder
+            'pending_fulfillment' => Schema::hasTable('orders') ? DB::table('orders')->where('status', \App\Enums\OrderStatus::PROCESS->value)->count() : 0,
+            'out_of_stock' => Schema::hasTable('product_variants') ? DB::table('product_variants')->where('stock_quantity', '<=', 0)->count() : 0,
+            'refund_requests' => Schema::hasTable('orders') ? DB::table('orders')->where('status', 'refund_requested')->count() : 0,
+            'pending_customizations' => 0
         ];
     }
 
@@ -404,39 +427,46 @@ class AnalyticsService
 
     private function getRetentionCohort(): array
     {
-        // Get first order month for each user
-        $cohorts = DB::table('orders')
-            ->join('users', 'orders.user_id', '=', 'users.id')
-            ->where('users.role', 'customer')
-            ->select('user_id', DB::raw("MIN(DATE_FORMAT(orders.created_at, '%Y-%m-01')) as cohort_month"))
-            ->groupBy('user_id');
+        if (!Schema::hasTable('orders')) return [];
 
-        // Join with subsequent orders
-        $retention = DB::table('orders')
-            ->joinSub($cohorts, 'cohorts', 'orders.user_id', '=', 'cohorts.user_id')
-            ->select(
-                'cohort_month',
-                DB::raw("PERIOD_DIFF(DATE_FORMAT(orders.created_at, '%Y%m'), DATE_FORMAT(cohort_month, '%Y%m')) as month_number"),
-                DB::raw('COUNT(DISTINCT orders.user_id) as user_count')
-            )
-            ->groupBy('cohort_month', 'month_number')
-            ->orderBy('cohort_month')
-            ->orderBy('month_number')
-            ->get()
-            ->groupBy('cohort_month');
+        // Use a simpler, DB-agnostic approach via Carbon
+        $orders = DB::table('orders')
+            ->join('users', 'orders.user_id', '=', 'users.id')
+            ->where('users.role', \App\Enums\UserRole::CUSTOMER->value)
+            ->select('orders.user_id', 'orders.created_at')
+            ->orderBy('orders.created_at')
+            ->get();
+
+        // Group first-order month per user
+        $userFirstMonth = [];
+        foreach ($orders as $order) {
+            $uid = $order->user_id;
+            $date = \Carbon\Carbon::parse($order->created_at);
+            if (!isset($userFirstMonth[$uid])) {
+                $userFirstMonth[$uid] = $date->format('Y-m-01');
+            }
+        }
+
+        // Build cohort data
+        $cohortData = [];
+        foreach ($orders as $order) {
+            $uid = $order->user_id;
+            $cohortMonth = $userFirstMonth[$uid];
+            $orderMonth = \Carbon\Carbon::parse($order->created_at);
+            $cohortDate = \Carbon\Carbon::parse($cohortMonth);
+            $monthDiff = (int) $cohortDate->diffInMonths($orderMonth);
+
+            $cohortData[$cohortMonth][$monthDiff][$uid] = true;
+        }
 
         $result = [];
-        foreach ($retention as $month => $data) {
-            $baseCount = $data->where('month_number', 0)->first()->user_count ?? 1;
+        foreach ($cohortData as $month => $monthBuckets) {
+            $baseCount = count($monthBuckets[0] ?? []) ?: 1;
             $months = [];
-            foreach ($data as $row) {
-                if ($row->month_number > 0 && $row->month_number <= 6) {
-                    $months["month" . $row->month_number] = round(($row->user_count / $baseCount) * 100, 1);
-                }
-            }
-            // Fill missing months up to 6
             for ($i = 1; $i <= 6; $i++) {
-                if (!isset($months["month" . $i])) $months["month" . $i] = 0;
+                $months["month" . $i] = isset($monthBuckets[$i])
+                    ? round((count($monthBuckets[$i]) / $baseCount) * 100, 1)
+                    : 0;
             }
             $result[$month] = $months;
         }
@@ -493,12 +523,62 @@ class AnalyticsService
             })->toArray();
     }
 
-    private function getInventoryTurnover(): float
+    public function getInventoryTurnover(): float
     {
         $sold = DB::table('order_items')->sum('quantity');
         $stock = DB::table('product_variants')->sum('stock_quantity');
         
         if ($stock == 0) return 0.0;
         return round($sold / ($sold + $stock), 2);
+    }
+
+    public function getVariantPerformance(): array
+    {
+        return DB::table('order_items')
+            ->select(
+                'variant_id',
+                DB::raw('SUM(quantity) as total_sold'),
+                DB::raw('SUM(subtotal) as revenue')
+            )
+            ->groupBy('variant_id')
+            ->orderByDesc('total_sold')
+            ->take(10)
+            ->get()
+            ->map(function ($item) {
+                $variant = \App\Models\ProductVariant::with('product')->find($item->variant_id);
+                $cost = $variant?->cost_price ?? 0;
+                $profit = $item->revenue - ($cost * $item->total_sold);
+                
+                return [
+                    'sku' => $variant->sku ?? 'Unknown',
+                    'product_name' => $variant->product->name ?? 'Unknown',
+                    'sold' => (int)$item->total_sold,
+                    'revenue' => (int)$item->revenue,
+                    'profit' => (int)$profit,
+                ];
+            })->toArray();
+    }
+
+    public function getAttributeAnalysis(): array
+    {
+        $items = \App\Models\OrderItem::with('variant:id,attributes')->get();
+        $attributeCounts = [];
+
+        foreach ($items as $item) {
+            if (!$item->variant || empty($item->variant->attributes)) continue;
+            
+            foreach ($item->variant->attributes as $key => $value) {
+                $key = ucfirst($key);
+                if (!isset($attributeCounts[$key])) {
+                    $attributeCounts[$key] = [];
+                }
+                if (!isset($attributeCounts[$key][$value])) {
+                    $attributeCounts[$key][$value] = 0;
+                }
+                $attributeCounts[$key][$value] += $item->quantity;
+            }
+        }
+
+        return $attributeCounts;
     }
 }

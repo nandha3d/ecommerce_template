@@ -58,6 +58,7 @@ const AccountPage = React.lazy(() => import('./features/storefront/pages/Account
 const AddressesPage = React.lazy(() => import('./features/storefront/pages/AddressesPage'));
 const WishlistPage = React.lazy(() => import('./features/storefront/pages/WishlistPage'));
 const SettingsPage = React.lazy(() => import('./features/storefront/pages/SettingsPage'));
+const OrderDetailPage = React.lazy(() => import('./features/storefront/pages/OrderDetailPage'));
 const AboutPage = React.lazy(() => import('./features/storefront/pages/AboutPage'));
 const ContactPage = React.lazy(() => import('./features/storefront/pages/ContactPage'));
 const FAQPage = React.lazy(() => import('./features/storefront/pages/FAQPage'));
@@ -83,7 +84,33 @@ const PolicyPagesWrapper: React.FC<{ page: string }> = ({ page }) => {
   return Component ? <Component /> : null;
 };
 
+import { useAppDispatch, useAppSelector } from './store/hooks';
+import { fetchProfile } from './store/authSlice';
+
 const App: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const { token, user, loading } = useAppSelector((state) => state.auth);
+
+  React.useEffect(() => {
+    if (token && !user) {
+      dispatch(fetchProfile());
+    }
+  }, [token, user, dispatch]);
+
+  if (token && !user && loading) {
+    return (
+      <div className="flex-center" style={{
+        height: '100vh',
+        backgroundColor: 'var(--bg-main)',
+        flexDirection: 'column',
+        gap: 'var(--space-md)'
+      }}>
+        <div className="spinner" />
+        <span style={{ color: 'var(--text-secondary)' }}>Restoring session...</span>
+      </div>
+    );
+  }
+
   return (
     <BrowserRouter>
       <Suspense fallback={<div className="flex-center" style={{ height: '100vh', backgroundColor: 'var(--bg-main)' }}>Loading...</div>}>
@@ -149,11 +176,14 @@ const App: React.FC = () => {
             {/* Account (Protected — nested) */}
             <Route path="account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>}>
               <Route path="orders" element={<OrdersPage />} />
-              <Route path="orders/:orderNumber/return" element={<ReturnRequestPage />} />
+              <Route path="orders/:id" element={<OrderDetailPage />} />
               <Route path="addresses" element={<AddressesPage />} />
               <Route path="wishlist" element={<WishlistPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
+
+            {/* Returns & External Protected */}
+            <Route path="orders/:orderNumber/return" element={<ProtectedRoute><ReturnRequestPage /></ProtectedRoute>} />
 
             {/* Order Tracking (public) */}
             <Route path="track" element={<TrackOrderPage />} />
@@ -170,8 +200,9 @@ const App: React.FC = () => {
             <Route path="shipping-policy" element={<PolicyPagesWrapper page="shipping" />} />
 
             {/* Recovery & CMS */}
-            <Route path="recover-cart/:token" element={<CartRecovery />} />
+            <Route path="cart/recover" element={<CartRecovery />} />
             <Route path="page/:slug" element={<DynamicPage />} />
+            <Route path=":slug" element={<DynamicPage />} />
 
             {/* 404 */}
             <Route path="*" element={<NotFoundPage />} />

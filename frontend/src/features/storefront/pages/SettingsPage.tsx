@@ -1,74 +1,265 @@
 import React, { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { Save, User, Lock, Bell } from 'lucide-react';
-import { type RootState } from '../../../store';
-import { setUser } from '../../../store/authSlice';
-import toast from 'react-hot-toast';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../../store';
+import { setCredentials } from '../../../store/authSlice';
+import { useMutation } from '@tanstack/react-query';
+import AccountLayout from '../components/AccountLayout';
+import api from '../../../services/api';
+import { toast } from 'react-hot-toast';
+
+const TABS = ['Profile', 'Security', 'Notifications'];
 
 const SettingsPage: React.FC = () => {
-    const { user } = useSelector((state: RootState) => state.auth);
+    const { user, token } = useSelector((state: RootState) => state.auth);
     const dispatch = useDispatch();
-    const [tab, setTab] = useState('profile');
-    const [profile, setProfile] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '' });
-    const [passwords, setPasswords] = useState({ current_password: '', password: '', password_confirmation: '' });
 
-    const handleProfileSave = () => {
-        if (user) dispatch(setUser({ ...user, ...profile }));
-        toast.success('Profile updated');
+    const [activeTab, setActiveTab] = useState('Profile');
+
+    // Profile State
+    const [profileForm, setProfileForm] = useState({
+        name: user?.name || '',
+        email: user?.email || '',
+        phone: user?.phone || ''
+    });
+
+    // Security State
+    const [securityForm, setSecurityForm] = useState({
+        current_password: '',
+        password: '',
+        password_confirmation: ''
+    });
+    const [passwordError, setPasswordError] = useState('');
+
+    // Notification State (Local mock for now)
+    const [notifications, setNotifications] = useState({
+        order_updates: true,
+        promotions: false,
+        newsletter: true
+    });
+
+    // Mutations
+    const updateProfileMutation = useMutation({
+        mutationFn: () => api.put('/auth/profile', profileForm),
+        onSuccess: (res) => {
+            dispatch(setCredentials({ user: res.data.data, token: token as string }));
+            toast.success('Profile updated successfully');
+        },
+        onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to update profile')
+    });
+
+    const updatePasswordMutation = useMutation({
+        mutationFn: () => api.put('/auth/password', {
+            current_password: securityForm.current_password,
+            password: securityForm.password,
+            password_confirmation: securityForm.password_confirmation
+        }),
+        onSuccess: () => {
+            toast.success('Password changed successfully');
+            setSecurityForm({ current_password: '', password: '', password_confirmation: '' });
+            setPasswordError('');
+        },
+        onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to change password')
+    });
+
+    // Handlers
+    const handleProfileSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        updateProfileMutation.mutate();
     };
 
-    const handlePasswordChange = () => {
-        if (passwords.password !== passwords.password_confirmation) {
-            toast.error('Passwords do not match');
+    const handleSecuritySubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        setPasswordError('');
+        if (securityForm.password !== securityForm.password_confirmation) {
+            setPasswordError('New passwords do not match');
             return;
         }
-        toast.success('Password changed');
-        setPasswords({ current_password: '', password: '', password_confirmation: '' });
+        if (securityForm.password.length < 8) {
+            setPasswordError('Password must be at least 8 characters');
+            return;
+        }
+        updatePasswordMutation.mutate();
     };
 
-    const tabs = [
-        { id: 'profile', label: 'Profile', icon: <User size={16} /> },
-        { id: 'security', label: 'Security', icon: <Lock size={16} /> },
-        { id: 'notifications', label: 'Notifications', icon: <Bell size={16} /> },
-    ];
+    const handleNotificationChange = (key: string) => {
+        setNotifications(prev => ({ ...prev, [key]: !(prev as any)[key] }));
+        toast.success('Preferences saved');
+    };
 
     return (
-        <div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 'var(--space-xl)' }}>Settings</h2>
-            <div style={{ display: 'flex', gap: 'var(--space-sm)', marginBottom: 'var(--space-xl)' }}>
-                {tabs.map((t) => (
-                    <button key={t.id} onClick={() => setTab(t.id)} className={tab === t.id ? 'btn btn-primary' : 'btn btn-ghost'} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)', padding: 'var(--space-sm) var(--space-lg)', borderRadius: 'var(--radius-full)', fontSize: '0.85rem' }}>{t.icon} {t.label}</button>
-                ))}
+        <AccountLayout>
+            <div style={{ padding: 'var(--space-md)' }}>
+                <h2 style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--text-main)', margin: '0 0 var(--space-2xl) 0' }}>Account Settings</h2>
+
+                {/* Tab Row */}
+                <div style={{ display: 'flex', gap: 'var(--space-md)', borderBottom: '1px solid var(--border)', marginBottom: 'var(--space-2xl)' }}>
+                    {TABS.map(tab => (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
+                            className={`tab-btn ${activeTab === tab ? 'active' : ''}`}
+                            style={{
+                                padding: 'var(--space-sm) var(--space-xl)', border: 'none', background: 'none',
+                                fontWeight: 700, cursor: 'pointer',
+                                color: activeTab === tab ? 'var(--primary)' : 'var(--text-muted)',
+                                borderBottom: activeTab === tab ? '2px solid var(--primary)' : '2px solid transparent',
+                                marginBottom: '-1px'
+                            }}
+                        >
+                            {tab}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="card" style={{ maxWidth: 600, padding: 'var(--space-2xl)' }}>
+
+                    {/* PROFILE TAB */}
+                    {activeTab === 'Profile' && (
+                        <form onSubmit={handleProfileSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, marginBottom: 'var(--space-xs)', color: 'var(--text-main)' }}>Full Name</label>
+                                <input
+                                    className="input"
+                                    type="text"
+                                    required
+                                    value={profileForm.name}
+                                    onChange={e => setProfileForm({ ...profileForm, name: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, marginBottom: 'var(--space-xs)', color: 'var(--text-main)' }}>Email Address</label>
+                                <input
+                                    className="input"
+                                    type="email"
+                                    required
+                                    value={profileForm.email}
+                                    onChange={e => setProfileForm({ ...profileForm, email: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, marginBottom: 'var(--space-xs)', color: 'var(--text-main)' }}>Phone Number</label>
+                                <input
+                                    className="input"
+                                    type="tel"
+                                    value={profileForm.phone}
+                                    onChange={e => setProfileForm({ ...profileForm, phone: e.target.value })}
+                                />
+                            </div>
+                            <div style={{ marginTop: 'var(--space-lg)' }}>
+                                <button type="submit" disabled={updateProfileMutation.isLoading} className="btn btn-primary" style={{ padding: '0 var(--space-3xl)' }}>
+                                    {updateProfileMutation.isLoading ? 'Saving...' : 'Save Changes'}
+                                </button>
+                            </div>
+                        </form>
+                    )}
+
+                    {/* SECURITY TAB */}
+                    {activeTab === 'Security' && (
+                        <form onSubmit={handleSecuritySubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, marginBottom: 'var(--space-xs)', color: 'var(--text-main)' }}>Current Password</label>
+                                <input
+                                    className="input"
+                                    type="password"
+                                    required
+                                    value={securityForm.current_password}
+                                    onChange={e => setSecurityForm({ ...securityForm, current_password: e.target.value })}
+                                />
+                            </div>
+                            <div style={{ borderBottom: '1px solid var(--border)', margin: 'var(--space-sm) 0 var(--space-md) 0' }} />
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, marginBottom: 'var(--space-xs)', color: 'var(--text-main)' }}>New Password</label>
+                                <input
+                                    className="input"
+                                    type="password"
+                                    required
+                                    value={securityForm.password}
+                                    onChange={e => setSecurityForm({ ...securityForm, password: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, marginBottom: 'var(--space-xs)', color: 'var(--text-main)' }}>Confirm New Password</label>
+                                <input
+                                    className="input"
+                                    type="password"
+                                    required
+                                    value={securityForm.password_confirmation}
+                                    onChange={e => setSecurityForm({ ...securityForm, password_confirmation: e.target.value })}
+                                />
+                            </div>
+                            {passwordError && (
+                                <div style={{ color: 'var(--error)', fontSize: '0.85rem', fontWeight: 600 }}>{passwordError}</div>
+                            )}
+                            <div style={{ marginTop: 'var(--space-lg)' }}>
+                                <button type="submit" disabled={updatePasswordMutation.isLoading} className="btn btn-primary" style={{ padding: '0 var(--space-3xl)' }}>
+                                    {updatePasswordMutation.isLoading ? 'Updating...' : 'Change Password'}
+                                </button>
+                            </div>
+                        </form>
+                    )}
+
+                    {/* NOTIFICATIONS TAB */}
+                    {activeTab === 'Notifications' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div>
+                                    <h4 style={{ margin: '0 0 var(--space-xs) 0', color: 'var(--text-main)' }}>Order Updates</h4>
+                                    <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Receive email notifications when your order status changes.</div>
+                                </div>
+                                <div
+                                    role="switch"
+                                    aria-checked={notifications.order_updates}
+                                    onClick={() => handleNotificationChange('order_updates')}
+                                    style={{
+                                        width: 44, height: 24, borderRadius: 12, cursor: 'pointer', position: 'relative', transition: 'background 0.3s',
+                                        background: notifications.order_updates ? 'var(--primary)' : 'var(--border-strong)'
+                                    }}
+                                >
+                                    <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'white', position: 'absolute', top: 2, left: notifications.order_updates ? 22 : 2, transition: 'left 0.3s' }} />
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: 'var(--space-lg)' }}>
+                                <div>
+                                    <h4 style={{ margin: '0 0 var(--space-xs) 0', color: 'var(--text-main)' }}>Promotions & Offers</h4>
+                                    <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Get notified about exclusive sales and discount codes.</div>
+                                </div>
+                                <div
+                                    role="switch"
+                                    aria-checked={notifications.promotions}
+                                    onClick={() => handleNotificationChange('promotions')}
+                                    style={{
+                                        width: 44, height: 24, borderRadius: 12, cursor: 'pointer', position: 'relative', transition: 'background 0.3s',
+                                        background: notifications.promotions ? 'var(--primary)' : 'var(--border-strong)'
+                                    }}
+                                >
+                                    <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'white', position: 'absolute', top: 2, left: notifications.promotions ? 22 : 2, transition: 'left 0.3s' }} />
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: 'var(--space-lg)' }}>
+                                <div>
+                                    <h4 style={{ margin: '0 0 var(--space-xs) 0', color: 'var(--text-main)' }}>Newsletter</h4>
+                                    <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Occasional updates from the EYE MEK team.</div>
+                                </div>
+                                <div
+                                    role="switch"
+                                    aria-checked={notifications.newsletter}
+                                    onClick={() => handleNotificationChange('newsletter')}
+                                    style={{
+                                        width: 44, height: 24, borderRadius: 12, cursor: 'pointer', position: 'relative', transition: 'background 0.3s',
+                                        background: notifications.newsletter ? 'var(--primary)' : 'var(--border-strong)'
+                                    }}
+                                >
+                                    <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'white', position: 'absolute', top: 2, left: notifications.newsletter ? 22 : 2, transition: 'left 0.3s' }} />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                </div>
             </div>
-            <div className="card" style={{ padding: 'var(--space-2xl)' }}>
-                {tab === 'profile' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)', maxWidth: 500 }}>
-                        <div><label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 4, display: 'block' }}>Full Name</label><input className="input" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} style={{ width: '100%' }} /></div>
-                        <div><label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 4, display: 'block' }}>Email</label><input className="input" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} style={{ width: '100%' }} /></div>
-                        <div><label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 4, display: 'block' }}>Phone</label><input className="input" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} style={{ width: '100%' }} /></div>
-                        <button className="btn btn-primary" onClick={handleProfileSave} style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}><Save size={16} /> Save Changes</button>
-                    </div>
-                )}
-                {tab === 'security' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)', maxWidth: 500 }}>
-                        <div><label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 4, display: 'block' }}>Current Password</label><input className="input" type="password" value={passwords.current_password} onChange={(e) => setPasswords({ ...passwords, current_password: e.target.value })} style={{ width: '100%' }} /></div>
-                        <div><label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 4, display: 'block' }}>New Password</label><input className="input" type="password" value={passwords.password} onChange={(e) => setPasswords({ ...passwords, password: e.target.value })} style={{ width: '100%' }} /></div>
-                        <div><label style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 4, display: 'block' }}>Confirm New Password</label><input className="input" type="password" value={passwords.password_confirmation} onChange={(e) => setPasswords({ ...passwords, password_confirmation: e.target.value })} style={{ width: '100%' }} /></div>
-                        <button className="btn btn-primary" onClick={handlePasswordChange} style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}><Lock size={16} /> Change Password</button>
-                    </div>
-                )}
-                {tab === 'notifications' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)', maxWidth: 500 }}>
-                        {['Order updates', 'Promotional emails', 'New product launches', 'Cart reminders'].map((pref) => (
-                            <label key={pref} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--space-md) 0', borderBottom: '1px solid var(--border)' }}>
-                                <span style={{ fontWeight: 500 }}>{pref}</span>
-                                <input type="checkbox" defaultChecked={pref.includes('Order')} />
-                            </label>
-                        ))}
-                    </div>
-                )}
-            </div>
-        </div>
+        </AccountLayout>
     );
 };
 

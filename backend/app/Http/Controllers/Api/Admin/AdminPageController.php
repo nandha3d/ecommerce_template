@@ -1,68 +1,109 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StorePageRequest;
+use App\Http\Requests\Admin\UpdatePageRequest;
 use App\Models\Page;
+use App\Services\PageService;
+use App\Services\SecurityAuditService;
+use App\Repositories\PageRepositoryInterface;
+use App\Traits\StandardizesApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AdminPageController extends Controller
 {
+    use StandardizesApiResponse;
+
+    public function __construct(
+        private PageService $pageService,
+        private PageRepositoryInterface $pageRepository,
+        private SecurityAuditService $auditService
+    ) {}
+
+    /**
+     * Display a listing of the resource.
+     */
     public function index(Request $request): JsonResponse
     {
-        $pages = Page::orderBy('sort_order')->paginate($request->get('limit', 15));
-        return response()->json($pages);
+        $perPage = (int) $request->get('limit', 15);
+        $pages = $this->pageRepository->getAll($perPage);
+
+        return $this->success($pages, 'Pages retrieved successfully');
     }
 
-    public function store(Request $request): JsonResponse
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(StorePageRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'slug' => 'required|string|unique:pages,slug',
-            'content' => 'required|string',
-            'meta_title' => 'nullable|string|max:255',
-            'meta_description' => 'nullable|string',
-            'layout' => 'string',
-            'is_active' => 'boolean',
-            'is_system' => 'boolean',
-            'sort_order' => 'integer',
-        ]);
+        $page = $this->pageService->create($request->validated());
 
-        $page = Page::create($validated);
-        return response()->json($page, 201);
+        return $this->success($page, 'Page created successfully', 201);
     }
 
-    public function show(Page $page): JsonResponse
+    /**
+     * Display the specified resource.
+     */
+    public function show($idOrPage): JsonResponse
     {
-        return response()->json($page);
-    }
-
-    public function update(Request $request, Page $page): JsonResponse
-    {
-        $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-            'slug' => 'sometimes|required|string|unique:pages,slug,' . $page->id,
-            'content' => 'sometimes|required|string',
-            'meta_title' => 'nullable|string|max:255',
-            'meta_description' => 'nullable|string',
-            'layout' => 'string',
-            'is_active' => 'boolean',
-            'is_system' => 'boolean',
-            'sort_order' => 'integer',
-        ]);
-
-        $page->update($validated);
-        return response()->json($page);
-    }
-
-    public function destroy(Page $page): JsonResponse
-    {
-        if ($page->is_system) {
-            return response()->json(['error' => 'System pages cannot be deleted.'], 403);
+        if ($idOrPage instanceof Page) {
+            $page = $idOrPage;
+        } else {
+            $page = $this->pageRepository->find((int)$idOrPage);
         }
 
-        $page->delete();
-        return response()->json(['message' => 'Page deleted successfully']);
+        if (!$page) {
+            return $this->error('Page not found', 404);
+        }
+
+        return $this->success($page);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdatePageRequest $request, $idOrPage): JsonResponse
+    {
+        if ($idOrPage instanceof Page) {
+            $page = $idOrPage;
+        } else {
+            $page = $this->pageRepository->find((int)$idOrPage);
+        }
+
+        if (!$page) {
+            return $this->error('Page not found', 404);
+        }
+
+        $updated = $this->pageService->update($page, $request->validated());
+
+        return $this->success($updated, 'Page updated successfully');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($idOrPage): JsonResponse
+    {
+        if ($idOrPage instanceof Page) {
+            $page = $idOrPage;
+        } else {
+            $page = $this->pageRepository->find((int)$idOrPage);
+        }
+
+        if (!$page) {
+            return $this->error('Page not found', 404);
+        }
+
+        try {
+            $this->pageService->delete($page);
+            $this->auditService->log('page_delete', $page, ['deleted_by' => auth()->id()]);
+            return $this->success([], 'Page deleted successfully');
+        } catch (\RuntimeException $e) {
+            return $this->error($e->getMessage(), 403);
+        }
     }
 }

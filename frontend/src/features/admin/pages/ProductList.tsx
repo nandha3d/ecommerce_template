@@ -26,6 +26,7 @@ import {
     ChevronDown
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
+import { Select } from '../../../components/ui/Select';
 import { toast } from 'react-hot-toast';
 import { useGlobalization } from '../../../context/GlobalizationContext';
 
@@ -67,7 +68,7 @@ const ProductList: React.FC = () => {
 
     const categories = categoriesData?.data?.data || [];
     const products = data?.data?.data || [];
-    const meta = data?.data?.meta || {};
+    const meta = (data?.data as any)?.meta || {};
 
     // Delete mutation
     const deleteMutation = useMutation({
@@ -202,29 +203,27 @@ const ProductList: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', gap: 'var(--space-sm)', alignItems: 'center' }}>
                         {/* Status Filter */}
-                        <select
+                        <Select
                             value={statusFilter}
-                            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-                            className="form-input"
-                            style={{ width: 'auto', padding: '6px 12px', fontSize: '0.85rem' }}
-                        >
-                            <option value="all">All Status</option>
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
-                        </select>
+                            onChange={(value) => { setStatusFilter(value); setPage(1); }}
+                            options={[
+                                { value: 'all', label: 'All Status' },
+                                { value: 'active', label: 'Active' },
+                                { value: 'inactive', label: 'Inactive' }
+                            ]}
+                            style={{ minWidth: '140px' }}
+                        />
 
                         {/* Category Filter */}
-                        <select
+                        <Select
                             value={categoryFilter}
-                            onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-                            className="form-input"
-                            style={{ width: 'auto', padding: '6px 12px', fontSize: '0.85rem', maxWidth: '180px' }}
-                        >
-                            <option value="">All Categories</option>
-                            {categories.map((cat: any) => (
-                                <option key={cat.id} value={cat.id}>{cat.name}</option>
-                            ))}
-                        </select>
+                            onChange={(value) => { setCategoryFilter(value); setPage(1); }}
+                            options={[
+                                { value: '', label: 'All Categories' },
+                                ...categories.map((cat: any) => ({ value: cat.id.toString(), label: cat.name }))
+                            ]}
+                            style={{ minWidth: '180px' }}
+                        />
 
                         <Button
                             variant="ghost"

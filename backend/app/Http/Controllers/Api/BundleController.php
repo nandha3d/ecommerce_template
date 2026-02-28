@@ -61,6 +61,10 @@ class BundleController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        if (!$request->filled('slug') && $request->filled('name')) {
+            $request->merge(['slug' => \Illuminate\Support\Str::slug($request->name)]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'required|string|unique:product_bundles,slug',
@@ -119,6 +123,10 @@ class BundleController extends Controller
      */
     public function update(Request $request, int $id): JsonResponse
     {
+        if (!$request->filled('slug') && $request->filled('name')) {
+            $request->merge(['slug' => \Illuminate\Support\Str::slug($request->name)]);
+        }
+
         $bundle = ProductBundle::findOrFail($id);
 
         $validated = $request->validate([

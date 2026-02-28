@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Jobs;
 
@@ -50,5 +51,18 @@ class SendOrderConfirmationEmail implements ShouldQueue
             Log::error("Failed to send order confirmation email for #{$this->order->order_number}: " . $e->getMessage());
             throw $e;
         }
+    }
+
+    /**
+     * Handle job failure after all retries exhausted.
+     */
+    public function failed(\Throwable $exception): void
+    {
+        Log::error('Order confirmation email permanently failed after retries', [
+            'order_id' => $this->order->id,
+            'order_number' => $this->order->order_number,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

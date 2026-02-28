@@ -5,7 +5,7 @@ import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import {
     Plus, Search, Edit2, Trash2, Eye, EyeOff,
-    ChevronRight, FileText, Settings, Globe, Loader2
+    FileText, Globe, Loader2
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Modal } from '../../../components/ui/Modal';
@@ -52,11 +52,12 @@ const CMSPages: React.FC = () => {
     };
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="section-gap">
+            {/* Header */}
+            <div className="page-header">
                 <div>
-                    <h1 className="text-3xl font-extrabold tracking-tight">CMS Pages</h1>
-                    <p className="text-text-dim">Manage your storefront's static content and landing pages.</p>
+                    <h1><FileText size={22} style={{ display: 'inline', marginRight: '8px', verticalAlign: 'text-bottom' }} />CMS Pages</h1>
+                    <p>Manage your storefront's static content and landing pages.</p>
                 </div>
                 <Button onClick={handleCreate} leftIcon={<Plus size={18} />}>
                     Create Page
@@ -64,105 +65,102 @@ const CMSPages: React.FC = () => {
             </div>
 
             {/* Filter Bar */}
-            <div className="bg-card p-4 rounded-2xl border border-border shadow-sm flex items-center gap-4">
-                <div className="relative flex-1">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim" size={18} />
-                    <input
-                        type="text"
-                        placeholder="Search pages by title or slug..."
-                        className="input pl-12 w-full bg-secondary/30"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
+            <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)', padding: 'var(--space-md)' }}>
+                <Search size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                <input
+                    type="text"
+                    placeholder="Search pages by title or slug..."
+                    className="form-input"
+                    style={{ border: 'none', background: 'transparent' }}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
             </div>
 
             {/* Pages Table */}
-            <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead className="bg-secondary/30 text-xs font-bold uppercase tracking-wider text-text-dim border-b border-border">
+            <div className="table-card">
+                <table className="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Title & Slug</th>
+                            <th>Status</th>
+                            <th>Template</th>
+                            <th>Modified</th>
+                            <th style={{ textAlign: 'right' }}>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {isLoading ? (
                             <tr>
-                                <th className="px-6 py-4">Title & Slug</th>
-                                <th className="px-6 py-4">Status</th>
-                                <th className="px-6 py-4">Template</th>
-                                <th className="px-6 py-4">Modified</th>
-                                <th className="px-6 py-4 text-right">Actions</th>
+                                <td colSpan={5} style={{ textAlign: 'center', padding: 'var(--space-2xl)' }}>
+                                    <Loader2 className="animate-spin" size={32} color="var(--primary)" />
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                            {isLoading ? (
-                                <tr>
-                                    <td colSpan={5} className="px-6 py-12 text-center">
-                                        <Loader2 className="animate-spin text-primary mx-auto" size={32} />
+                        ) : pages.length === 0 ? (
+                            <tr>
+                                <td colSpan={5} style={{ textAlign: 'center', padding: 'var(--space-2xl)', color: 'var(--text-muted)' }}>
+                                    No pages found. Create your first page to get started.
+                                </td>
+                            </tr>
+                        ) : (
+                            pages.map((page: any) => (
+                                <tr key={page.id}>
+                                    <td>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                                            <div style={{
+                                                width: '36px', height: '36px',
+                                                background: 'var(--primary-light)', borderRadius: 'var(--radius-md)',
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                color: 'var(--primary)', flexShrink: 0
+                                            }}>
+                                                <FileText size={18} />
+                                            </div>
+                                            <div>
+                                                <div style={{ fontWeight: 600 }}>{page.title}</div>
+                                                <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>/{page.slug}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <Badge variant={page.is_published ? 'success' : 'warning'}>
+                                            {page.is_published ? 'Published' : 'Draft'}
+                                        </Badge>
+                                    </td>
+                                    <td className="muted" style={{ textTransform: 'capitalize' }}>
+                                        {page.template?.replace('-', ' ') || 'Default'}
+                                    </td>
+                                    <td className="muted" style={{ fontSize: '0.8rem' }}>
+                                        {new Date(page.updated_at).toLocaleDateString()}
+                                    </td>
+                                    <td className="actions">
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px' }}>
+                                            <Button
+                                                variant="ghost" size="sm"
+                                                onClick={() => togglePublishMutation.mutate({ id: page.id, published: page.is_published })}
+                                                title={page.is_published ? 'Unpublish' : 'Publish'}
+                                            >
+                                                {page.is_published ? <EyeOff size={16} /> : <Eye size={16} />}
+                                            </Button>
+                                            <Button variant="ghost" size="sm" onClick={() => handleEdit(page)} title="Edit">
+                                                <Edit2 size={16} />
+                                            </Button>
+                                            <Button
+                                                variant="ghost" size="sm"
+                                                style={{ color: 'var(--error)' }}
+                                                onClick={() => {
+                                                    if (confirm('Delete this page?')) deleteMutation.mutate(page.id);
+                                                }}
+                                                title="Delete"
+                                            >
+                                                <Trash2 size={16} />
+                                            </Button>
+                                        </div>
                                     </td>
                                 </tr>
-                            ) : pages.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="px-6 py-12 text-center text-text-dim">
-                                        No pages found. Create your first page to get started.
-                                    </td>
-                                </tr>
-                            ) : (
-                                pages.map((page: any) => (
-                                    <tr key={page.id} className="hover:bg-secondary/10 transition-colors group">
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                                                    <FileText size={20} />
-                                                </div>
-                                                <div>
-                                                    <div className="font-bold text-foreground">{page.title}</div>
-                                                    <div className="text-xs text-text-dim font-mono">/{page.slug}</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <Badge variant={page.is_published ? 'success' : 'warning'}>
-                                                {page.is_published ? 'Published' : 'Draft'}
-                                            </Badge>
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-text-secondary capitalize">
-                                            {page.template?.replace('-', ' ') || 'Default'}
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-text-dim">
-                                            {new Date(page.updated_at).toLocaleDateString()}
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <button
-                                                    className="p-2 hover:bg-secondary rounded-lg transition-colors text-text-dim hover:text-primary"
-                                                    title={page.is_published ? 'Unpublish' : 'Publish'}
-                                                    onClick={() => togglePublishMutation.mutate({ id: page.id, published: page.is_published })}
-                                                >
-                                                    {page.is_published ? <EyeOff size={18} /> : <Eye size={18} />}
-                                                </button>
-                                                <button
-                                                    className="p-2 hover:bg-secondary rounded-lg transition-colors text-text-dim hover:text-primary"
-                                                    title="Edit"
-                                                    onClick={() => handleEdit(page)}
-                                                >
-                                                    <Edit2 size={18} />
-                                                </button>
-                                                <button
-                                                    className="p-2 hover:bg-error/10 rounded-lg transition-colors text-text-dim hover:text-error"
-                                                    title="Delete"
-                                                    onClick={() => {
-                                                        if (confirm('Are you sure you want to delete this page?')) {
-                                                            deleteMutation.mutate(page.id);
-                                                        }
-                                                    }}
-                                                >
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                            ))
+                        )}
+                    </tbody>
+                </table>
             </div>
 
             <PageFormModal
@@ -179,32 +177,18 @@ const PageFormModal: React.FC<{ isOpen: boolean, onClose: () => void, initialDat
     const isEdit = !!initialData;
     const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm({
         defaultValues: initialData || {
-            title: '',
-            slug: '',
-            content: '',
-            template: 'default',
-            is_published: false,
-            meta_title: '',
-            meta_description: '',
-            meta_keywords: '',
-            show_in_menu: false,
-            menu_order: 0
+            title: '', slug: '', content: '', template: 'default',
+            is_published: false, meta_title: '', meta_description: '', meta_keywords: '',
+            show_in_menu: false, menu_order: 0
         }
     });
 
     React.useEffect(() => {
         if (isOpen) {
             reset(initialData || {
-                title: '',
-                slug: '',
-                content: '',
-                template: 'default',
-                is_published: false,
-                meta_title: '',
-                meta_description: '',
-                meta_keywords: '',
-                show_in_menu: false,
-                menu_order: 0
+                title: '', slug: '', content: '', template: 'default',
+                is_published: false, meta_title: '', meta_description: '', meta_keywords: '',
+                show_in_menu: false, menu_order: 0
             });
         }
     }, [isOpen, initialData, reset]);
@@ -223,7 +207,6 @@ const PageFormModal: React.FC<{ isOpen: boolean, onClose: () => void, initialDat
 
     const onSubmit = (data: any) => mutation.mutate(data);
 
-    // Auto-generate slug from title
     const title = watch('title');
     React.useEffect(() => {
         if (!isEdit && title) {
@@ -234,75 +217,87 @@ const PageFormModal: React.FC<{ isOpen: boolean, onClose: () => void, initialDat
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Edit Page' : 'Create New Page'} maxWidth="4xl">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <label className="text-sm font-bold uppercase tracking-wide text-text-dim">Page Title *</label>
-                        <input {...register('title', { required: 'Title is required' })} className="input w-full" placeholder="e.g. Privacy Policy" />
-                        {errors.title && <span className="text-xs text-error">{errors.title.message as string}</span>}
+            <form onSubmit={handleSubmit(onSubmit)} className="section-gap">
+                {/* Title + Slug */}
+                <div className="form-grid-2">
+                    <div className="form-group">
+                        <label className="label">Page Title *</label>
+                        <input {...register('title', { required: 'Title is required' })} className="form-input" placeholder="e.g. Privacy Policy" />
+                        {errors.title && <span className="error-text">{errors.title.message as string}</span>}
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-bold uppercase tracking-wide text-text-dim">Slug *</label>
-                        <div className="flex items-center">
-                            <span className="bg-secondary/50 h-12 px-4 flex items-center rounded-l-xl text-text-dim text-sm border-y border-l border-border">/page/</span>
-                            <input {...register('slug', { required: 'Slug is required' })} className="input w-full rounded-l-none" placeholder="privacy-policy" />
+                    <div className="form-group">
+                        <label className="label">Slug *</label>
+                        <div style={{ display: 'flex' }}>
+                            <span style={{
+                                background: 'var(--bg-main)', padding: '8px 12px',
+                                border: '1px solid var(--border-strong)', borderRight: 'none',
+                                borderRadius: 'var(--radius-md) 0 0 var(--radius-md)',
+                                fontSize: '0.85rem', color: 'var(--text-muted)',
+                                display: 'flex', alignItems: 'center'
+                            }}>/page/</span>
+                            <input {...register('slug', { required: 'Slug is required' })} className="form-input" style={{ borderRadius: '0 var(--radius-md) var(--radius-md) 0' }} placeholder="privacy-policy" />
                         </div>
-                        {errors.slug && <span className="text-xs text-error">{errors.slug.message as string}</span>}
+                        {errors.slug && <span className="error-text">{errors.slug.message as string}</span>}
                     </div>
                 </div>
 
-                <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-wide text-text-dim">Content (HTML/Markdown) *</label>
+                {/* Content */}
+                <div className="form-group">
+                    <label className="label">Content (HTML/Markdown) *</label>
                     <textarea
                         {...register('content', { required: 'Content is required' })}
-                        className="input w-full h-80 font-mono text-sm leading-relaxed p-6"
+                        className="form-input"
+                        rows={12}
+                        style={{ fontFamily: 'monospace', fontSize: '0.85rem', lineHeight: 1.6 }}
                         placeholder="Write your page content here..."
                     />
-                    {errors.content && <span className="text-xs text-error">{errors.content.message as string}</span>}
+                    {errors.content && <span className="error-text">{errors.content.message as string}</span>}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-2">
-                        <label className="text-sm font-bold uppercase tracking-wide text-text-dim">Template</label>
-                        <select {...register('template')} className="input w-full">
+                {/* Options */}
+                <div className="form-grid-3">
+                    <div className="form-group">
+                        <label className="label">Template</label>
+                        <select {...register('template')} className="form-input">
                             <option value="default">Default</option>
                             <option value="full-width">Full Width</option>
                             <option value="sidebar">With Sidebar</option>
                         </select>
                     </div>
-                    <div className="flex items-center pt-8 gap-3">
-                        <input type="checkbox" {...register('is_published')} id="is_published" className="w-5 h-5 rounded-md border-border text-primary focus:ring-primary" />
-                        <label htmlFor="is_published" className="font-semibold text-foreground">Publish immediately</label>
+                    <label className="checkbox-item" style={{ paddingTop: 'var(--space-lg)' }}>
+                        <input type="checkbox" {...register('is_published')} />
+                        Publish immediately
+                    </label>
+                    <label className="checkbox-item" style={{ paddingTop: 'var(--space-lg)' }}>
+                        <input type="checkbox" {...register('show_in_menu')} />
+                        Show in footer menu
+                    </label>
+                </div>
+
+                {/* SEO Section */}
+                <div className="form-section">
+                    <div className="section-title">
+                        <Globe size={18} /> SEO & Metadata
                     </div>
-                    <div className="flex items-center pt-8 gap-3">
-                        <input type="checkbox" {...register('show_in_menu')} id="show_in_menu" className="w-5 h-5 rounded-md border-border text-primary focus:ring-primary" />
-                        <label htmlFor="show_in_menu" className="font-semibold text-foreground">Show in footer menu</label>
+                    <div className="form-grid-2">
+                        <div className="form-group">
+                            <label className="label">Meta Title</label>
+                            <input {...register('meta_title')} className="form-input" placeholder="SEO Title (defaults to Page Title)" />
+                        </div>
+                        <div className="form-group">
+                            <label className="label">Meta Keywords</label>
+                            <input {...register('meta_keywords')} className="form-input" placeholder="e.g. supplements, health" />
+                        </div>
+                    </div>
+                    <div className="form-group" style={{ marginTop: 'var(--space-md)' }}>
+                        <label className="label">Meta Description</label>
+                        <textarea {...register('meta_description')} className="form-input" rows={3} placeholder="Search engine description (max 160 chars)" />
                     </div>
                 </div>
 
-                <div className="bg-secondary/20 p-8 rounded-3xl space-y-6 border border-border/50">
-                    <div className="flex items-center gap-2 text-primary">
-                        <Globe size={20} />
-                        <h4 className="font-extrabold uppercase tracking-wide text-sm">SEO & Metadata</h4>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-text-dim ml-1">Meta Title</label>
-                            <input {...register('meta_title')} className="input w-full bg-card" placeholder="SEO Title (defaults to Page Title)" />
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-text-dim ml-1">Meta Keywords</label>
-                            <input {...register('meta_keywords')} className="input w-full bg-card" placeholder="e.g. supplements, health, protein" />
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-xs font-bold text-text-dim ml-1">Meta Description</label>
-                        <textarea {...register('meta_description')} className="input w-full h-24 bg-card" placeholder="Search engine description (max 160 characters)" />
-                    </div>
-                </div>
-
-                <div className="flex justify-end gap-4 pt-4">
-                    <Button variant="secondary" onClick={onClose} type="button">Cancel</Button>
+                {/* Footer */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-md)' }}>
+                    <Button variant="outline" onClick={onClose} type="button">Cancel</Button>
                     <Button type="submit" isLoading={mutation.isPending}>
                         {isEdit ? 'Update Page' : 'Save Page'}
                     </Button>

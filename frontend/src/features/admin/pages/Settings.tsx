@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminService } from '../../../services/adminService';
 import { useTheme } from '../../../context/ThemeContext';
@@ -558,8 +559,8 @@ const TaxSettings: React.FC = () => {
                 </table>
             </div>
 
-            {isAdding && (
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+            {isAdding && createPortal(
+                <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}>
                     <div className="card" style={{ width: '400px' }}>
                         <h3>Add Tax Rate</h3>
                         {/* Placeholder form */}
@@ -572,7 +573,8 @@ const TaxSettings: React.FC = () => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

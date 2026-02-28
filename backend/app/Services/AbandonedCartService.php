@@ -1,10 +1,13 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Services;
 
 use App\Mail\AbandonedCartMail;
 use App\Models\AbandonedCart;
+use App\Enums\AbandonedCartStatus;
 use App\Models\Cart;
+use App\Services\CartStateMachine;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
@@ -21,7 +24,7 @@ class AbandonedCartService
         
         // Find carts that are 'active' but haven't been updated for 60 mins
         // and don't have an associated AbandonedCart record yet
-        $carts = Cart::where('status', 'active')
+        $carts = Cart::where('status', CartStateMachine::STATE_ACTIVE)
             ->where('updated_at', '<', $cutoff)
             ->whereDoesntHave('abandonedCart')
             ->where(function($query) {
@@ -43,7 +46,7 @@ class AbandonedCartService
                 'phone' => $cart->user?->phone ?? $cart->metadata['phone'] ?? null,
                 'cart_value' => $cart->total, // total exists due to previous migrations
                 'items_count' => $cart->items()->count(),
-                'recovery_status' => 'pending',
+                'recovery_status' => AbandonedCartStatus::PENDING->value,
                 'recovery_token' => Str::random(40),
                 'abandoned_at' => $cart->updated_at,
             ]);
@@ -59,7 +62,7 @@ class AbandonedCartService
      */
     public function sendFirstReminders(): int
     {
-        $reminders = AbandonedCart::where('recovery_status', 'pending')
+        $reminders = AbandonedCart::where('recovery_status', AbandonedCartStatus::PENDING->value)
             ->whereNull('first_reminder_sent_at')
             ->where('abandoned_at', '<=', Carbon::now()->subHours(1))
             ->get();
@@ -74,7 +77,7 @@ class AbandonedCartService
                 ));
                 
                 $reminder->update([
-                    'recovery_status' => 'email_sent',
+                    'recovery_status' => AbandonedCartStatus::EMAIL_SENT->value,
                     'first_reminder_sent_at' => Carbon::now()
                 ]);
                 $count++;
@@ -91,7 +94,7 @@ class AbandonedCartService
      */
     public function sendSecondReminders(): int
     {
-        $reminders = AbandonedCart::where('recovery_status', 'email_sent')
+        $reminders = AbandonedCart::where('recovery_status', AbandonedCartStatus::EMAIL_SENT->value)
             ->whereNotNull('first_reminder_sent_at')
             ->whereNull('second_reminder_sent_at')
             ->where('abandoned_at', '<=', Carbon::now()->subHours(24))
@@ -125,13 +128,13 @@ class AbandonedCartService
     public function recoverByToken(string $token): ?Cart
     {
         $abandoned = AbandonedCart::where('recovery_token', $token)
-            ->where('recovery_status', '!=', 'recovered')
+            ->where('recovery_status', '!=', AbandonedCartStatus::RECOVERED->value)
             ->first();
 
         if (!$abandoned) return null;
 
         $abandoned->update([
-            'recovery_status' => 'recovered',
+            'recovery_status' => AbandonedCartStatus::RECOVERED->value,
             'recovered_at' => Carbon::now()
         ]);
 
