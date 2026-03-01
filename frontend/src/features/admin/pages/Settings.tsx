@@ -582,6 +582,35 @@ const TaxSettings: React.FC = () => {
 
 const ThemeSettings: React.FC = () => {
     const { activePreset, setPreset, toggleGradientTarget, isGradientActive, presets } = useTheme();
+    const queryClient = useQueryClient();
+
+    const mutation = useMutation({
+        mutationFn: (settings: any) => adminService.updateSystemSettings(settings),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['admin-settings-system'] });
+            toast.success('Theme applied globally to storefront');
+        },
+        onError: () => toast.error('Failed to update theme')
+    });
+
+    const handleSaveTheme = () => {
+        const payload: Record<string, any> = {
+            'theme.id': activePreset.id || activePreset.preset_id,
+            'theme.preset_id': activePreset.preset_id || activePreset.id,
+            'theme.name': activePreset.name,
+            'theme.primary': activePreset.primary,
+            'theme.secondary': activePreset.secondary,
+            'theme.accent': activePreset.accent,
+            'theme.bg': activePreset.bg,
+            'theme.surface': activePreset.surface,
+            'theme.border': activePreset.border,
+            'theme.text': activePreset.text,
+        };
+        if (activePreset.muted) payload['theme.muted'] = activePreset.muted;
+        if (activePreset.neutral) payload['theme.neutral'] = activePreset.neutral;
+
+        mutation.mutate(payload);
+    };
 
     const options: { id: 'buttons' | 'backgrounds' | 'text' | 'all', label: string }[] = [
         { id: 'all', label: 'All Elements' },
@@ -641,6 +670,16 @@ const ThemeSettings: React.FC = () => {
                         </div>
                     ))}
                 </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-md)' }}>
+                <Button
+                    onClick={handleSaveTheme}
+                    isLoading={mutation.isPending}
+                    leftIcon={<Save size={18} />}
+                >
+                    {mutation.isPending ? 'Saving...' : 'Apply Theme Globally'}
+                </Button>
             </div>
         </div>
     );

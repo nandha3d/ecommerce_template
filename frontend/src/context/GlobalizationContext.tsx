@@ -41,6 +41,7 @@ interface GlobalizationContextType {
         tagline: string;
     };
     theme: ThemeConfig | null;
+    isContextLoading: boolean;
 }
 
 // Well-known currency metadata — symbols and decimals
@@ -134,6 +135,7 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
         tagline: '',
     });
     const [theme, setTheme] = useState<ThemeConfig | null>(null);
+    const [isContextLoading, setIsContextLoading] = useState(true);
 
     // Fetch exchange rates from free API
     const fetchRates = useCallback(async (base: string = baseCurrency) => {
@@ -183,6 +185,7 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Try to also get server context (if backend exists)
     const refreshContext = async () => {
+        setIsContextLoading(true);
         try {
             const response = await api.get('/context', {
                 headers: {
@@ -215,6 +218,7 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         // Re-fetch client-side rates too
         await fetchRates();
+        setIsContextLoading(false);
     };
 
     const setBaseCurrency = (code: string) => {
@@ -308,6 +312,7 @@ export const GlobalizationProvider: React.FC<{ children: React.ReactNode }> = ({
             isStorefrontCurrency,
             site,
             theme,
+            isContextLoading,
         }}>
             {children}
         </GlobalizationContext.Provider>

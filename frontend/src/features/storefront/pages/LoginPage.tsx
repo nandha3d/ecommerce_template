@@ -158,7 +158,7 @@ const LoginPage: React.FC = () => {
 
                 .login-visual { 
                     flex: 1; position: relative; padding: 4rem; 
-                    background: linear-gradient(135deg, var(--primary) 0%, #0a4fa1 100%);
+                    background-color: var(--primary);
                     color: white; display: flex; flex-direction: column; justify-content: center;
                 }
                 @media (max-width: 900px) { .login-visual { display: none; } }

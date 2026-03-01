@@ -27,7 +27,7 @@ import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 
 const StorefrontLayout: React.FC = () => {
-    const { site, formatPrice } = useGlobalization();
+    const { site, formatPrice, isContextLoading } = useGlobalization();
     useTheme(); // Apply admin theme colors as CSS variables
 
     const [isScrolled, setIsScrolled] = useState(false);
@@ -145,6 +145,14 @@ const StorefrontLayout: React.FC = () => {
         return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
     };
 
+    if (isContextLoading) {
+        return (
+            <div className="flex-center" style={{ height: '100vh', backgroundColor: 'var(--bg-main)', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                <Loader2 size={40} className="animate-spin" color="var(--primary)" />
+            </div>
+        );
+    }
+
     return (
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             {/* Announcement Bar */}
@@ -166,17 +174,6 @@ const StorefrontLayout: React.FC = () => {
                     {/* Desktop Nav (hidden on mobile via CSS usually, or inline display none if needed) */}
                     <nav className="sf-nav" style={{ display: 'flex', gap: 'var(--space-md)' }}>
                         <Link to="/products" className="sf-nav-link">Products</Link>
-                        {categoriesLoading ? (
-                            Array(3).fill(0).map((_, i) => (
-                                <div key={`nav-skel-${i}`} className="skeleton-line" style={{ width: 60, height: 20 }} />
-                            ))
-                        ) : (
-                            categories.map((cat) => (
-                                <Link key={cat.id} to={`/products?category=${cat.slug}`} className="sf-nav-link">
-                                    {cat.name}
-                                </Link>
-                            ))
-                        )}
                         <Link to="/about" className="sf-nav-link">About</Link>
                         <Link to="/faq" className="sf-nav-link">FAQ</Link>
                         <Link to="/contact" className="sf-nav-link">Contact</Link>
@@ -342,11 +339,6 @@ const StorefrontLayout: React.FC = () => {
                         </div>
                         <div className="drawer-body" style={{ padding: 'var(--space-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
                             <Link to="/products" className="drawer-link" onClick={() => setIsMobileMenuOpen(false)}>Products</Link>
-                            {categories.map((cat) => (
-                                <Link key={cat.id} to={`/products?category=${cat.slug}`} className="drawer-link" onClick={() => setIsMobileMenuOpen(false)}>
-                                    {cat.name}
-                                </Link>
-                            ))}
                             <div style={{ margin: 'var(--space-md) 0', borderTop: '1px solid var(--border)' }}></div>
                             <Link to="/about" className="drawer-link" onClick={() => setIsMobileMenuOpen(false)}>About Us</Link>
                             <Link to="/contact" className="drawer-link" onClick={() => setIsMobileMenuOpen(false)}>Contact</Link>

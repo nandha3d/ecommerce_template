@@ -206,7 +206,7 @@ const RegisterPage: React.FC = () => {
 
                 .register-visual {
                     flex: 1; padding: 4rem; position: relative;
-                    background: linear-gradient(135deg, #0a4fa1 0%, var(--primary) 100%);
+                    background-color: var(--primary);
                     color: white; display: flex; flex-direction: column; justify-content: center;
                 }
                 @media (max-width: 1024px) { .register-visual { display: none; } }

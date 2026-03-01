@@ -668,6 +668,13 @@ input:focus+.slider {
   background: linear-gradient(135deg, var(--glass-bg), var(--primary-light)) !important;
 }
 
+.style-gradient-backgrounds .login-visual,
+.style-gradient-all .login-visual,
+.style-gradient-backgrounds .register-visual,
+.style-gradient-all .register-visual {
+  background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+}
+
 .style-gradient-text .gradient-text,
 .style-gradient-all .gradient-text {
   background: linear-gradient(135deg, var(--primary), var(--secondary));

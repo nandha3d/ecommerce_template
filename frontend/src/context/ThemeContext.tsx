@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
 import axios from 'axios';
 
 type Theme = 'light' | 'dark';
@@ -76,12 +76,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             });
 
             if (response.data?.theme) {
-                const apiTheme = response.data.theme;
-                setActiveTheme({
-                    ...apiTheme,
-                    id: apiTheme.id || apiTheme.preset_id || 'custom',
-                    name: apiTheme.name || apiTheme.preset_id || 'Custom',
-                });
+                const apiTheme = {
+                    ...response.data.theme,
+                    id: response.data.theme.id || response.data.theme.preset_id || 'custom',
+                    name: response.data.theme.name || response.data.theme.preset_id || 'Custom',
+                };
+                setActiveTheme(apiTheme);
+                localStorage.setItem('active_theme_preset', JSON.stringify(apiTheme));
             }
         } catch (error) {
             console.error('Failed to fetch theme context:', error);
@@ -235,7 +236,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         refreshTheme();
     }, []);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const root = window.document.documentElement;
 
         // Dark/Light Class

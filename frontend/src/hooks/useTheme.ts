@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { useGlobalization } from '../context/GlobalizationContext';
 import type { ThemeConfig } from '../types/storefront';
 
@@ -131,7 +131,7 @@ function applyTheme(theme: ThemeConfig): void {
 export function useTheme(): void {
     const { theme } = useGlobalization();
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (theme) {
             applyTheme(theme);
         }
